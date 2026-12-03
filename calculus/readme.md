@@ -21,6 +21,10 @@ This directory contains an ongoing formalization of Michael Spivak's *Calculus* 
 | 8. Least Upper Bounds | Suprema, infima, bisection, completeness, and uniform continuity | [Chapter08.lean](Chapter08.lean) |
 | 9. Derivatives | Difference quotients, tangent lines, derivative rules, higher derivatives, and nondifferentiability | [Chapter09.lean](Chapter09.lean) |
 
+| 10. Differentiation | Differentiation rules, Schwarzian, Leibniz formula, Hermite interpolation, reciprocal powers, oscillatory derivatives | [Chapter10.lean](Chapter10.lean) |
+
+Chapter 10 is kernel-checked with 130 theorem declarations. The nine principal rules and all 33 exercise groups are represented. Exercise 9 has inconsistent printed real-domain conditions; Exercise 24 is stated with degree at most 2n−1, not exact degree. Some existence-of-higher-derivative statements use stronger Mathlib smoothness hypotheses and some results use library theorems rather than the prescribed textbook proof strategy. Independent source-fidelity auditing is pending.
+
 Chapter 9 is kernel-checked with 92 theorem declarations. The principal theorem and all 30 numbered exercise groups are represented, with the notation-only exercises covered by the corresponding mathematical identities. The formalization does not reproduce every diagram or every prescribed proof strategy; an independent source-fidelity audit is pending.
 
 Chapter 8 is a checked partial formalization with 104 theorem declarations; some polygon-area, explicit limsup/liminf, and uniform-continuity examples remain incomplete.
@@ -48,6 +52,7 @@ lake env lean /path/to/mathematics/calculus/Chapter06.lean
 lake env lean /path/to/mathematics/calculus/Chapter07.lean
 lake env lean /path/to/mathematics/calculus/Chapter08.lean
 lake env lean /path/to/mathematics/calculus/Chapter09.lean
+lake env lean /path/to/mathematics/calculus/Chapter10.lean
 ```
 
 The published chapters contain no `sorry` placeholders and introduce no new axioms. Where a printed statement needs a clarification or correction, the corresponding Lean file documents it.
