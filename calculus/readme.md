@@ -18,6 +18,13 @@ This directory contains an ongoing formalization of Michael Spivak's *Calculus* 
 
 | 7. Three Hard Theorems | IVT, extreme values, roots and polynomial ranges, Darboux functions, horizontal chords, exact fiber cardinalities | [Chapter07.lean](Chapter07.lean) |
 
+| 8. Least Upper Bounds | Suprema, infima, bisection, completeness, and uniform continuity | [Chapter08.lean](Chapter08.lean) |
+| 9. Derivatives | Difference quotients, tangent lines, derivative rules, higher derivatives, and nondifferentiability | [Chapter09.lean](Chapter09.lean) |
+
+Chapter 9 is kernel-checked with 92 theorem declarations. The principal theorem and all 30 numbered exercise groups are represented, with the notation-only exercises covered by the corresponding mathematical identities. The formalization does not reproduce every diagram or every prescribed proof strategy; an independent source-fidelity audit is pending.
+
+Chapter 8 is a checked partial formalization with 104 theorem declarations; some polygon-area, explicit limsup/liminf, and uniform-continuity examples remain incomplete.
+
 Chapter 7 is kernel-checked with 125 theorem declarations. All eleven principal theorems and all twenty exercise groups are represented by proved results, including the general odd/even exact-fiber classification in Exercise 20. The positive-degree assumptions in the polynomial range and power-perturbation results are explicit. Independent source-fidelity audit is pending.
 
 Chapter 6 is kernel-checked with 86 theorem declarations. All three principal theorems and exercises 1 and 3–16 are represented by proofs; Exercise 2 includes the six floor-function classifications on their ordinary domains and the first two decimal digit classifications. The remaining four decimal-expansion continuity classifications are defined but not fully solved.
@@ -39,6 +46,8 @@ lake env lean /path/to/mathematics/calculus/Chapter04.lean
 lake env lean /path/to/mathematics/calculus/Chapter05.lean
 lake env lean /path/to/mathematics/calculus/Chapter06.lean
 lake env lean /path/to/mathematics/calculus/Chapter07.lean
+lake env lean /path/to/mathematics/calculus/Chapter08.lean
+lake env lean /path/to/mathematics/calculus/Chapter09.lean
 ```
 
 The published chapters contain no `sorry` placeholders and introduce no new axioms. Where a printed statement needs a clarification or correction, the corresponding Lean file documents it.
