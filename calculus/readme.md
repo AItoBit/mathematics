@@ -16,6 +16,10 @@ This directory contains an ongoing formalization of Michael Spivak's *Calculus* 
 
 | 6. Continuous Functions | Algebra of continuity, composition, extensions, one-sided continuity, Thomae's function, removable discontinuities | [Chapter06.lean](Chapter06.lean) |
 
+| 7. Three Hard Theorems | IVT, extreme values, roots and polynomial ranges, Darboux functions, horizontal chords, exact fiber cardinalities | [Chapter07.lean](Chapter07.lean) |
+
+Chapter 7 is kernel-checked with 125 theorem declarations. All eleven principal theorems and all twenty exercise groups are represented by proved results, including the general odd/even exact-fiber classification in Exercise 20. The positive-degree assumptions in the polynomial range and power-perturbation results are explicit. Independent source-fidelity audit is pending.
+
 Chapter 6 is kernel-checked with 86 theorem declarations. All three principal theorems and exercises 1 and 3–16 are represented by proofs; Exercise 2 includes the six floor-function classifications on their ordinary domains and the first two decimal digit classifications. The remaining four decimal-expansion continuity classifications are defined but not fully solved.
 
 Chapter 5 is kernel-checked with 153 theorem declarations. It covers the core limit theory and most numbered exercises, but is not exhaustive: full decimal-function and floor-composition classifications, the Thomae example, and the necessity argument of Exercise 23(c) remain incomplete. Some quantitative exercises use existential witnesses rather than an explicit closed-form delta.
@@ -34,6 +38,7 @@ lake env lean /path/to/mathematics/calculus/Chapter03.lean
 lake env lean /path/to/mathematics/calculus/Chapter04.lean
 lake env lean /path/to/mathematics/calculus/Chapter05.lean
 lake env lean /path/to/mathematics/calculus/Chapter06.lean
+lake env lean /path/to/mathematics/calculus/Chapter07.lean
 ```
 
 The published chapters contain no `sorry` placeholders and introduce no new axioms. Where a printed statement needs a clarification or correction, the corresponding Lean file documents it.
