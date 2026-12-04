@@ -574,6 +574,17 @@ theorem matrix_symmetric_iff_entries {R : Type*} {n : ℕ} (A : RectMatrix n n R
   · intro h
     exact Matrix.ext h
 
+/-- Exercise 17, transpose reverses the order of multiplication. -/
+theorem matrix_transpose_mul {R : Type*} [CommSemiring R] {m k n : ℕ}
+    (A : RectMatrix m k R) (B : RectMatrix k n R) : (A * B)ᵀ = Bᵀ * Aᵀ :=
+  Matrix.transpose_mul A B
+
+/-- Exercise 24(a), the matrix-vector equation encodes all row equations. -/
+theorem matrix_linear_system {R : Type*} [Semiring R] {m n : ℕ}
+    (A : RectMatrix m n R) (x : Fin n → R) (b : Fin m → R) :
+    A.mulVec x = b ↔ ∀ i, (∑ j : Fin n, A i j * x j) = b i := by
+  exact funext_iff
+
 /-- Example 2. -/
 theorem matrixAddition_example :
     (!![1, 0, -1; 2, 2, -3; 3, 4, 0] : RectMatrix 3 3 ℤ) +
@@ -620,6 +631,20 @@ def boolMatrixJoin {m n : ℕ} (A B : ZeroOneMatrix m n) : ZeroOneMatrix m n :=
 
 def boolMatrixMeet {m n : ℕ} (A B : ZeroOneMatrix m n) : ZeroOneMatrix m n :=
   fun i j => A i j && B i j
+
+/-- Exercises 30–33, entrywise lattice laws for zero–one matrices. -/
+theorem boolMatrixJoinMeet_laws {m n : ℕ} (A B C : ZeroOneMatrix m n) :
+    boolMatrixJoin A A = A ∧ boolMatrixMeet A A = A ∧
+    boolMatrixJoin A B = boolMatrixJoin B A ∧ boolMatrixMeet A B = boolMatrixMeet B A ∧
+    boolMatrixJoin (boolMatrixJoin A B) C = boolMatrixJoin A (boolMatrixJoin B C) ∧
+    boolMatrixMeet (boolMatrixMeet A B) C = boolMatrixMeet A (boolMatrixMeet B C) ∧
+    boolMatrixJoin A (boolMatrixMeet B C) =
+      boolMatrixMeet (boolMatrixJoin A B) (boolMatrixJoin A C) ∧
+    boolMatrixMeet A (boolMatrixJoin B C) =
+      boolMatrixJoin (boolMatrixMeet A B) (boolMatrixMeet A C) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ext i j <;>
+    simp only [boolMatrixJoin, boolMatrixMeet] <;>
+    cases A i j <;> cases B i j <;> cases C i j <;> decide
 
 /-- Entry (i,j) is the disjunction of the conjunctions along row i and column j. -/
 def boolMatrixProduct {m k n : ℕ} (A : ZeroOneMatrix m k) (B : ZeroOneMatrix k n) :
