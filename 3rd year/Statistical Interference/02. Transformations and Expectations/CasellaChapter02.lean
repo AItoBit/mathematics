@@ -1,5 +1,6 @@
 import Mathlib.Probability.CDF
 import Mathlib.Probability.Moments.MGFAnalytic
+import Mathlib.Probability.Moments.ComplexMGF
 import Mathlib.Probability.Moments.Variance
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Function.JacobianOneDim
@@ -124,6 +125,40 @@ theorem differentiate_expectation_of_dominated {F D : ℝ → Ω → ℝ}
     (hd : ∀ᵐ w ∂P, ∀ s ∈ S, HasDerivAt (fun v ↦ F v w) (D s w) s) :
     Integrable (D t) P ∧ HasDerivAt (fun s ↦ ∫ w, F s w ∂P) (∫ w, D t w ∂P) t :=
   hasDerivAt_integral_of_dominated_loc_of_deriv_le hS hm hi hDm hb hbi hd
+
+open Complex in
+theorem law_of_near_mgf {Ω' : Type*} [MeasurableSpace Ω']
+    {Q : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
+    {X : Ω → ℝ} {Y : Ω' → ℝ} (hX : AEMeasurable X P) (hY : AEMeasurable Y Q)
+    (hzX : 0 ∈ interior (integrableExpSet X P))
+    (hzY : 0 ∈ interior (integrableExpSet Y Q))
+    (he : mgf X P =ᶠ[𝓝 (0:ℝ)] mgf Y Q) :
+    P.map X = Q.map Y := by
+  let S : Set ℂ := {z | z.re ∈ interior (integrableExpSet X P)} ∩
+    {z | z.re ∈ interior (integrableExpSet Y Q)}
+  have hS : IsPreconnected S :=
+    (((convex_integrableExpSet (X:=X) (μ:=P)).interior.linear_preimage reLm).inter
+      ((convex_integrableExpSet (X:=Y) (μ:=Q)).interior.linear_preimage reLm)).isPreconnected
+  have h0 : (0 : ℂ) ∈ S := ⟨by simpa using hzX, by simpa using hzY⟩
+  have H : Set.EqOn (complexMGF X P) (complexMGF Y Q) S := by
+    refine AnalyticOnNhd.eqOn_of_preconnected_of_frequently_eq
+      ((analyticOnNhd_complexMGF (X:=X) (μ:=P)).mono inter_subset_left)
+      ((analyticOnNhd_complexMGF (X:=Y) (μ:=Q)).mono inter_subset_right) hS h0 ?_
+    have he' : ∀ᶠ (x : ℝ) in 𝓝[≠] (0 : ℝ),
+        complexMGF X P x = complexMGF Y Q x := by
+      filter_upwards [he.filter_mono nhdsWithin_le_nhds] with x hx
+      simp [complexMGF_ofReal, hx]
+    have h_real := he'.frequently
+    rw [frequently_iff_seq_forall] at h_real ⊢
+    obtain ⟨xs, hx_tendsto, hx_eq⟩ := h_real
+    refine ⟨fun n ↦ xs n, ?_, hx_eq⟩
+    rw [tendsto_nhdsWithin_iff] at hx_tendsto ⊢
+    exact ⟨by simpa only [← ofReal_zero, tendsto_ofReal_iff] using hx_tendsto.1,
+      by simpa using hx_tendsto.2⟩
+  apply Measure.ext_of_charFun
+  funext t
+  rw [← complexMGF_mul_I hX, ← complexMGF_mul_I hY]
+  exact H ⟨by simpa using hzX, by simpa using hzY⟩
 
 theorem weak_convergence_iff_characteristic {μ : ℕ → ProbabilityMeasure ℝ}
     {ν : ProbabilityMeasure ℝ} :
