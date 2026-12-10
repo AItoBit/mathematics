@@ -1,0 +1,134 @@
+import Mathlib.Probability.CDF
+import Mathlib.Probability.Moments.MGFAnalytic
+import Mathlib.Probability.Moments.Variance
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.MeasureTheory.Measure.LevyConvergence
+import Mathlib.Tactic.Ring
+
+/-! Selected results from Casella and Berger, *Statistical Inference*, Chapter 2. -/
+
+open Set Filter MeasureTheory ProbabilityTheory
+open scoped Topology ProbabilityTheory ENNReal
+
+namespace CasellaBerger.Chapter02
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+
+theorem transformed_event {X : Ω → ℝ} {g : ℝ → ℝ}
+    (hX : Measurable X) (hg : Measurable g) {B : Set ℝ} (hB : MeasurableSet B) :
+    (P.map (g ∘ X)) B = (P.map X) (g ⁻¹' B) := by
+  rw [Measure.map_apply (hg.comp hX) hB, Measure.map_apply hX (hg hB)]
+  rfl
+
+theorem increasing_transform_cdf [IsProbabilityMeasure P] {X : Ω → ℝ} {g : ℝ → ℝ}
+    (hX : Measurable X) (hg : Measurable g) (hm : StrictMono g) (x : ℝ) :
+    cdf (P.map (g ∘ X)) (g x) = cdf (P.map X) x := by
+  have := (Measure.isProbabilityMeasure_map_iff hX.aemeasurable).mpr
+    (inferInstance : IsProbabilityMeasure P)
+  have := (Measure.isProbabilityMeasure_map_iff (hg.comp hX).aemeasurable).mpr
+    (inferInstance : IsProbabilityMeasure P)
+  have he : g ⁻¹' Iic (g x) = Iic x := by
+    ext z
+    exact hm.le_iff_le
+  rw [cdf_eq_real, cdf_eq_real, Measure.real, Measure.real,
+    transformed_event hX hg measurableSet_Iic, he]
+
+/-- Interior uniform probabilities for the probability integral transform when the CDF is strictly increasing. -/
+theorem probability_integral_transform_strict (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (hc : Continuous (cdf μ : ℝ → ℝ)) (hm : StrictMono (cdf μ : ℝ → ℝ))
+    {u : ℝ} (h₀ : 0 < u) (h₁ : u < 1) :
+    μ {x | cdf μ x ≤ u} = ENNReal.ofReal u := by
+  have hleft : ∀ᶠ x in atBot, cdf μ x < u :=
+    (tendsto_cdf_atBot μ).eventually (gt_mem_nhds h₀)
+  have hright : ∀ᶠ x in atTop, u < cdf μ x :=
+    (tendsto_cdf_atTop μ).eventually (lt_mem_nhds h₁)
+  obtain ⟨a, ha⟩ := hleft.exists
+  obtain ⟨b, hb⟩ := hright.exists
+  obtain ⟨x, hx⟩ := intermediate_value_univ a b hc ⟨ha.le, hb.le⟩
+  rw [← hx, ofReal_cdf]
+  congr 1
+  ext z
+  exact hm.le_iff_le
+
+theorem density_change_of_variables (inv : ℝ ≃ᵐ ℝ) {B : Set ℝ} (hB : MeasurableSet B)
+    {f inv' : ℝ → ℝ} (hf : ∀ᵐ x, x ∈ inv '' B → 0 ≤ f x)
+    (hi : IntegrableOn f (inv '' B))
+    (hd : ∀ x ∈ B, HasDerivWithinAt inv (inv' x) B x) :
+    (volume.withDensity (fun x ↦ ENNReal.ofReal (f x))).map inv.symm B =
+      ENNReal.ofReal (∫ x in B, |inv' x| * f (inv x)) :=
+  inv.withDensity_ofReal_map_symm_apply_eq_integral_abs_deriv_mul hB hf hi hd
+
+theorem expectation_of_transform {X : Ω → ℝ} {g : ℝ → ℝ} (hX : AEMeasurable X P)
+    (hg : AEStronglyMeasurable g (P.map X)) :
+    (∫ x, g x ∂P.map X) = ∫ w, g (X w) ∂P :=
+  integral_map hX hg
+
+theorem expectation_add {X Y : Ω → ℝ} (hX : Integrable X P) (hY : Integrable Y P) :
+    (∫ w, X w + Y w ∂P) = (∫ w, X w ∂P) + ∫ w, Y w ∂P :=
+  integral_add hX hY
+
+theorem expectation_affine [IsProbabilityMeasure P] {X : Ω → ℝ}
+    (hX : Integrable X P) (a b : ℝ) :
+    (∫ w, a * X w + b ∂P) = a * (∫ w, X w ∂P) + b := by
+  rw [integral_add (hX.const_mul a) (integrable_const b), integral_const_mul, integral_const]
+  simp
+
+theorem variance_second_moment [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 2 P) :
+    variance X P = (∫ w, (X w)^2 ∂P) - (∫ w, X w ∂P)^2 :=
+  variance_eq_sub hX
+
+theorem variance_affine [IsProbabilityMeasure P] {X : Ω → ℝ}
+    (hX : AEStronglyMeasurable X P) (a b : ℝ) :
+    variance (fun w ↦ a * X w + b) P = a^2 * variance X P := by
+  rw [variance_add_const (hX.const_mul a) b, variance_const_mul]
+
+theorem mean_squared_loss [IsProbabilityMeasure P] {X : Ω → ℝ}
+    (hX : MemLp X 2 P) (c : ℝ) :
+    (∫ w, (X w - c)^2 ∂P) = variance X P + ((∫ w, X w ∂P) - c)^2 := by
+  have hY : MemLp (fun w ↦ X w - c) 2 P := hX.sub (memLp_const c)
+  have hV := variance_second_moment hY
+  rw [variance_sub_const hX.aestronglyMeasurable c] at hV
+  have he : (∫ w, X w - c ∂P) = (∫ w, X w ∂P) - c := by
+    simpa [sub_eq_add_neg] using expectation_affine (hX.integrable (by norm_num)) 1 (-c)
+  rw [he] at hV
+  exact (eq_add_of_sub_eq hV.symm)
+
+theorem mgf_at_zero [IsProbabilityMeasure P] (X : Ω → ℝ) : mgf X P 0 = 1 :=
+  mgf_zero
+
+theorem mgf_affine (X : Ω → ℝ) (a b t : ℝ) :
+    mgf (fun w ↦ a * X w + b) P t = Real.exp (t*b) * mgf X P (a*t) := by
+  rw [mgf_add_const, mgf_const_mul, mul_comm]
+
+theorem moments_from_mgf {X : Ω → ℝ} (h : 0 ∈ interior (integrableExpSet X P)) (n : ℕ) :
+    iteratedDeriv n (mgf X P) 0 = ∫ w, (X w)^n ∂P :=
+  iteratedDeriv_mgf_zero h n
+
+theorem mgf_derivative {X : Ω → ℝ} {t : ℝ} (h : t ∈ interior (integrableExpSet X P)) :
+    HasDerivAt (mgf X P) (∫ w, X w * Real.exp (t * X w) ∂P) t :=
+  hasDerivAt_mgf h
+
+theorem continuous_expectation_of_dominated {F : ℝ → Ω → ℝ} {t : ℝ} {bound : Ω → ℝ}
+    (hm : ∀ᶠ s in 𝓝 t, AEStronglyMeasurable (F s) P)
+    (hb : ∀ᶠ s in 𝓝 t, ∀ᵐ w ∂P, ‖F s w‖ ≤ bound w)
+    (hi : Integrable bound P) (hc : ∀ᵐ w ∂P, ContinuousAt (fun s ↦ F s w) t) :
+    ContinuousAt (fun s ↦ ∫ w, F s w ∂P) t :=
+  continuousAt_of_dominated hm hb hi hc
+
+theorem differentiate_expectation_of_dominated {F D : ℝ → Ω → ℝ}
+    {t : ℝ} {S : Set ℝ} {bound : Ω → ℝ} (hS : S ∈ 𝓝 t)
+    (hm : ∀ᶠ s in 𝓝 t, AEStronglyMeasurable (F s) P) (hi : Integrable (F t) P)
+    (hDm : AEStronglyMeasurable (D t) P)
+    (hb : ∀ᵐ w ∂P, ∀ s ∈ S, ‖D s w‖ ≤ bound w) (hbi : Integrable bound P)
+    (hd : ∀ᵐ w ∂P, ∀ s ∈ S, HasDerivAt (fun v ↦ F v w) (D s w) s) :
+    Integrable (D t) P ∧ HasDerivAt (fun s ↦ ∫ w, F s w ∂P) (∫ w, D t w ∂P) t :=
+  hasDerivAt_integral_of_dominated_loc_of_deriv_le hS hm hi hDm hb hbi hd
+
+theorem weak_convergence_iff_characteristic {μ : ℕ → ProbabilityMeasure ℝ}
+    {ν : ProbabilityMeasure ℝ} :
+    Tendsto μ atTop (𝓝 ν) ↔
+      ∀ t : ℝ, Tendsto (fun n ↦ charFun (μ n) t) atTop (𝓝 (charFun ν t)) :=
+  ProbabilityMeasure.tendsto_iff_tendsto_charFun
+
+end CasellaBerger.Chapter02
