@@ -35,9 +35,9 @@ theorem increasing_transform_cdf [IsProbabilityMeasure P] {X : Ω → ℝ} {g : 
   rw [cdf_eq_real, cdf_eq_real, Measure.real, Measure.real,
     transformed_event hX hg measurableSet_Iic, he]
 
-/-- Interior uniform probabilities for the probability integral transform when the CDF is strictly increasing. -/
-theorem probability_integral_transform_strict (μ : Measure ℝ) [IsProbabilityMeasure μ]
-    (hc : Continuous (cdf μ : ℝ → ℝ)) (hm : StrictMono (cdf μ : ℝ → ℝ))
+/-- Interior uniform probabilities for the probability integral transform for a continuous CDF. -/
+theorem probability_integral_transform (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (hc : Continuous (cdf μ : ℝ → ℝ))
     {u : ℝ} (h₀ : 0 < u) (h₁ : u < 1) :
     μ {x | cdf μ x ≤ u} = ENNReal.ofReal u := by
   have hleft : ∀ᶠ x in atBot, cdf μ x < u :=
@@ -47,10 +47,18 @@ theorem probability_integral_transform_strict (μ : Measure ℝ) [IsProbabilityM
   obtain ⟨a, ha⟩ := hleft.exists
   obtain ⟨b, hb⟩ := hright.exists
   obtain ⟨x, hx⟩ := intermediate_value_univ a b hc ⟨ha.le, hb.le⟩
-  rw [← hx, ofReal_cdf]
-  congr 1
-  ext z
-  exact hm.le_iff_le
+  let D := {x | cdf μ x ≤ u}
+  have hxD : x ∈ D := hx.le
+  have hbD : BddAbove D := ⟨b, fun z hz ↦ le_of_not_gt fun h ↦
+    (not_le_of_gt (hb.trans_le (monotone_cdf μ h.le))) hz⟩
+  have hs : sSup D ∈ D := (isClosed_le hc continuous_const).csSup_mem ⟨x, hxD⟩ hbD
+  have hsu : cdf μ (sSup D) = u :=
+    le_antisymm hs (hx ▸ monotone_cdf μ (le_csSup hbD hxD))
+  have hD : D = Iic (sSup D) := by
+    ext z
+    exact ⟨fun hz ↦ le_csSup hbD hz, fun hz ↦ (monotone_cdf μ hz).trans hs⟩
+  change μ D = ENNReal.ofReal u
+  rw [hD, ← ofReal_cdf, hsu]
 
 theorem density_change_of_variables (inv : ℝ ≃ᵐ ℝ) {B : Set ℝ} (hB : MeasurableSet B)
     {f inv' : ℝ → ℝ} (hf : ∀ᵐ x, x ∈ inv '' B → 0 ≤ f x)
