@@ -1,0 +1,134 @@
+[
+  {
+    "section": "1A",
+    "source": "../01_Vector_Spaces/AxlerSection1A.lean",
+    "declaration": "Axler.Section1A.Coordinates",
+    "kind": "abbrev"
+  },
+  {
+    "section": "1A",
+    "source": "../01_Vector_Spaces/AxlerSection1A.lean",
+    "declaration": "Axler.Section1A.complex_multiplication_coordinates",
+    "kind": "theorem"
+  },
+  {
+    "section": "1A",
+    "source": "../01_Vector_Spaces/AxlerSection1A.lean",
+    "declaration": "Axler.Section1A.complex_additive_inverse_unique",
+    "kind": "theorem"
+  },
+  {
+    "section": "1A",
+    "source": "../01_Vector_Spaces/AxlerSection1A.lean",
+    "declaration": "Axler.Section1A.complex_multiplicative_inverse_unique",
+    "kind": "theorem"
+  },
+  {
+    "section": "1A",
+    "source": "../01_Vector_Spaces/AxlerSection1A.lean",
+    "declaration": "Axler.Section1A.exercise7_cube_root",
+    "kind": "theorem"
+  },
+  {
+    "section": "1A",
+    "source": "../01_Vector_Spaces/AxlerSection1A.lean",
+    "declaration": "Axler.Section1A.exercise8_square_roots",
+    "kind": "theorem"
+  },
+  {
+    "section": "1A",
+    "source": "../01_Vector_Spaces/AxlerSection1A.lean",
+    "declaration": "Axler.Section1A.coordinate_add_assoc",
+    "kind": "theorem"
+  },
+  {
+    "section": "1A",
+    "source": "../01_Vector_Spaces/AxlerSection1A.lean",
+    "declaration": "Axler.Section1A.coordinate_smul_distrib",
+    "kind": "theorem"
+  },
+  {
+    "section": "1B",
+    "source": "../01_Vector_Spaces/AxlerSection1B.lean",
+    "declaration": "Axler.Section1B.additive_identity_unique",
+    "kind": "theorem"
+  },
+  {
+    "section": "1B",
+    "source": "../01_Vector_Spaces/AxlerSection1B.lean",
+    "declaration": "Axler.Section1B.additive_inverse_unique",
+    "kind": "theorem"
+  },
+  {
+    "section": "1B",
+    "source": "../01_Vector_Spaces/AxlerSection1B.lean",
+    "declaration": "Axler.Section1B.zero_scalar",
+    "kind": "theorem"
+  },
+  {
+    "section": "1B",
+    "source": "../01_Vector_Spaces/AxlerSection1B.lean",
+    "declaration": "Axler.Section1B.scalar_zero",
+    "kind": "theorem"
+  },
+  {
+    "section": "1B",
+    "source": "../01_Vector_Spaces/AxlerSection1B.lean",
+    "declaration": "Axler.Section1B.negative_one_scalar",
+    "kind": "theorem"
+  },
+  {
+    "section": "1B",
+    "source": "../01_Vector_Spaces/AxlerSection1B.lean",
+    "declaration": "Axler.Section1B.exercise2_smul_eq_zero",
+    "kind": "theorem"
+  },
+  {
+    "section": "1B",
+    "source": "../01_Vector_Spaces/AxlerSection1B.lean",
+    "declaration": "Axler.Section1B.exercise3_affine_equation",
+    "kind": "theorem"
+  },
+  {
+    "section": "1B",
+    "source": "../01_Vector_Spaces/AxlerSection1B.lean",
+    "declaration": "Axler.Section1B.function_space_scalar_apply",
+    "kind": "theorem"
+  },
+  {
+    "section": "1C",
+    "source": "../01_Vector_Spaces/AxlerSection1C.lean",
+    "declaration": "Axler.Section1C.subspaceOfClosedSet",
+    "kind": "def"
+  },
+  {
+    "section": "1C",
+    "source": "../01_Vector_Spaces/AxlerSection1C.lean",
+    "declaration": "Axler.Section1C.sum_membership",
+    "kind": "theorem"
+  },
+  {
+    "section": "1C",
+    "source": "../01_Vector_Spaces/AxlerSection1C.lean",
+    "declaration": "Axler.Section1C.sum_is_least",
+    "kind": "theorem"
+  },
+  {
+    "section": "1C",
+    "source": "../01_Vector_Spaces/AxlerSection1C.lean",
+    "declaration": "Axler.Section1C.intersection_membership",
+    "kind": "theorem"
+  },
+  {
+    "section": "1C",
+    "source": "../01_Vector_Spaces/AxlerSection1C.lean",
+    "declaration": "Axler.Section1C.direct_sum_criterion",
+    "kind": "theorem"
+  },
+  {
+    "section": "1C",
+    "source": "../01_Vector_Spaces/AxlerSection1C.lean",
+    "declaration": "Axler.Section1C.exercise12_union",
+    "kind": "theorem"
+  }
+]
