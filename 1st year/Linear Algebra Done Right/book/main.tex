@@ -1,0 +1,400 @@
+\documentclass[11pt,openany]{book}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[chapter]
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\DefineVerbatimEnvironment{LeanCode}{Verbatim}{fontsize=\small,breaklines=true,breakanywhere=true,frame=single}
+\title{Linear Algebra with Lean 4\\\large Mathematics Degree: Volume I\\\small Draft -- Chapter 1}
+\author{Mathematics Degree project}
+\date{}
+\begin{document}
+\maketitle
+\frontmatter
+\chapter*{Preface}
+This is an independently written companion to selected formalizations in the Mathematics Degree repository, following the first chapter of Sheldon Axler's \emph{Linear Algebra Done Right}, fourth edition. It is not a reproduction of that book. Each included statement is followed by a natural-language argument and the corresponding existing Lean declaration. When a declaration invokes a library lemma directly, we supply an elementary explanation of that lemma rather than claim that Lean executes the same individual steps. The excerpts use the imports and namespace context shown at the start of each section; the original Lean files remain the authoritative source. This draft covers chapter 1 only. Its Lean compilation and typesetting have not yet been independently verified.
+\tableofcontents
+\mainmatter
+\chapter{Vector spaces}
+\section{Real and complex coordinate spaces}
+Let $F$ be a field. In a field every nonzero scalar has a multiplicative inverse; addition and multiplication are associative and commutative and multiplication distributes over addition. A complex number is a pair of real numbers, written $a+bi$, with $i^2=-1$. Equality is coordinatewise. We write $F^n$ for functions from a finite index set of size $n$ into $F$; addition and scalar multiplication are pointwise. When $n=0$, this is the one-element space.
+\paragraph{Lean context.} The following declarations are reproduced from \texttt{AxlerSection1A.lean}. Each code fragment is interpreted in the section namespace and with the variables below.
+\begin{LeanCode}
+import Mathlib.Data.Complex.Basic
+import Mathlib.Data.Real.Sqrt
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+
+/-! # Axler §1A — Real and complex coordinate spaces
+Selected results and exercises from *Linear Algebra Done Right*, fourth edition.
+-/
+
+namespace Axler.Section1A
+\end{LeanCode}
+\begin{definition}[Coordinate spaces]
+For a field $F$ and $n\in\mathbb N$, the coordinate space $F^n$ consists of functions from $\{0,\ldots,n-1\}$ to $F$. Operations are coordinatewise.
+\end{definition}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+abbrev Coordinates (F : Type*) (n : ℕ) := Fin n → F
+\end{LeanCode}
+\begin{theorem}[Complex multiplication]
+For $a,b,c,d\in\mathbb R$, $(a+bi)(c+di)=(ac-bd)+(ad+bc)i$.
+\end{theorem}
+\begin{proof}
+Distribute the product and use $i^2=-1$. The resulting real and imaginary parts are precisely the defining coordinate formula for complex multiplication, so Lean proves it by reflexivity.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem complex_multiplication_coordinates (a b c d : ℝ) :
+    (⟨a, b⟩ : ℂ) * ⟨c, d⟩ = ⟨a * c - b * d, a * d + b * c⟩ := rfl
+\end{LeanCode}
+\begin{theorem}[Unique additive inverse]
+For each $z\in\mathbb C$ there is exactly one $w$ with $z+w=0$.
+\end{theorem}
+\begin{proof}
+The candidate $-z$ satisfies the equation. For any solution, associativity gives $w=-z+(z+w)=-z+0=-z$.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem complex_additive_inverse_unique (z : ℂ) : ∃! w, z + w = 0 := by
+  refine ⟨-z, add_neg_cancel z, fun w hw => ?_⟩
+  calc
+    w = -z + (z + w) := by simp
+    _ = -z := by rw [hw, add_zero]
+\end{LeanCode}
+\begin{theorem}[Unique multiplicative inverse]
+If $z\in\mathbb C$ and $z\ne0$, there is exactly one $w$ with $zw=1$.
+\end{theorem}
+\begin{proof}
+The candidate $z^{-1}$ satisfies the equation. For any solution $w$, associativity and $z^{-1}z=1$ yield $w=z^{-1}(zw)=z^{-1}$.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem complex_multiplicative_inverse_unique (z : ℂ) (hz : z ≠ 0) :
+    ∃! w, z * w = 1 := by
+  refine ⟨z⁻¹, mul_inv_cancel₀ hz, fun w hw => ?_⟩
+  calc
+    w = z⁻¹ * (z * w) := by rw [← mul_assoc, inv_mul_cancel₀ hz, one_mul]
+    _ = z⁻¹ := by rw [hw, mul_one]
+\end{LeanCode}
+\begin{theorem}[A cube root of unity]
+The number $z=-\frac12+\frac{\sqrt3}{2}i$ satisfies $z^3=1$.
+\end{theorem}
+\begin{proof}
+Write $s=\sqrt3$, so $s^2=3$. The coordinate formula yields $z^2=-1/2-si/2$. Multiplying again gives real part $(1+s^2)/4=1$ and imaginary part $-s/4+s/4=0$. Lean expands coordinates directly and uses the same square identity in its polynomial calculations.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem exercise7_cube_root :
+    (⟨-1 / 2, Real.sqrt 3 / 2⟩ : ℂ) ^ 3 = 1 := by
+  have hs : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  apply Complex.ext <;>
+    simp only [pow_succ, pow_zero, one_mul, Complex.mul_re, Complex.mul_im,
+      Complex.one_re, Complex.one_im]
+  · nlinarith only [hs]
+  · linear_combination -(Real.sqrt 3 / 8) * hs
+\end{LeanCode}
+\begin{theorem}[Two square roots of the imaginary unit]
+There exist distinct $z,w\in\mathbb C$ with $z^2=w^2=i$.
+\end{theorem}
+\begin{proof}
+Put $s=\sqrt2$ and $z=s/2+(s/2)i$. Its square has real part $s^2/4-s^2/4=0$ and imaginary part $s^2/2=1$. Take $w=-z$; its square is also $i$. If $z=-z$, comparison of real parts implies $s/2=-s/2$, contrary to $s>0$.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem exercise8_square_roots :
+    ∃ z w : ℂ, z ≠ w ∧ z ^ 2 = Complex.I ∧ w ^ 2 = Complex.I := by
+  let z : ℂ := ⟨Real.sqrt 2 / 2, Real.sqrt 2 / 2⟩
+  have h : z ^ 2 = Complex.I := by
+    have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    apply Complex.ext
+    · simp only [z, pow_two, Complex.mul_re, Complex.I_re]
+      nlinarith only [hs]
+    · simp only [z, pow_two, Complex.mul_im, Complex.I_im]
+      nlinarith only [hs]
+  refine ⟨z, -z, ?_, h, by simpa only [neg_sq] using h⟩
+  intro hz
+  have hr := congrArg Complex.re hz
+  have hp : 0 < Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
+  change Real.sqrt 2 / 2 = -(Real.sqrt 2 / 2) at hr
+  linarith
+\end{LeanCode}
+\begin{theorem}[Coordinatewise associativity]
+For $x,y,z\in F^n$, $(x+y)+z=x+(y+z)$.
+\end{theorem}
+\begin{proof}
+For every coordinate $j$, the left-hand coordinate is $(x_j+y_j)+z_j=x_j+(y_j+z_j)$ by associativity in $F$. Equality of all coordinates implies equality of the functions.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem coordinate_add_assoc {F : Type*} [Field F] {n : ℕ}
+    (x y z : Coordinates F n) : (x + y) + z = x + (y + z) := by
+  funext i
+  exact add_assoc (x i) (y i) (z i)
+\end{LeanCode}
+\begin{theorem}[Distributivity over scalar addition]
+For $a,b\in F$ and $x\in F^n$, $(a+b)x=ax+bx$.
+\end{theorem}
+\begin{proof}
+At coordinate $j$, distributivity gives $(a+b)x_j=ax_j+bx_j$. Equality follows by function extensionality.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem coordinate_smul_distrib {F : Type*} [Field F] {n : ℕ}
+    (a b : F) (x : Coordinates F n) : (a + b) • x = a • x + b • x := by
+  funext i
+  exact add_mul a b (x i)
+\end{LeanCode}
+\begin{LeanCode}
+end Axler.Section1A
+\end{LeanCode}
+\section{Vector spaces}
+Let $F$ be a field and $V$ a vector space over $F$. This means that $(V,+,0)$ is an abelian group and scalar multiplication $F\times V\to V$ satisfies $a(v+w)=av+aw$, $(a+b)v=av+bv$, $(ab)v=a(bv)$, and $1v=v$. We write $w-v=w+(-v)$. The symbols $0_F$ and $0_V$ distinguish the scalar zero and the vector zero when necessary. In Lean, the hypotheses are \texttt{Field F}, \texttt{AddCommGroup V}, and \texttt{Module F V}.
+\paragraph{Lean context.} The following declarations are reproduced from \texttt{AxlerSection1B.lean}. Each code fragment is interpreted in the section namespace and with the variables below.
+\begin{LeanCode}
+import Mathlib.Data.Real.Basic
+import Mathlib.Algebra.Module.Pi
+
+/-! # Axler §1B — Definition of vector space -/
+
+namespace Axler.Section1B
+
+variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
+\end{LeanCode}
+\begin{theorem}[Unique additive identity]
+If $e\in V$ satisfies $v+e=v$ for every $v\in V$, then $e=0$.
+\end{theorem}
+\begin{proof}
+Substitute $v=0$ into the hypothesis. It gives $0+e=0$, hence $e=0$.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem additive_identity_unique (e : V) (he : ∀ v, v + e = v) : e = 0 := by
+  simpa using he 0
+\end{LeanCode}
+\begin{theorem}[Unique additive inverse in a vector space]
+If $v,w\in V$ and $v+w=0$, then $w=-v$.
+\end{theorem}
+\begin{proof}
+By associativity and the inverse law, $w=-v+(v+w)=-v+0=-v$.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem additive_inverse_unique (v w : V) (h : v + w = 0) : w = -v := by
+  calc
+    w = -v + (v + w) := by simp
+    _ = -v := by rw [h, add_zero]
+\end{LeanCode}
+\begin{theorem}[Multiplication by the zero scalar]
+For every $v\in V$, $0_Fv=0_V$.
+\end{theorem}
+\begin{proof}
+Distributivity gives $0_Fv=(0_F+0_F)v=0_Fv+0_Fv$. Cancel $0_Fv$ to obtain $0_V=0_Fv$. Lean invokes the established Mathlib lemma expressing this identity directly.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem zero_scalar (v : V) : (0 : F) • v = 0 := zero_smul F v
+\end{LeanCode}
+\begin{theorem}[Scalar multiplication of the zero vector]
+For every $a\in F$, $a0_V=0_V$.
+\end{theorem}
+\begin{proof}
+Since $0_V=0_V+0_V$, distributivity gives $a0_V=a0_V+a0_V$. Additive cancellation gives the claim. Lean calls the corresponding established lemma.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem scalar_zero (a : F) : a • (0 : V) = 0 := smul_zero a
+\end{LeanCode}
+\begin{theorem}[Multiplication by minus one]
+For every $v\in V$, $(-1)v=-v$.
+\end{theorem}
+\begin{proof}
+We have $v+(-1)v=(1+(-1))v=0_Fv=0_V$. Uniqueness of additive inverses gives the result. Lean invokes the established lemma for this law.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem negative_one_scalar (v : V) : (-1 : F) • v = -v := neg_one_smul F v
+\end{LeanCode}
+\begin{theorem}[A vanishing scalar product]
+If $a\in F$, $v\in V$, and $av=0$, then $a=0$ or $v=0$.
+\end{theorem}
+\begin{proof}
+If $a=0$, the first alternative holds. Otherwise $a^{-1}$ exists, and $v=a^{-1}(av)=a^{-1}0_V=0_V$.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem exercise2_smul_eq_zero (a : F) (v : V) (h : a • v = 0) : a = 0 ∨ v = 0 := by
+  by_cases ha : a = 0
+  · exact Or.inl ha
+  · right
+    calc
+      v = a⁻¹ • (a • v) := by rw [← mul_smul, inv_mul_cancel₀ ha, one_smul]
+      _ = 0 := by rw [h, smul_zero]
+\end{LeanCode}
+\begin{theorem}[An affine equation with a nonzero scalar]
+For $a\in F\setminus\{0\}$ and $v,w\in V$, there is a unique $x\in V$ satisfying $v+ax=w$.
+\end{theorem}
+\begin{proof}
+Take $x=a^{-1}(w-v)$. Then $v+ax=v+(w-v)=w$. For any solution $y$, subtracting $v$ gives $ay=w-v$. Multiplying by $a^{-1}$ yields $y=a^{-1}(w-v)$, proving uniqueness.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem exercise3_affine_equation (a : F) (ha : a ≠ 0) (v w : V) :
+    ∃! x : V, v + a • x = w := by
+  refine ⟨a⁻¹ • (w - v), ?_, fun x hx => ?_⟩
+  · change v + a • (a⁻¹ • (w - v)) = w
+    rw [← mul_smul, mul_inv_cancel₀ ha, one_smul, add_comm, sub_add_cancel]
+  · change v + a • x = w at hx
+    have h : a • x = w - v := by rw [← hx, add_comm v, add_sub_cancel_right]
+    rw [← h, ← mul_smul, inv_mul_cancel₀ ha, one_smul]
+\end{LeanCode}
+\begin{theorem}[Pointwise scalar multiplication]
+For a set $S$, a function $f:S\to V$, $a\in F$ and $s\in S$, $(af)(s)=a f(s)$.
+\end{theorem}
+\begin{proof}
+This is the defining rule for scalar multiplication of functions. Both expressions are definitionally equal, as expressed by Lean's reflexivity proof.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem function_space_scalar_apply {S : Type*} (a : F) (f : S → V) (s : S) :
+    (a • f) s = a • f s := rfl
+\end{LeanCode}
+\begin{LeanCode}
+end Axler.Section1B
+\end{LeanCode}
+\section{Subspaces and direct sums}
+A subspace of $V$ is a subset containing zero and closed under addition and scalar multiplication. We order subspaces by inclusion. Their intersection is the greatest lower bound, and their sum is the least upper bound (the smallest subspace containing both). The sum is direct precisely when the intersection is the zero subspace. Lean writes these operations as supremum, infimum, and disjointness.
+\paragraph{Lean context.} The following declarations are reproduced from \texttt{AxlerSection1C.lean}. Each code fragment is interpreted in the section namespace and with the variables below.
+\begin{LeanCode}
+import Mathlib.Algebra.Module.Submodule.Lattice
+import Mathlib.Algebra.Module.Submodule.Pointwise
+import Mathlib.Data.Real.Basic
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
+
+/-! # Axler §1C — Subspaces and direct sums -/
+
+namespace Axler.Section1C
+
+variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
+\end{LeanCode}
+\begin{construction}[Constructing a subspace]
+Let $S\subseteq V$ contain $0$ and be closed under addition and multiplication by scalars in $F$. Then $S$, with the inherited operations, is a subspace of $V$.
+\end{construction}
+\begin{proof}
+The three hypotheses are exactly the closure fields of the subspace structure in Lean. In particular closure under $-1$ gives additive inverses, and the vector space laws restrict from $V$. Assigning the carrier and these proofs constructs the subspace.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+def subspaceOfClosedSet (s : Set V)
+    (hz : 0 ∈ s)
+    (ha : ∀ x ∈ s, ∀ y ∈ s, x + y ∈ s)
+    (hs : ∀ (a : F) (v : V), v ∈ s → a • v ∈ s) : Submodule F V where
+  carrier := s
+  zero_mem' := hz
+  add_mem' hx hy := ha _ hx _ hy
+  smul_mem' a v hv := hs a v hv
+\end{LeanCode}
+\begin{theorem}[Membership in the sum of two subspaces]
+For subspaces $U,W$ of $V$, $x\in U+W$ if and only if $x=u+w$ for some $u\in U,w\in W$.
+\end{theorem}
+\begin{proof}
+Let $S$ be the set of such sums. It contains zero and is closed under addition and scalar multiplication by the vector space laws. It contains both $U$ and $W$ (take the other summand zero). Every subspace containing $U,W$ contains $S$ by addition closure. Thus $S$ is their least upper bound, denoted $U+W$. Lean invokes the Mathlib membership characterization.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem sum_membership (U W : Submodule F V) (x : V) :
+    x ∈ U ⊔ W ↔ ∃ u ∈ U, ∃ w ∈ W, u + w = x :=
+  Submodule.mem_sup
+\end{LeanCode}
+\begin{theorem}[The least subspace containing two subspaces]
+For subspaces $U,W,T$ of $V$, $U+W\subseteq T$ if and only if $U\subseteq T$ and $W\subseteq T$.
+\end{theorem}
+\begin{proof}
+If $U+W\subseteq T$, each summand is contained in $T$ because it is contained in the sum. Conversely, if $T$ contains both summands, it contains every sum of their elements. This is the general least-upper-bound property used by Lean.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem sum_is_least (U W T : Submodule F V) :
+    U ⊔ W ≤ T ↔ U ≤ T ∧ W ≤ T := sup_le_iff
+\end{LeanCode}
+\begin{theorem}[Intersection membership]
+For subspaces $U,W$, $x\in U\cap W$ if and only if $x\in U$ and $x\in W$.
+\end{theorem}
+\begin{proof}
+The carrier of the intersection is defined as the intersection of the carriers. The membership condition is therefore definitionally the conjunction.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem intersection_membership (U W : Submodule F V) (x : V) :
+    x ∈ U ⊓ W ↔ x ∈ U ∧ x ∈ W := Iff.rfl
+\end{LeanCode}
+\begin{theorem}[Uniqueness of the summands]
+Two subspaces $U,W$ have $U\cap W=\{0\}$ if and only if any equality $u_1+w_1=u_2+w_2$ with $u_1,u_2\in U$ and $w_1,w_2\in W$ implies $u_1=u_2$ and $w_1=w_2$.
+\end{theorem}
+\begin{proof}
+Suppose the intersection is trivial. Rearrange the equality as $u_1-u_2=w_2-w_1$. This common vector lies in both subspaces, so it is zero. Hence $u_1=u_2$, and cancellation gives $w_1=w_2$. Conversely, if $x\in U\cap W$, compare the decompositions $x+0=0+x$. Uniqueness forces $x=0$.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem direct_sum_criterion (U W : Submodule F V) :
+    Disjoint U W ↔
+      ∀ u₁ ∈ U, ∀ w₁ ∈ W, ∀ u₂ ∈ U, ∀ w₂ ∈ W,
+        u₁ + w₁ = u₂ + w₂ → u₁ = u₂ ∧ w₁ = w₂ := by
+  rw [Submodule.disjoint_def]
+  constructor
+  · intro h u₁ hu₁ w₁ hw₁ u₂ hu₂ w₂ hw₂ he
+    have hd : u₁ - u₂ = w₂ - w₁ := by
+      apply (sub_eq_sub_iff_add_eq_add).2
+      simpa [add_comm] using he
+    have hu : u₁ - u₂ = 0 := h _ (U.sub_mem hu₁ hu₂)
+      (hd.symm ▸ W.sub_mem hw₂ hw₁)
+    have eu := sub_eq_zero.mp hu
+    refine ⟨eu, add_left_cancel (a := u₂) ?_⟩
+    simpa only [eu] using he
+  · intro h x hxU hxW
+    exact (h x hxU 0 W.zero_mem 0 U.zero_mem x hxW (by simp)).1
+\end{LeanCode}
+\begin{theorem}[When a union of subspaces is a subspace]
+The union $U\cup W$ is a subspace if and only if $U\subseteq W$ or $W\subseteq U$.
+\end{theorem}
+\begin{proof}
+Suppose the union is a subspace $T$, and neither inclusion holds. Choose $u\in U\setminus W$ and $w\in W\setminus U$. Both belong to $T$, so $u+w\in T=U\cup W$. If $u+w\in U$, subtract $u$ to get $w\in U$, a contradiction. If $u+w\in W$, subtract $w$ to get $u\in W$, also a contradiction. Conversely, if one subspace contains the other, the union equals the larger subspace and is therefore a subspace.
+\end{proof}
+\paragraph{Lean 4.}
+\begin{LeanCode}
+theorem exercise12_union (U W : Submodule F V) :
+    (∃ T : Submodule F V, (T : Set V) = (U : Set V) ∪ (W : Set V)) ↔
+      U ≤ W ∨ W ≤ U := by
+  constructor
+  · rintro ⟨T, hT⟩
+    by_contra! h
+    obtain ⟨u, hu, hnu⟩ := Set.not_subset.mp h.1
+    obtain ⟨w, hw, hnw⟩ := Set.not_subset.mp h.2
+    have huT : u ∈ T := by change u ∈ (T : Set V); rw [hT]; exact Or.inl hu
+    have hwT : w ∈ T := by change w ∈ (T : Set V); rw [hT]; exact Or.inr hw
+    have hs : u + w ∈ (T : Set V) := T.add_mem huT hwT
+    rw [hT] at hs
+    rcases hs with hs | hs
+    · exact hnw (by simpa using U.sub_mem hs hu)
+    · exact hnu (by simpa using W.sub_mem hs hw)
+  · rintro (h | h)
+    · exact ⟨W, (Set.union_eq_right.mpr h).symm⟩
+    · exact ⟨U, (Set.union_eq_left.mpr h).symm⟩
+\end{LeanCode}
+\begin{LeanCode}
+end Axler.Section1C
+\end{LeanCode}
+\backmatter
+\begin{thebibliography}{9}
+\bibitem{axler} Sheldon Axler, \emph{Linear Algebra Done Right}, fourth edition, Springer, 2024.
+\bibitem{repo} Mathematics Degree in Lean 4, \url{https://github.com/AItoBit/mathematics}.
+\bibitem{mathlib} The mathlib community, \url{https://github.com/leanprover-community/mathlib4}.
+\end{thebibliography}
+\end{document}
