@@ -1,0 +1,47 @@
+landing_page = "MathBooks"
+docstrings_as_text = true
+show_imports = false
+hide_commands = ["namespace", "end", "open", "set_option"]
+
+[metadata]
+title = "Mathematics · Year 3"
+description = "English proof workshops in Lean 4."
+
+[order_children]
+"MathBooks" = [
+  "MathBooks.Probability",
+  "MathBooks.Topology",
+  "MathBooks.Loops",
+  "MathBooks.Equations",
+  "MathBooks.Curves",
+  "MathBooks.Fourier",
+  "MathBooks.Numerical",
+  "MathBooks.Operations",
+]
+
+[modules."MathBooks"]
+title = "Mathematics · Year 3"
+
+[modules."MathBooks.Probability"]
+title = "Probability and Measure"
+
+[modules."MathBooks.Topology"]
+title = "General Topology"
+
+[modules."MathBooks.Loops"]
+title = "Loops, Surfaces and Coverings"
+
+[modules."MathBooks.Equations"]
+title = "Differential Equations and Boundary Data"
+
+[modules."MathBooks.Curves"]
+title = "Differential Geometry of Curves and Surfaces"
+
+[modules."MathBooks.Fourier"]
+title = "Fourier Analysis"
+
+[modules."MathBooks.Numerical"]
+title = "Numerical Analysis"
+
+[modules."MathBooks.Operations"]
+title = "Operations Research"
