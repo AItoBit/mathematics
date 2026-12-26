@@ -124,6 +124,9 @@ theorem positive_radius {γ : ℝ → E} (hγ : Differentiable ℝ γ)
 /-!
 Workshop. Recover a trajectory from zero acceleration.
 
+Hint. Apply the zero-derivative test twice, first to velocity and then to position
+minus a linear term.
+
 Solution. The velocity is constant by the zero derivative theorem. Subtract
 t times the initial velocity from γ(t). This new curve also has zero
 derivative, hence is the constant γ(0). Adding back the subtracted vector
@@ -225,6 +228,9 @@ theorem graph_gram (p q : ℝ) : gram ![1, 0, p] ![0, 1, q] = 1 + p ^ 2 + q ^ 2 
 
 /-!
 Workshop. Can arbitrarily steep finite slopes cause a graph patch to lose rank?
+
+Hint. Look for a lower bound for the determinant that does not depend on either
+slope.
 
 Solution. Both squares are nonnegative. The determinant is therefore at
 least one, so the differential always has independent columns.
@@ -331,6 +337,8 @@ curvatures.
 Workshop. Recover twice the mean curvature from any two perpendicular
 unit directions.
 
+Hint. Compare the normal curvatures at angles θ and θ + π/2.
+
 Solution. Rotate by a quarter turn. The cosine becomes minus sine and
 the sine becomes cosine. Their squares interchange. Adding the two
 curvatures gives each principal curvature weight one, hence their sum.
@@ -433,6 +441,9 @@ theorem two_components_zero (a n : E) (k : ℝ)
 /-!
 Workshop. Classify a twice differentiable curve satisfying both conditions
 at every instant, with a possibly changing unit normal.
+
+Hint. First identify the acceleration vector pointwise. Then use the first
+workshop.
 
 Solution. Apply the exercise separately at every parameter. This gives
 identically zero acceleration. Chapter 1 now identifies the entire curve
@@ -565,6 +576,8 @@ theorem spherical_first_zero {k : ℝ} (hk : 0 < k) :
 /-!
 Workshop. Replace positive curvature by −k², with k positive. Construct a
 normalized solution and decide whether it has a positive zero.
+
+Hint. Which hyperbolic function vanishes at zero and has derivative one there?
 
 Solution. Use sinh(ks) divided by k. Its first derivative is cosh(ks) and
 its second is k sinh(ks), which cancels the negative curvature term. At

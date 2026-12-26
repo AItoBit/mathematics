@@ -125,6 +125,8 @@ theorem affine_homotopy (p : ℝ) [Fact (0 < p)] (u : ℝ) (m n : ℤ) :
 /-!
 Workshop. Find a straight representative of any loop based at the residue of u.
 
+Hint. Choose the number of turns before choosing the parametrization.
+
 Solution. Read off its winding n and take the affine motion of n turns. Any
 other candidate must have that same winding. This gives existence and uniqueness
 of the integer even though many different paths have that winding.
@@ -248,6 +250,9 @@ theorem outside_component (hr : 0 ≤ r) {a : ℂ} (ha : r < ‖a‖) :
 /-!
 Workshop. What remains of the two regions if the circle shrinks to a point?
 
+Hint. Set the radius to zero in the description of the exterior and check whether
+an interior point can exist.
+
 Solution. Every nonzero point has positive norm. The exterior for r equal to
 zero therefore coincides with the punctured plane and is path connected.
 
@@ -336,6 +341,8 @@ theorem obstruct_gluing (φ : ∀ i, H →* G i) (f : ∀ i, G i →* K)
 /-!
 Workshop. If every piece retracts onto the base group, can gluing collapse
 two distinct base elements?
+
+Hint. Try to extend all retractions to a single left inverse for the glued map.
 
 Solution. The retractions agree on the identity map of H. Their extension is
 a left inverse to b, because it evaluates the base letter x to x. Apply that
@@ -443,6 +450,9 @@ theorem first_coordinate_obstructed :
 
 /-!
 Workshop. Show that the surface is compact and path connected.
+
+Hint. Start with the closed square. Which two properties survive a continuous
+surjection?
 
 Solution. The closed interval is compact and path connected. Its square is
 compact by the finite product theorem and paths can be taken coordinatewise.
@@ -588,6 +598,9 @@ Workshop. Classify two given pointed coverings whose total spaces are path
 connected and locally path connected. They are equivalent over the base
 exactly when their covering subgroups coincide.
 
+Hint. Translate equality of subgroups into two inclusions. Use each inclusion to
+build a lift.
+
 Solution. A homeomorphism and its inverse give opposite inclusions by the
 subgroup lemma. Conversely, use equality as two inclusions, construct lifts
 both ways and apply the exercise. The chosen points matter in both directions.
@@ -705,6 +718,9 @@ theorem choice_independent [Finite V] (h : T ≤ G) (ht : T.IsTree)
 Workshop. Suppose a second finite graph has k times as many vertices and k
 times as many edges. Both graphs have spanning trees. If the first graph
 has n + 1 edges outside its tree, find the number for the second.
+
+Hint. Write the edge count as the size of a spanning tree plus the number of
+unused edges, then multiply by k.
 
 Solution. The first balance says that the total edge count is the vertex
 count plus n. Multiply by k. In the second balance the two copies of k times
