@@ -1,0 +1,1059 @@
+{
+  "status": "named-check-passed",
+  "exit_code": 0,
+  "version": "Lean (version 4.28.0, x86_64-unknown-linux-gnu, commit 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b, Release)",
+  "file": "AlgebraicTopology.lean",
+  "sha256": "477a546a82a4756f92ab18a2cf8330797f1fceab9fe773c318242a943b971b7d",
+  "scope": "Every numbered entry in this volume",
+  "targets": [
+    "Atlas.openComposite",
+    "Atlas.closedCriterion",
+    "Atlas.openStrip",
+    "Atlas.pairedContinuous",
+    "Atlas.subspaceLift",
+    "Atlas.discreteSource",
+    "Atlas.fiberClosed",
+    "Atlas.openBijection",
+    "Atlas.reverseEnds",
+    "Atlas.seamValue",
+    "Atlas.reachEquivalence",
+    "Atlas.intervalRoute",
+    "Atlas.commonStop",
+    "Atlas.mapComponent",
+    "Atlas.reverseAfterMap",
+    "Atlas.imageConnected",
+    "Atlas.glueRoutes",
+    "Atlas.homotopic_equivalence",
+    "Atlas.trackPoint",
+    "Atlas.moveConstants",
+    "Atlas.interpolateReal",
+    "Atlas.twoDeformations",
+    "Atlas.endpointEquivalence",
+    "Atlas.pathsReversed",
+    "Atlas.pathsMapped",
+    "Atlas.gluePathClasses",
+    "Atlas.homeoWitness",
+    "Atlas.swapCoordinates",
+    "Atlas.reverseWitness",
+    "Atlas.composeWitness",
+    "Atlas.replaceByHomotopic",
+    "Atlas.returnsAgree",
+    "Atlas.equivOfTwoInverses",
+    "Atlas.productWitness",
+    "Atlas.equivOfEquivComposites",
+    "Atlas.constantNull",
+    "Atlas.contractByIdentity",
+    "Atlas.contractLine",
+    "Atlas.retract_contractible",
+    "Atlas.contractible_iff_outgoing_null",
+    "Atlas.contractible_iff_incoming_null",
+    "Atlas.contractionGivesPaths",
+    "Atlas.contractPair",
+    "Atlas.restrictMotion",
+    "Atlas.weakDeformationEquiv",
+    "Atlas.waitFirst",
+    "Atlas.waitLast",
+    "Atlas.turnAround",
+    "Atlas.threeLegs",
+    "Atlas.cancelTail",
+    "Atlas.cancelHead",
+    "Atlas.isolateMiddle",
+    "Atlas.transportExists",
+    "Atlas.transportPathClass",
+    "Atlas.observerGroups",
+    "Atlas.imageProduct",
+    "Atlas.imageWait",
+    "Atlas.imageReverse",
+    "Atlas.namedTarget",
+    "Atlas.loopsCollapse",
+    "Atlas.loopCriterion",
+    "Atlas.redundantLoop",
+    "Atlas.oneObstruction",
+    "Atlas.simpleInvariance",
+    "Atlas.insidePath",
+    "Atlas.surveyLoop",
+    "Atlas.joinSteps",
+    "Atlas.moveStart",
+    "Atlas.dialExample",
+    "Atlas.uniqueTurns",
+    "Atlas.eraseSteps",
+    "Atlas.joinTurns",
+    "Atlas.exactReturn",
+    "Atlas.edgeReversal",
+    "Atlas.edgeTotal",
+    "Atlas.twoRoads",
+    "Atlas.edgeImage",
+    "Atlas.triangleSquared",
+    "Atlas.repairCost",
+    "Atlas.allTriangleCycles",
+    "Atlas.roadCriterion",
+    "Atlas.classZero",
+    "Atlas.classDiff",
+    "Atlas.allClassesZero",
+    "Atlas.addABoundary",
+    "Atlas.freeClasses",
+    "Atlas.rimBijective",
+    "Atlas.diskHomology",
+    "Atlas.wireHomology",
+    "Atlas.parachute_boundary_injective",
+    "Atlas.parKills",
+    "Atlas.parachute_one_class",
+    "Atlas.parachute_invariants_surjective",
+    "Atlas.parachuteTest",
+    "Atlas.parachuteNormal",
+    "Atlas.parDescendInj",
+    "Atlas.parachuteOneCoordinates",
+    "Atlas.exactComposite",
+    "Atlas.exactFibres",
+    "Atlas.exactLeft",
+    "Atlas.exactRight",
+    "Atlas.productExact",
+    "Atlas.exactShort",
+    "Atlas.exact_five_middle_zero",
+    "Atlas.exactHomology",
+    "Atlas.cycleTransport",
+    "Atlas.transportRep",
+    "Atlas.classesExt",
+    "Atlas.transportId",
+    "Atlas.reverseAction",
+    "Atlas.transportComp",
+    "Atlas.cycleHomotopy",
+    "Atlas.homotopyDescent",
+    "Atlas.swapAction",
+    "Atlas.homotopyRelation",
+    "Atlas.equalOnHomology",
+    "Atlas.singularComposite",
+    "Atlas.singularSplit",
+    "Atlas.detectAfterInclusion",
+    "Atlas.scatteredPositive",
+    "Atlas.scatteredZero",
+    "Atlas.coboundary_add",
+    "Atlas.coboundary_squared",
+    "Atlas.edgeDrop",
+    "Atlas.pullback_comp",
+    "Atlas.pullback_coboundary",
+    "Atlas.coboundary_on_cycle",
+    "Atlas.pullback_closed",
+    "Atlas.pullback_class",
+    "Atlas.pathDrop_add",
+    "Atlas.pathDrop_reverse",
+    "Atlas.pathDrop_segment",
+    "Atlas.pathDrop_shift",
+    "Atlas.endpoint_cochain_is_coboundary",
+    "Atlas.pathDrop_unique",
+    "Atlas.pathDrop_zero_loop",
+    "Atlas.loopPeriodCriterion",
+    "Atlas.sectionPair",
+    "Atlas.residual_kernel",
+    "Atlas.reassemble_first",
+    "Atlas.reassemble_bijective",
+    "Atlas.splitting_formula",
+    "Atlas.splitGrid",
+    "Atlas.extendSection",
+    "Atlas.sectionChange",
+    "Atlas.factorProjection",
+    "Atlas.timesTwo_formula",
+    "Atlas.timesTwo_square",
+    "Atlas.zmod_four_periodic_exact",
+    "Atlas.augmentTwo",
+    "Atlas.twoPreimages",
+    "Atlas.zmod_four_resolution_dual_zero",
+    "Atlas.homFourTwo",
+    "Atlas.reduceTwo_nonexact",
+    "Atlas.reduction_unsplit",
+    "Atlas.exactTriangle",
+    "Atlas.orderedProduct",
+    "Atlas.cupThreeEdges",
+    "Atlas.exactTetrahedron",
+    "Atlas.cupLeibniz",
+    "Atlas.cupClosed",
+    "Atlas.cupExactFirst",
+    "Atlas.cupExactLast",
+    "Atlas.cupSkew",
+    "Atlas.cupRepresentative",
+    "Atlas.readFace",
+    "Atlas.silentCube",
+    "Atlas.interiorDetermines",
+    "Atlas.rebuildSlices",
+    "Atlas.sliceAgain",
+    "Atlas.sliceCriterion",
+    "Atlas.recordingFaithful",
+    "Atlas.distinctCuts",
+    "Atlas.diagonalGrid",
+    "Atlas.oppositeGrid",
+    "Atlas.additiveGrid",
+    "Atlas.sameProduct",
+    "Atlas.sameReverse",
+    "Atlas.higherCommutes",
+    "Atlas.paintBoundary",
+    "Atlas.paintRespects",
+    "Atlas.paintConstant",
+    "Atlas.inducedComp",
+    "Atlas.inducedIdentity",
+    "Atlas.componentsBijective",
+    "Atlas.backToLoops"
+  ],
+  "axioms": {
+    "Atlas.openComposite": [],
+    "Atlas.closedCriterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.openStrip": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pairedContinuous": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.subspaceLift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.discreteSource": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.fiberClosed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.openBijection": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.reverseEnds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.seamValue": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.reachEquivalence": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.intervalRoute": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.commonStop": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.mapComponent": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.reverseAfterMap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.imageConnected": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.glueRoutes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.homotopic_equivalence": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.trackPoint": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.moveConstants": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.interpolateReal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.twoDeformations": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.endpointEquivalence": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pathsReversed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pathsMapped": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.gluePathClasses": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.homeoWitness": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.swapCoordinates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.reverseWitness": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.composeWitness": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.replaceByHomotopic": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.returnsAgree": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.equivOfTwoInverses": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.productWitness": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.equivOfEquivComposites": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.constantNull": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.contractByIdentity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.contractLine": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.retract_contractible": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.contractible_iff_outgoing_null": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.contractible_iff_incoming_null": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.contractionGivesPaths": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.contractPair": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.restrictMotion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.weakDeformationEquiv": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.waitFirst": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.waitLast": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.turnAround": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.threeLegs": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.cancelTail": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.cancelHead": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.isolateMiddle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.transportExists": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.transportPathClass": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.observerGroups": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.imageProduct": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.imageWait": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.imageReverse": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.namedTarget": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.loopsCollapse": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.loopCriterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.redundantLoop": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.oneObstruction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.simpleInvariance": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.insidePath": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.surveyLoop": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.joinSteps": [
+      "propext"
+    ],
+    "Atlas.moveStart": [
+      "propext"
+    ],
+    "Atlas.dialExample": [
+      "propext"
+    ],
+    "Atlas.uniqueTurns": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.eraseSteps": [
+      "propext"
+    ],
+    "Atlas.joinTurns": [
+      "propext"
+    ],
+    "Atlas.exactReturn": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.edgeReversal": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.edgeTotal": [
+      "propext"
+    ],
+    "Atlas.twoRoads": [
+      "propext"
+    ],
+    "Atlas.edgeImage": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.triangleSquared": [
+      "propext"
+    ],
+    "Atlas.repairCost": [
+      "propext"
+    ],
+    "Atlas.allTriangleCycles": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.roadCriterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.classZero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.classDiff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.allClassesZero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.addABoundary": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.freeClasses": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.rimBijective": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.diskHomology": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.wireHomology": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.parachute_boundary_injective": [
+      "propext"
+    ],
+    "Atlas.parKills": [
+      "propext"
+    ],
+    "Atlas.parachute_one_class": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.parachute_invariants_surjective": [
+      "propext"
+    ],
+    "Atlas.parachuteTest": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.parachuteNormal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.parDescendInj": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.parachuteOneCoordinates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.exactComposite": [
+      "propext"
+    ],
+    "Atlas.exactFibres": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.exactLeft": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.exactRight": [
+      "propext"
+    ],
+    "Atlas.productExact": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.exactShort": [
+      "propext"
+    ],
+    "Atlas.exact_five_middle_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.exactHomology": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.cycleTransport": [
+      "propext"
+    ],
+    "Atlas.transportRep": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.classesExt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.transportId": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.reverseAction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.transportComp": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.cycleHomotopy": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.homotopyDescent": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.swapAction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.homotopyRelation": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.equalOnHomology": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.singularComposite": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.singularSplit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.detectAfterInclusion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.scatteredPositive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.scatteredZero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.coboundary_add": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.coboundary_squared": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.edgeDrop": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pullback_comp": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pullback_coboundary": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.coboundary_on_cycle": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pullback_closed": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pullback_class": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pathDrop_add": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pathDrop_reverse": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pathDrop_segment": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pathDrop_shift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.endpoint_cochain_is_coboundary": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pathDrop_unique": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.pathDrop_zero_loop": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.loopPeriodCriterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.sectionPair": [],
+    "Atlas.residual_kernel": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.reassemble_first": [
+      "propext"
+    ],
+    "Atlas.reassemble_bijective": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.splitting_formula": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.splitGrid": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.extendSection": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.sectionChange": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.factorProjection": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.timesTwo_formula": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.timesTwo_square": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.zmod_four_periodic_exact": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.augmentTwo": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.twoPreimages": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.zmod_four_resolution_dual_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.homFourTwo": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.reduceTwo_nonexact": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.reduction_unsplit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.exactTriangle": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.orderedProduct": [
+      "propext"
+    ],
+    "Atlas.cupThreeEdges": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.exactTetrahedron": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.cupLeibniz": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.cupClosed": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.cupExactFirst": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.cupExactLast": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.cupSkew": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.cupRepresentative": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.readFace": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.silentCube": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.interiorDetermines": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.rebuildSlices": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.sliceAgain": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.sliceCriterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.recordingFaithful": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.distinctCuts": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.diagonalGrid": [],
+    "Atlas.oppositeGrid": [],
+    "Atlas.additiveGrid": [
+      "propext"
+    ],
+    "Atlas.sameProduct": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.sameReverse": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.higherCommutes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.paintBoundary": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.paintRespects": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.paintConstant": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.inducedComp": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.inducedIdentity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.componentsBijective": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Atlas.backToLoops": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "unexpected": {},
+  "commands": [
+    "lean -j3 -o AlgebraicTopology.olean AlgebraicTopology.lean",
+    "lean -j3 Audit.lean"
+  ],
+  "transcript_sha256": "eba951cf1354cb5d652f27d6d94d3b4d6a324d3f347b0a716ed26a74ca590d83"
+}

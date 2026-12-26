@@ -1,0 +1,558 @@
+{
+  "status": "named-check-passed",
+  "exit_code": 0,
+  "version": "Lean (version 4.28.0, x86_64-unknown-linux-gnu, commit 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b, Release)",
+  "file": "SamplingTechniques.lean",
+  "sha256": "1025f7d91ce921f6867a8971f31877cc5636e49e2483d63297e60877cb65896f",
+  "scope": "Every numbered entry in this volume",
+  "targets": [
+    "Survey.meanConstant",
+    "Survey.designScale",
+    "Survey.designAdd",
+    "Survey.meanAcrossUnits",
+    "Survey.threeOutcomes",
+    "Survey.zeroMeanError",
+    "Survey.blendEstimates",
+    "Survey.inclusionMass",
+    "Survey.commonInclusion",
+    "Survey.expectedDraw",
+    "Survey.expandedDraw",
+    "Survey.threePairs",
+    "Survey.pairEstimate",
+    "Survey.inverseWeighted",
+    "Survey.indicatorSquare",
+    "Survey.pairMoment",
+    "Survey.totalProduct",
+    "Survey.centredRow",
+    "Survey.centredSecond",
+    "Survey.correctionIdentity",
+    "Survey.correctedMean",
+    "Survey.checkThreeVariance",
+    "Survey.binarySpread",
+    "Survey.binaryMaximum",
+    "Survey.binaryCorrection",
+    "Survey.worstCaseRisk",
+    "Survey.riskThreshold",
+    "Survey.hundredPlan",
+    "Survey.conservativePlan",
+    "Survey.stratifiedUnbiased",
+    "Survey.combineTotals",
+    "Survey.uncoupledRisk",
+    "Survey.allocationGap",
+    "Survey.allocationMinimum",
+    "Survey.allocationExample",
+    "Survey.neymanAllocation",
+    "Survey.ratioError",
+    "Survey.ratioThroughOrigin",
+    "Survey.ratioUnitChange",
+    "Survey.unequalRatioBias",
+    "Survey.twoRatioBias",
+    "Survey.ratioIntercept",
+    "Survey.ratioCalibration",
+    "Survey.ratioBiasIdentity",
+    "Survey.regResidual",
+    "Survey.fixedSlopeUnbiased",
+    "Survey.knownDifference",
+    "Survey.commonIntercept",
+    "Survey.randomSlopeBias",
+    "Survey.regRisk",
+    "Survey.regGap",
+    "Survey.regOptimal",
+    "Survey.randomStartTotal",
+    "Survey.systematicSpread",
+    "Survey.phaseEffect",
+    "Survey.threeStarts",
+    "Survey.balancedStarts",
+    "Survey.affineRows",
+    "Survey.parallelStarts",
+    "Survey.twoPhaseMSE",
+    "Survey.clusterTotal",
+    "Survey.clusterBias",
+    "Survey.unevenGroups",
+    "Survey.inverseProbability",
+    "Survey.sizeSelection",
+    "Survey.sizeMean",
+    "Survey.clusterRisk",
+    "Survey.exactPps",
+    "Survey.jointMass",
+    "Survey.nestedMean",
+    "Survey.twoStageTotal",
+    "Survey.equalLeaf",
+    "Survey.leafExample",
+    "Survey.stageResidual",
+    "Survey.stageShift",
+    "Survey.twoStageRisk",
+    "Survey.responseGap",
+    "Survey.responseExact",
+    "Survey.responseExample",
+    "Survey.missingRange",
+    "Survey.sensitivityWidth",
+    "Survey.missingTotal",
+    "Survey.followUp",
+    "Survey.weightBias",
+    "Survey.universalWeights",
+    "Survey.unequalDraw",
+    "Survey.auxiliaryExact",
+    "Survey.residualIdentity",
+    "Survey.adjustedUnbiased",
+    "Survey.responseWeights"
+  ],
+  "axioms": {
+    "Survey.meanConstant": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.designScale": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.designAdd": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.meanAcrossUnits": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.threeOutcomes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.zeroMeanError": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.blendEstimates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.inclusionMass": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.commonInclusion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.expectedDraw": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.expandedDraw": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.threePairs": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.pairEstimate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.inverseWeighted": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.indicatorSquare": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.pairMoment": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.totalProduct": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.centredRow": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.centredSecond": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.correctionIdentity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.correctedMean": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.checkThreeVariance": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.binarySpread": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.binaryMaximum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.binaryCorrection": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.worstCaseRisk": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.riskThreshold": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.hundredPlan": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.conservativePlan": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.stratifiedUnbiased": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.combineTotals": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.uncoupledRisk": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.allocationGap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.allocationMinimum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.allocationExample": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.neymanAllocation": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.ratioError": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.ratioThroughOrigin": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.ratioUnitChange": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.unequalRatioBias": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.twoRatioBias": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.ratioIntercept": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.ratioCalibration": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.ratioBiasIdentity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.regResidual": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.fixedSlopeUnbiased": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.knownDifference": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.commonIntercept": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.randomSlopeBias": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.regRisk": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.regGap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.regOptimal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.randomStartTotal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.systematicSpread": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.phaseEffect": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.threeStarts": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.balancedStarts": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.affineRows": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.parallelStarts": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.twoPhaseMSE": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.clusterTotal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.clusterBias": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.unevenGroups": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.inverseProbability": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.sizeSelection": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.sizeMean": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.clusterRisk": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.exactPps": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.jointMass": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.nestedMean": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.twoStageTotal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.equalLeaf": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.leafExample": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.stageResidual": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.stageShift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.twoStageRisk": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.responseGap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.responseExact": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.responseExample": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.missingRange": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.sensitivityWidth": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.missingTotal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.followUp": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.weightBias": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.universalWeights": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.unequalDraw": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.auxiliaryExact": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.residualIdentity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.adjustedUnbiased": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Survey.responseWeights": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "unexpected": {},
+  "commands": [
+    "lean -j3 -o SamplingTechniques.olean SamplingTechniques.lean",
+    "lean -j3 Audit.lean"
+  ],
+  "transcript_sha256": "aabb3b8756232cd05fc26986a9483facdc426fae8f113258251fcf33cc3e865f"
+}

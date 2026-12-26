@@ -1,0 +1,1399 @@
+{
+  "file": "Probability.lean",
+  "targets": [
+    "Chance.sure",
+    "Chance.voidMass",
+    "Chance.massPos",
+    "Chance.nested",
+    "Chance.biased",
+    "Chance.massBound",
+    "Chance.atomic",
+    "Chance.uniformRule",
+    "Chance.inclusion",
+    "Chance.pieces",
+    "Chance.otherSide",
+    "Chance.overlapExample",
+    "Chance.unionBound",
+    "Chance.overlapFloor",
+    "Chance.sharedFault",
+    "Chance.rebuild",
+    "Chance.conditionalBound",
+    "Chance.bayes",
+    "Chance.binaryTotal",
+    "Chance.sortingLine",
+    "Chance.reverseLine",
+    "Chance.certainGiven",
+    "Chance.updateOdds",
+    "Chance.swapEvents",
+    "Chance.unchanged",
+    "Chance.flipEvent",
+    "Chance.independentRate",
+    "Chance.selfEvent",
+    "Chance.exclusive",
+    "Chance.parityTrap",
+    "Chance.sampleFactorial",
+    "Chance.splitSelection",
+    "Chance.hgSupport",
+    "Chance.hgTotal",
+    "Chance.hgBatch",
+    "Chance.hgAllClear",
+    "Chance.hgExchange",
+    "Chance.hgDepletion",
+    "Chance.binSingle",
+    "Chance.binValid",
+    "Chance.binTotal",
+    "Chance.binSensor",
+    "Chance.binReversal",
+    "Chance.binShift",
+    "Chance.binFirstMoment",
+    "Chance.binAtLeastOne",
+    "Chance.waitPartial",
+    "Chance.waitTotal",
+    "Chance.waitSurvival",
+    "Chance.waitForget",
+    "Chance.waitCall",
+    "Chance.waitDeadline",
+    "Chance.waitCharacterize",
+    "Chance.waitMean",
+    "Chance.poisSign",
+    "Chance.poisTotal",
+    "Chance.poisStep",
+    "Chance.poisPair",
+    "Chance.poisConvolution",
+    "Chance.poisScanner",
+    "Chance.poisTie",
+    "Chance.poisExcess",
+    "Chance.poisMean",
+    "Chance.clockQuiet",
+    "Chance.clockJoin",
+    "Chance.clockNoMemory",
+    "Chance.clockSplitPair",
+    "Chance.clockGivenTotal",
+    "Chance.clockQuarter",
+    "Chance.clockSuperpose",
+    "Chance.clockRateBound",
+    "Chance.clockThinning",
+    "Chance.avgConst",
+    "Chance.avgAdd",
+    "Chance.avgScale",
+    "Chance.regroup",
+    "Chance.twoFees",
+    "Chance.pmfTotal",
+    "Chance.indicatorAvg",
+    "Chance.countAvg",
+    "Chance.spreadPos",
+    "Chance.avgSub",
+    "Chance.shiftSquare",
+    "Chance.secondMoment",
+    "Chance.feeRisk",
+    "Chance.eventRisk",
+    "Chance.affineRisk",
+    "Chance.leastSquares",
+    "Chance.jointMean",
+    "Chance.pointTest",
+    "Chance.rowMarginal",
+    "Chance.columnMarginal",
+    "Chance.flagMasses",
+    "Chance.jointFactor",
+    "Chance.flagDependence",
+    "Chance.cellTest",
+    "Chance.testsIndep",
+    "Chance.indepReadouts",
+    "Chance.covSelf",
+    "Chance.covSwap",
+    "Chance.indepScoreCov",
+    "Chance.riskSum",
+    "Chance.sameSignal",
+    "Chance.eventCov",
+    "Chance.cancelRisk",
+    "Chance.portfolio",
+    "Chance.covarianceBound",
+    "Chance.optimalHedge",
+    "Chance.mixTotal",
+    "Chance.tower",
+    "Chance.totalVariance",
+    "Chance.switchMean",
+    "Chance.betweenBound",
+    "Chance.switchBetween",
+    "Chance.groupPrediction",
+    "Chance.mgOrigin",
+    "Chance.mgStep",
+    "Chance.mgAll",
+    "Chance.mgRead",
+    "Chance.mgSpread",
+    "Chance.mgSign",
+    "Chance.mgAffine",
+    "Chance.mgBinomial",
+    "Chance.mgPoisson",
+    "Chance.area_window",
+    "Chance.area_order",
+    "Chance.area_slope",
+    "Chance.uniform_areas",
+    "Chance.shuttle_window",
+    "Chance.short_timer",
+    "Chance.uniform_cut",
+    "Chance.shuttle_update",
+    "Chance.rising_slope",
+    "Chance.rising_area",
+    "Chance.rising_moment",
+    "Chance.rising_summaries",
+    "Chance.rising_late",
+    "Chance.rising_risk_expand",
+    "Chance.rising_variance",
+    "Chance.rising_best",
+    "Chance.wait_tail",
+    "Chance.wait_law",
+    "Chance.wait_memoryless",
+    "Chance.wait_median",
+    "Chance.unit_wait_moment",
+    "Chance.wait_mean",
+    "Chance.wait_mgf",
+    "Chance.wait_race",
+    "Chance.reading_increasing",
+    "Chance.quadratic_inverse",
+    "Chance.reading_root",
+    "Chance.reading_max",
+    "Chance.reading_two_methods",
+    "Chance.reading_square",
+    "Chance.reading_min",
+    "Chance.mean_finish_gap",
+    "Chance.finish_gap",
+    "Chance.bell_law",
+    "Chance.bell_integrable",
+    "Chance.bell_reflect",
+    "Chance.bell_median",
+    "Chance.bell_deriv",
+    "Chance.bell_mean",
+    "Chance.bell_second",
+    "Chance.shifted_bell_law",
+    "Chance.bell_window",
+    "Chance.sensor_window",
+    "Chance.bell_mgf",
+    "Chance.gamma_kernel",
+    "Chance.gamma_law",
+    "Chance.gamma_moment",
+    "Chance.gamma_step",
+    "Chance.gamma_two_three",
+    "Chance.gamma_summaries",
+    "Chance.gamma_reciprocal",
+    "Chance.gamma_two_tail",
+    "Chance.avgMono",
+    "Chance.markovBound",
+    "Chance.cheb",
+    "Chance.queueDelay",
+    "Chance.tightTail",
+    "Chance.extremalDelay",
+    "Chance.rms",
+    "Chance.sensorError",
+    "Chance.sumMean",
+    "Chance.sumCov",
+    "Chance.riskBlock",
+    "Chance.unbiased",
+    "Chance.meanRisk",
+    "Chance.meanTail",
+    "Chance.batchSize",
+    "Chance.sufficient",
+    "Chance.smallestBatch",
+    "Chance.weakLaw",
+    "Chance.rowStep_sum",
+    "Chance.rowRun_law",
+    "Chance.rowStep_assoc",
+    "Chance.serverK_valid",
+    "Chance.rowProduct_valid",
+    "Chance.server_busy",
+    "Chance.server_second_check",
+    "Chance.server_vector",
+    "Chance.server_fixed",
+    "Chance.server_equilibrium_law",
+    "Chance.server_forecast",
+    "Chance.server_limit",
+    "Chance.server_from_idle",
+    "Chance.server_alternates",
+    "Chance.server_gap",
+    "Chance.balance_invariant",
+    "Chance.mhPart_bounds",
+    "Chance.mh_acceptance",
+    "Chance.mh_stochastic",
+    "Chance.mh_balanced",
+    "Chance.mh_preserves",
+    "Chance.mh_switch_example",
+    "Chance.gibbsY_valid",
+    "Chance.gibbsY_balance",
+    "Chance.walk_two_moves",
+    "Chance.walk_compare",
+    "Chance.walk_mono",
+    "Chance.walk_curve_fixed",
+    "Chance.walk_bound",
+    "Chance.walk_limit",
+    "Chance.walk_value_fixed",
+    "Chance.walk_zero",
+    "Chance.walk_reward",
+    "Chance.walk_win",
+    "Chance.walk_duration",
+    "Chance.walk_reflected"
+  ],
+  "command": [
+    "lean",
+    "-j5",
+    "--stdin"
+  ],
+  "scope": "Every numbered entry in the native Verso edition",
+  "sha256": "4989f2ff72834db98166ed1457b2c88521919d281f7902c76243f3cbf67186a4",
+  "version": "Lean (version 4.28.0, x86_64-unknown-linux-gnu, commit 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b, Release)",
+  "exit_code": 0,
+  "axioms": {
+    "Chance.sure": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.voidMass": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.massPos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.nested": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.biased": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.massBound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.atomic": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.uniformRule": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.inclusion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.pieces": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.otherSide": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.overlapExample": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.unionBound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.overlapFloor": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.sharedFault": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rebuild": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.conditionalBound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.bayes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.binaryTotal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.sortingLine": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.reverseLine": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.certainGiven": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.updateOdds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.swapEvents": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.unchanged": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.flipEvent": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.independentRate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.selfEvent": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.exclusive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.parityTrap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.sampleFactorial": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.splitSelection": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.hgSupport": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.hgTotal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.hgBatch": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.hgAllClear": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.hgExchange": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.hgDepletion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.binSingle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.binValid": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.binTotal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.binSensor": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.binReversal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.binShift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.binFirstMoment": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.binAtLeastOne": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.waitPartial": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.waitTotal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.waitSurvival": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.waitForget": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.waitCall": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.waitDeadline": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.waitCharacterize": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.waitMean": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.poisSign": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.poisTotal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.poisStep": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.poisPair": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.poisConvolution": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.poisScanner": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.poisTie": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.poisExcess": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.poisMean": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.clockQuiet": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.clockJoin": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.clockNoMemory": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.clockSplitPair": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.clockGivenTotal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.clockQuarter": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.clockSuperpose": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.clockRateBound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.clockThinning": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.avgConst": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.avgAdd": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.avgScale": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.regroup": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.twoFees": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.pmfTotal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.indicatorAvg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.countAvg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.spreadPos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.avgSub": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.shiftSquare": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.secondMoment": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.feeRisk": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.eventRisk": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.affineRisk": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.leastSquares": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.jointMean": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.pointTest": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rowMarginal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.columnMarginal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.flagMasses": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.jointFactor": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.flagDependence": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.cellTest": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.testsIndep": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.indepReadouts": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.covSelf": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.covSwap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.indepScoreCov": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.riskSum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.sameSignal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.eventCov": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.cancelRisk": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.portfolio": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.covarianceBound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.optimalHedge": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mixTotal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.tower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.totalVariance": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.switchMean": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.betweenBound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.switchBetween": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.groupPrediction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mgOrigin": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mgStep": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mgAll": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mgRead": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mgSpread": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mgSign": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mgAffine": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mgBinomial": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mgPoisson": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.area_window": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.area_order": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.area_slope": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.uniform_areas": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.shuttle_window": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.short_timer": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.uniform_cut": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.shuttle_update": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rising_slope": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rising_area": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rising_moment": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rising_summaries": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rising_late": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rising_risk_expand": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rising_variance": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rising_best": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.wait_tail": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.wait_law": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.wait_memoryless": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.wait_median": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.unit_wait_moment": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.wait_mean": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.wait_mgf": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.wait_race": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.reading_increasing": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.quadratic_inverse": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.reading_root": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.reading_max": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.reading_two_methods": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.reading_square": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.reading_min": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mean_finish_gap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.finish_gap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.bell_law": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.bell_integrable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.bell_reflect": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.bell_median": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.bell_deriv": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.bell_mean": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.bell_second": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.shifted_bell_law": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.bell_window": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.sensor_window": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.bell_mgf": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.gamma_kernel": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.gamma_law": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.gamma_moment": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.gamma_step": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.gamma_two_three": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.gamma_summaries": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.gamma_reciprocal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.gamma_two_tail": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.avgMono": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.markovBound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.cheb": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.queueDelay": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.tightTail": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.extremalDelay": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.sensorError": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.sumMean": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.sumCov": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.riskBlock": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.unbiased": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.meanRisk": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.meanTail": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.batchSize": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.sufficient": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.smallestBatch": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.weakLaw": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rowStep_sum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rowRun_law": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rowStep_assoc": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.serverK_valid": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.rowProduct_valid": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.server_busy": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.server_second_check": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.server_vector": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.server_fixed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.server_equilibrium_law": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.server_forecast": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.server_limit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.server_from_idle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.server_alternates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.server_gap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.balance_invariant": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mhPart_bounds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mh_acceptance": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mh_stochastic": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mh_balanced": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mh_preserves": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.mh_switch_example": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.gibbsY_valid": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.gibbsY_balance": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.walk_two_moves": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.walk_compare": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.walk_mono": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.walk_curve_fixed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.walk_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.walk_limit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.walk_value_fixed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.walk_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.walk_reward": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.walk_win": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.walk_duration": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Chance.walk_reflected": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "unexpected": {},
+  "status": "named-check-passed",
+  "transcript_sha256": "714bc4d0f1acc26e04ebdb2b66a0bd8a5cbf2c4967e4ff366cb8b90d2d05d0af"
+}

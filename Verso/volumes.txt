@@ -1,0 +1,28 @@
+MultivariableCalculus|Multivariable Calculus|Compare the directional derivative with the linear map that works for every direction. Then trace the change of variables from a rectangle to its image.
+EuclideanGeometry|Euclidean Geometry|Decide which incidence and order axioms a construction needs before using metric facts. Mark the first use of a parallel line.
+Statistics|Statistics|Start from the data collection rule. Track the difference between a numerical summary of the sample and a random variable before sampling.
+LinearAlgebra|Linear Algebra|Find a basis adapted to the kernel and extend it to the whole space. Follow what happens to the new vectors under the map.
+LinearAlgebra|Linear Algebra|Find a basis adapted to the kernel and extend it to the whole space. Follow what happens to the new vectors under the map.
+MatrixMethods|Matrix Methods|Work one rectangular system by elimination. Keep its solution space, column space and row space in separate drawings.
+DiscreteMathematics|Discrete Mathematics|Translate a quantified sentence into a finite test. Then prove by induction why the test works for every size.
+Calculus|Calculus|Use a difference quotient to study a tangent. Compare the local slope calculation with the global hypotheses of the mean value theorem.
+MathematicalLanguage|Mathematical Language|Write down the order of the quantifiers. Negate the conclusion before choosing between a direct proof and contradiction.
+ManifoldCalculus|Calculus on Manifolds|Separate coordinates from the linear derivative. Check the effect of exchanging orientation before computing a boundary integral.
+ComplexMethods|Complex Methods|Compare a real derivative in two transverse directions. Track the extra compatibility imposed by complex differentiability.
+AbstractAlgebra|Abstract Algebra|Compute a kernel and its cosets in a small group. Then identify which operations survive passage to the quotient.
+Chance|Probability|Write the sample space before assigning weights. Test a conditioning formula on a two by two table and identify the denominator.
+NumericalLinearAlgebra|Numerical Linear Algebra|Separate the sensitivity of the problem from the stability of its algorithm. Measure both the residual and the forward error.
+DifferentialGeometry|Differential Geometry|Compute tangent and normal vectors on a parametrized curve. Change the speed and check which quantities remain geometric.
+DifferentialEquations|Differential Equations|Recover the initial data from a proposed solution. Then inspect the assumptions that guarantee uniqueness.
+FourierAnalysis|Fourier Analysis|Compute the first few coefficients of an even function. Distinguish pointwise convergence from convergence in mean square.
+OperationsResearch|Operations Research|Write a feasible plan and a dual bound. Equality of the two objectives can certify optimality without enumerating all plans.
+NumericalAnalysis|Numerical Analysis|Compare an exact recurrence with a rounded one. Record local error at each step and see how later steps propagate it.
+MeasureProbability|Probability and Measure|Start with an indicator and its integral. For an increasing sequence identify exactly which limit theorem applies.
+Inference|Statistical Inference|Fix the sampling model and the parameter space. Compare two estimators using bias, variance and their combined risk.
+Topology|Topology|Check continuity by pulling back open sets. Next ask what changes when the topology is replaced by a subspace or quotient topology.
+AlgebraicTopology|Algebraic Topology|Pass from paths to classes, then from cycles to homology. In both constructions check what must be independent of representatives.
+ComplexAnalysis|Complex Analysis|Track the zeros of a function around a contour. Identify which part of each argument uses holomorphicity in the interior.
+SmoothManifolds|Smooth Manifolds|Write a map in two charts and compare derivatives using the chain rule. Recover the coordinate independent tangent map.
+RealAnalysis|Real Analysis and Integration|Follow the integral from simple functions to limits. Construct an example showing why the proposed domination hypothesis matters.
+NonlinearDynamics|Nonlinear Dynamics and Chaos|Find invariant sets and equilibria before linearizing. Keep local stability and global orbit behavior separate.
+StochasticProcesses|Stochastic Processes|Identify the state, time parameter and information available at each step. Compare conditioning on the current state with conditioning on the full past.
