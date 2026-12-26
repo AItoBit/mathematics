@@ -12,6 +12,8 @@ The [five end-of-semester problems](YearFour.lean) each use a theorem from a dif
 
 ## Reproduce the proofs
 
+The [verification register](Verification.md) links each declaration to its source line and records the axioms reported by Lean. To rebuild and compare the register, run `python verify.py` with Python 3.10 or later. After intentionally changing a statement or dependency, use `python verify.py --write` and review the resulting diff.
+
 From this directory, with Lean and Lake installed, run
 
 ```sh
