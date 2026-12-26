@@ -1,0 +1,665 @@
+@Chance.sure : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω), m.pr univ = 1
+'Chance.sure' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.voidMass : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω), m.pr ∅ = 0
+'Chance.voidMass' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.massPos : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (A : Finset Ω), 0 ≤ m.pr A
+'Chance.massPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.nested : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) {A B : Finset Ω}, A ⊆ B → m.pr A ≤ m.pr B
+'Chance.nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.biased : (Chance.coin (3 / 5) ⋯ ⋯).pr {true} = 3 / 5
+'Chance.biased' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.massBound : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (A : Finset Ω), m.pr A ≤ 1
+'Chance.massBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.atomic : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (i : Ω), m.pr {i} = m.w i
+'Chance.atomic' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.uniformRule : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (c : ℝ),
+  (∀ (i : Ω), m.w i = c) → ∀ (A : Finset Ω), m.pr A = ↑(#A) / ↑(Fintype.card Ω)
+'Chance.uniformRule' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.inclusion : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  m.pr (A ∪ B) + m.pr (A ∩ B) = m.pr A + m.pr B
+'Chance.inclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.pieces : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  m.pr (A ∩ B) + m.pr (A \ B) = m.pr A
+'Chance.pieces' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.otherSide : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A : Finset Ω),
+  m.pr (univ \ A) = 1 - m.pr A
+'Chance.otherSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.overlapExample : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  m.pr A = 3 / 5 → m.pr B = 1 / 2 → m.pr (A ∩ B) = 1 / 4 → m.pr (A ∪ B) = 17 / 20
+'Chance.overlapExample' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.unionBound : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  m.pr (A ∪ B) ≤ m.pr A + m.pr B
+'Chance.unionBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.overlapFloor : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  m.pr A + m.pr B - 1 ≤ m.pr (A ∩ B)
+'Chance.overlapFloor' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.sharedFault : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  7 / 8 ≤ m.pr A → 4 / 5 ≤ m.pr B → 27 / 40 ≤ m.pr (A ∩ B)
+'Chance.sharedFault' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.rebuild : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  0 < m.pr B → m.given A B * m.pr B = m.pr (A ∩ B)
+'Chance.rebuild' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.conditionalBound : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  0 < m.pr B → m.given A B ≤ 1
+'Chance.conditionalBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.bayes : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  0 < m.pr A → 0 < m.pr B → m.given B A = m.given A B * m.pr B / m.pr A
+'Chance.bayes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.binaryTotal : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  0 < m.pr B → 0 < m.pr (univ \ B) → m.pr A = m.given A B * m.pr B + m.given A (univ \ B) * m.pr (univ \ B)
+'Chance.binaryTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.sortingLine : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  m.pr B = 1 / 4 → m.given A B = 3 / 5 → m.given A (univ \ B) = 1 / 5 → m.pr A = 3 / 10
+'Chance.sortingLine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.reverseLine : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  m.pr A = 3 / 10 → m.pr B = 1 / 4 → m.given A B = 3 / 5 → m.given B A = 1 / 2
+'Chance.reverseLine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.certainGiven : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  B ⊆ A → 0 < m.pr B → m.given A B = 1
+'Chance.certainGiven' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.updateOdds : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B C : Finset Ω),
+  0 < m.pr A →
+    0 < m.pr B →
+      0 < m.pr C → 0 < m.given A C → m.given B A / m.given C A = m.given A B / m.given A C * (m.pr B / m.pr C)
+'Chance.updateOdds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.swapEvents : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  m.indep A B → m.indep B A
+'Chance.swapEvents' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.unchanged : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  0 < m.pr B → (m.indep A B ↔ m.given A B = m.pr A)
+'Chance.unchanged' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.flipEvent : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  m.indep A B → m.indep A (univ \ B)
+'Chance.flipEvent' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.independentRate : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  m.indep A B → m.pr A = 2 / 5 → m.pr B = 3 / 4 → m.pr (A ∪ B) = 17 / 20
+'Chance.independentRate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.selfEvent : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A : Finset Ω),
+  m.indep A A → m.pr A = 0 ∨ m.pr A = 1
+'Chance.selfEvent' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.exclusive : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  0 < m.pr A → 0 < m.pr B → Disjoint A B → ¬m.indep A B
+'Chance.exclusive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.parityTrap : Chance.four.indep {0, 1} {0, 2} ∧
+  Chance.four.indep {0, 1} {0, 3} ∧
+    Chance.four.indep {0, 2} {0, 3} ∧
+      Chance.four.pr ({0, 1} ∩ {0, 2} ∩ {0, 3}) ≠ Chance.four.pr {0, 1} * Chance.four.pr {0, 2} * Chance.four.pr {0, 3}
+'Chance.parityTrap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.sampleFactorial : ∀ {n k : ℕ}, k ≤ n → ↑(n.choose k) = ↑n.factorial / (↑k.factorial * ↑(n - k).factorial)
+'Chance.sampleFactorial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.splitSelection : ∀ (a b n : ℕ), ∑ k ∈ range (n + 1), a.choose k * b.choose (n - k) = (a + b).choose n
+'Chance.splitSelection' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.hgSupport : ∀ {a b n k : ℕ}, n ≤ a + b → (0 < Chance.hgMass a b n k ↔ k ≤ n ∧ k ≤ a ∧ n - k ≤ b)
+'Chance.hgSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.hgTotal : ∀ {a b n : ℕ}, n ≤ a + b → ∑ k ∈ range (n + 1), Chance.hgMass a b n k = 1
+'Chance.hgTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.hgBatch : Chance.hgMass 4 6 3 1 = 1 / 2
+'Chance.hgBatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.hgAllClear : ∀ (a b n : ℕ), Chance.hgMass a b n 0 = ↑(b.choose n) / ↑((a + b).choose n)
+'Chance.hgAllClear' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.hgExchange : ∀ {n k : ℕ} (a b : ℕ), k ≤ n → Chance.hgMass a b n k = Chance.hgMass b a n (n - k)
+'Chance.hgExchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.hgDepletion : ∀ {a b : ℝ}, 1 ≤ a → 0 < b → (a - 1) / (a + b - 1) < a / (a + b)
+'Chance.hgDepletion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.binSingle : ∀ (p : ℝ), Chance.binMass p 1 0 = 1 - p ∧ Chance.binMass p 1 1 = p
+'Chance.binSingle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.binValid : ∀ {p : ℝ}, 0 ≤ p → p ≤ 1 → ∀ (n k : ℕ), 0 ≤ Chance.binMass p n k ∧ (n < k → Chance.binMass p n k = 0)
+'Chance.binValid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.binTotal : ∀ (p : ℝ) (n : ℕ), ∑ k ∈ range (n + 1), Chance.binMass p n k = 1
+'Chance.binTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.binSensor : Chance.binMass (1 / 4) 4 2 = 27 / 128
+'Chance.binSensor' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.binReversal : ∀ (p : ℝ) {k n : ℕ}, k ≤ n → Chance.binMass p n k = Chance.binMass (1 - p) n (n - k)
+'Chance.binReversal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.binShift : ∀ (p : ℝ) (n k : ℕ), (↑k + 1) * Chance.binMass p (n + 1) (k + 1) = (↑n + 1) * p * Chance.binMass p n k
+'Chance.binShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.binFirstMoment : ∀ (p : ℝ) (n : ℕ), ∑ k ∈ range (n + 1), ↑k * Chance.binMass p n k = ↑n * p
+'Chance.binFirstMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.binAtLeastOne : ∀ (p : ℝ) (n : ℕ), ∑ k ∈ range n, Chance.binMass p n (k + 1) = 1 - (1 - p) ^ n
+'Chance.binAtLeastOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.waitPartial : ∀ (p : ℝ) (m : ℕ), ∑ k ∈ range m, Chance.waitMass p k = 1 - (1 - p) ^ m
+'Chance.waitPartial' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.waitTotal : ∀ {p : ℝ}, 0 < p → p ≤ 1 → (∀ (k : ℕ), 0 ≤ Chance.waitMass p k) ∧ HasSum (Chance.waitMass p) 1
+'Chance.waitTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.waitSurvival : ∀ (p : ℝ) (m : ℕ), Chance.geoTail p m = (1 - p) ^ m
+'Chance.waitSurvival' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.waitForget : ∀ {p : ℝ}, p < 1 → ∀ (m n : ℕ), Chance.geoTail p (m + n) / Chance.geoTail p m = Chance.geoTail p n
+'Chance.waitForget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.waitCall : Chance.waitMass (1 / 5) 3 = 64 / 625
+'Chance.waitCall' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.waitDeadline : Chance.geoTail (1 / 2) 6 > 1 / 100 ∧ Chance.geoTail (1 / 2) 7 ≤ 1 / 100
+'Chance.waitDeadline' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.waitCharacterize : ∀ (S : ℕ → ℝ),
+  S 0 = 1 → (∀ (i j : ℕ), S (i + j) = S i * S j) → ∀ (n : ℕ), S n = Chance.geoTail (1 - S 1) n
+'Chance.waitCharacterize' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.waitMean : ∀ {p : ℝ}, 0 < p → p ≤ 1 → HasSum (fun k => ↑k * Chance.waitMass p k) ((1 - p) / p)
+'Chance.waitMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.poisSign : ∀ {r : ℝ}, 0 ≤ r → ∀ (k : ℕ), 0 ≤ Chance.poisMass r k
+'Chance.poisSign' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.poisTotal : ∀ (r : ℝ), HasSum (Chance.poisMass r) 1
+'Chance.poisTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.poisStep : ∀ (r : ℝ) (k : ℕ), (↑k + 1) * Chance.poisMass r (k + 1) = r * Chance.poisMass r k
+'Chance.poisStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.poisPair : ∀ {k n : ℕ},
+  k ≤ n →
+    ∀ (r s : ℝ),
+      Chance.poisMass r k * Chance.poisMass s (n - k) =
+        Real.exp (-(r + s)) / ↑n.factorial * (r ^ k * s ^ (n - k) * ↑(n.choose k))
+'Chance.poisPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.poisConvolution : ∀ (r s : ℝ) (n : ℕ),
+  ∑ k ∈ range (n + 1), Chance.poisMass r k * Chance.poisMass s (n - k) = Chance.poisMass (r + s) n
+'Chance.poisConvolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.poisScanner : Chance.poisMass 3 2 = 9 / 2 * Real.exp (-3)
+'Chance.poisScanner' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.poisTie : ∀ (m : ℕ), Chance.poisMass (↑m + 1) (m + 1) = Chance.poisMass (↑m + 1) m
+'Chance.poisTie' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.poisExcess : ∀ (r : ℝ), 1 - (Chance.poisMass r 0 + Chance.poisMass r 1) = 1 - (1 + r) * Real.exp (-r)
+'Chance.poisExcess' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.poisMean : ∀ (r : ℝ), HasSum (fun k => ↑k * Chance.poisMass r k) r
+'Chance.poisMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.clockQuiet : ∀ (a t : ℝ), Chance.clockMass a t 0 = Real.exp (-(a * t))
+'Chance.clockQuiet' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.clockJoin : ∀ (a u v : ℝ) (n : ℕ),
+  ∑ k ∈ range (n + 1), Chance.clockMass a u k * Chance.clockMass a v (n - k) = Chance.clockMass a (u + v) n
+'Chance.clockJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.clockNoMemory : ∀ (a u v : ℝ), Chance.clockMass a (u + v) 0 / Chance.clockMass a u 0 = Chance.clockMass a v 0
+'Chance.clockNoMemory' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.clockSplitPair : ∀ (r p : ℝ) {k n : ℕ},
+  k ≤ n → Chance.poisMass (r * p) k * Chance.poisMass (r * (1 - p)) (n - k) = Chance.poisMass r n * Chance.binMass p n k
+'Chance.clockSplitPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.clockGivenTotal : ∀ {a u v : ℝ},
+  0 < a →
+    0 ≤ u →
+      0 ≤ v →
+        0 < u + v →
+          ∀ {k n : ℕ},
+            k ≤ n →
+              Chance.clockMass a u k * Chance.clockMass a v (n - k) / Chance.clockMass a (u + v) n =
+                Chance.binMass (u / (u + v)) n k
+'Chance.clockGivenTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.clockQuarter : Chance.clockMass 2 1 1 * Chance.clockMass 2 3 2 / Chance.clockMass 2 (1 + 3) 3 = 27 / 64
+'Chance.clockQuarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.clockSuperpose : ∀ (a b t : ℝ) (n : ℕ),
+  ∑ k ∈ range (n + 1), Chance.clockMass a t k * Chance.clockMass b t (n - k) = Chance.clockMass (a + b) t n
+'Chance.clockSuperpose' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.clockRateBound : ∀ {a b t : ℝ}, 0 < t → (Chance.clockMass a t 0 < Chance.clockMass b t 0 ↔ b < a)
+'Chance.clockRateBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.clockThinning : ∀ (r p : ℝ) (i : ℕ),
+  HasSum (fun j => Chance.poisMass r (i + j) * Chance.binMass p (i + j) i) (Chance.poisMass (r * p) i)
+'Chance.clockThinning' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.avgConst : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (c : ℝ), (m.avg fun x => c) = c
+'Chance.avgConst' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.avgAdd : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X Y : Ω → ℝ),
+  (m.avg fun i => X i + Y i) = m.avg X + m.avg Y
+'Chance.avgAdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.avgScale : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (c : ℝ) (X : Ω → ℝ),
+  (m.avg fun i => c * X i) = c * m.avg X
+'Chance.avgScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.regroup : ∀ {Ω : Type} [inst : Fintype Ω] {T : Type} [inst_1 : Fintype T] [inst_2 : DecidableEq T]
+  (m : Chance.Law Ω) (X : Ω → T) (g : T → ℝ), (m.avg fun i => g (X i)) = ∑ t, m.pmf X t * g t
+'Chance.regroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.twoFees : ((Chance.coin (2 / 5) ⋯ ⋯).avg fun b => if b = true then 8 else -2) = 2
+'Chance.twoFees' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.pmfTotal : ∀ {Ω : Type} [inst : Fintype Ω] {T : Type} [inst_1 : Fintype T] [inst_2 : DecidableEq T]
+  (m : Chance.Law Ω) (X : Ω → T), ∑ t, m.pmf X t = 1
+'Chance.pmfTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.indicatorAvg : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A : Finset Ω),
+  (m.avg fun i => if i ∈ A then 1 else 0) = m.pr A
+'Chance.indicatorAvg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.countAvg : ∀ {Ω : Type} [inst : Fintype Ω] {T : Type} [inst_1 : Fintype T] [inst_2 : DecidableEq Ω]
+  (m : Chance.Law Ω) (A : T → Finset Ω), (m.avg fun i => ∑ j, if i ∈ A j then 1 else 0) = ∑ j, m.pr (A j)
+'Chance.countAvg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.spreadPos : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ), 0 ≤ m.variance X
+'Chance.spreadPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.avgSub : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X Y : Ω → ℝ),
+  (m.avg fun i => X i - Y i) = m.avg X - m.avg Y
+'Chance.avgSub' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.shiftSquare : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ) (c : ℝ),
+  (m.avg fun i => (X i - c) ^ 2) = (m.avg fun i => X i ^ 2) - 2 * c * m.avg X + c ^ 2
+'Chance.shiftSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.secondMoment : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ),
+  m.variance X = (m.avg fun i => X i ^ 2) - m.avg X ^ 2
+'Chance.secondMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.feeRisk : ((Chance.coin (2 / 5) ⋯ ⋯).variance fun b => if b = true then 8 else -2) = 24
+'Chance.feeRisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.eventRisk : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A : Finset Ω),
+  (m.variance fun i => if i ∈ A then 1 else 0) = m.pr A * (1 - m.pr A)
+'Chance.eventRisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.affineRisk : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ) (a b : ℝ),
+  (m.variance fun i => a * X i + b) = a ^ 2 * m.variance X
+'Chance.affineRisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.leastSquares : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ) (c : ℝ),
+  m.variance X ≤ m.avg fun i => (X i - c) ^ 2
+'Chance.leastSquares' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.jointMean : ∀ {Ω : Type} [inst : Fintype Ω] {A B : Type} [inst_1 : DecidableEq A] [inst_2 : DecidableEq B]
+  [inst_3 : Fintype A] [inst_4 : Fintype B] (m : Chance.Law Ω) (X : Ω → A) (Y : Ω → B) (f : A → B → ℝ),
+  (m.avg fun i => f (X i) (Y i)) = ∑ x, ∑ y, m.jmass X Y x y * f x y
+'Chance.jointMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.pointTest : ∀ {Ω : Type} [inst : Fintype Ω] {A : Type} [inst_1 : DecidableEq A] (m : Chance.Law Ω) (X : Ω → A)
+  (x : A), (m.avg fun i => if X i = x then 1 else 0) = m.pmf X x
+'Chance.pointTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.rowMarginal : ∀ {Ω : Type} [inst : Fintype Ω] {A B : Type} [inst_1 : DecidableEq A] [inst_2 : DecidableEq B]
+  [Fintype A] [inst_4 : Fintype B] (m : Chance.Law Ω) (X : Ω → A) (Y : Ω → B) (x : A), ∑ y, m.jmass X Y x y = m.pmf X x
+'Chance.rowMarginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.columnMarginal : ∀ {Ω : Type} [inst : Fintype Ω] {A B : Type} [inst_1 : DecidableEq A] [inst_2 : DecidableEq B]
+  [inst_3 : Fintype A] [Fintype B] (m : Chance.Law Ω) (X : Ω → A) (Y : Ω → B) (y : B), ∑ x, m.jmass X Y x y = m.pmf Y y
+'Chance.columnMarginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.flagMasses : Chance.flagTable.pmf Prod.fst true = 1 / 2 ∧
+  Chance.flagTable.pmf Prod.snd true = 1 / 2 ∧ Chance.flagTable.jmass Prod.fst Prod.snd true true = 3 / 8
+'Chance.flagMasses' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.jointFactor : ∀ {Ω : Type} [inst : Fintype Ω] {A B : Type} [inst_1 : DecidableEq A] [inst_2 : DecidableEq B]
+  [Fintype A] [Fintype B] (m : Chance.Law Ω) (X : Ω → A) (Y : Ω → B),
+  m.indepVars X Y →
+    ∀ (g : A → ℝ) (h : B → ℝ), (m.avg fun i => g (X i) * h (Y i)) = (m.avg fun i => g (X i)) * m.avg fun i => h (Y i)
+'Chance.jointFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.flagDependence : ¬Chance.flagTable.indepVars Prod.fst Prod.snd
+'Chance.flagDependence' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.cellTest : ∀ {Ω : Type} [inst : Fintype Ω] {A B : Type} [inst_1 : DecidableEq A] [inst_2 : DecidableEq B]
+  (m : Chance.Law Ω) (X : Ω → A) (Y : Ω → B) (x : A) (y : B),
+  (m.avg fun i => (if X i = x then 1 else 0) * if Y i = y then 1 else 0) = m.jmass X Y x y
+'Chance.cellTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.testsIndep : ∀ {Ω : Type} [inst : Fintype Ω] {A B : Type} [inst_1 : DecidableEq A] [inst_2 : DecidableEq B]
+  (m : Chance.Law Ω) (X : Ω → A) (Y : Ω → B),
+  (∀ (g : A → ℝ) (h : B → ℝ), (m.avg fun i => g (X i) * h (Y i)) = (m.avg fun i => g (X i)) * m.avg fun i => h (Y i)) →
+    m.indepVars X Y
+'Chance.testsIndep' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.indepReadouts : ∀ {Ω : Type} [inst : Fintype Ω] {A B : Type} [inst_1 : DecidableEq A] [inst_2 : DecidableEq B]
+  [Fintype A] [Fintype B] {C D : Type} [inst_5 : DecidableEq C] [inst_6 : DecidableEq D] (m : Chance.Law Ω) (X : Ω → A)
+  (Y : Ω → B), m.indepVars X Y → ∀ (u : A → C) (v : B → D), m.indepVars (u ∘ X) (v ∘ Y)
+'Chance.indepReadouts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.covSelf : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ), m.cov X X = m.variance X
+'Chance.covSelf' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.covSwap : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X Y : Ω → ℝ), m.cov X Y = m.cov Y X
+'Chance.covSwap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.indepScoreCov : ∀ {Ω : Type} [inst : Fintype Ω] {A B : Type} [Fintype A] [Fintype B] [inst_3 : DecidableEq A]
+  [inst_4 : DecidableEq B] (m : Chance.Law Ω) (X : Ω → A) (Y : Ω → B),
+  m.indepVars X Y → ∀ (g : A → ℝ) (h : B → ℝ), m.cov (g ∘ X) (h ∘ Y) = 0
+'Chance.indepScoreCov' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.riskSum : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X Y : Ω → ℝ),
+  (m.variance fun i => X i + Y i) = m.variance X + m.variance Y + 2 * m.cov X Y
+'Chance.riskSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.sameSignal : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ),
+  (m.variance fun i => X i + X i) = 4 * m.variance X
+'Chance.sameSignal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.eventCov : ∀ {Ω : Type} [inst : Fintype Ω] [inst_1 : DecidableEq Ω] (m : Chance.Law Ω) (A B : Finset Ω),
+  (m.cov (fun i => if i ∈ A then 1 else 0) fun i => if i ∈ B then 1 else 0) = m.pr (A ∩ B) - m.pr A * m.pr B
+'Chance.eventCov' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.cancelRisk : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X Y : Ω → ℝ),
+  m.variance X = 9 → m.variance Y = 4 → m.cov X Y = -3 → (m.variance fun i => X i + Y i) = 7
+'Chance.cancelRisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.portfolio : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X Y : Ω → ℝ) (a : ℝ),
+  (m.variance fun i => a * X i + Y i) = a ^ 2 * m.variance X + m.variance Y + 2 * a * m.cov X Y
+'Chance.portfolio' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.covarianceBound : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X Y : Ω → ℝ),
+  0 < m.variance X → m.cov X Y ^ 2 ≤ m.variance X * m.variance Y
+'Chance.covarianceBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.optimalHedge : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X Y : Ω → ℝ),
+  0 < m.variance X →
+    ∀ (a : ℝ), (m.variance fun i => -m.cov X Y / m.variance X * X i + Y i) ≤ m.variance fun i => a * X i + Y i
+'Chance.optimalHedge' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mixTotal : ∀ {Ω : Type} [inst : Fintype Ω] {T : Type} [inst_1 : Fintype T] (p : Chance.Law T)
+  (q : T → Chance.Law Ω), (∑ i, p.avg fun t => (q t).w i) = 1
+'Chance.mixTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.tower : ∀ {Ω : Type} [inst : Fintype Ω] {T : Type} [inst_1 : Fintype T] (p : Chance.Law T)
+  (q : T → Chance.Law Ω) (X : Ω → ℝ), (p.mix q).avg X = p.avg fun t => (q t).avg X
+'Chance.tower' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.totalVariance : ∀ {Ω : Type} [inst : Fintype Ω] {T : Type} [inst_1 : Fintype T] (p : Chance.Law T)
+  (q : T → Chance.Law Ω) (X : Ω → ℝ),
+  (p.mix q).variance X = (p.avg fun t => (q t).variance X) + p.variance fun t => (q t).avg X
+'Chance.totalVariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.switchMean : ((Chance.fair.mix Chance.switchLaw).avg fun i => if i = true then 1 else 0) = 1 / 2
+'Chance.switchMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.betweenBound : ∀ {Ω : Type} [inst : Fintype Ω] {T : Type} [inst_1 : Fintype T] (p : Chance.Law T)
+  (q : T → Chance.Law Ω) (X : Ω → ℝ), (p.variance fun t => (q t).avg X) ≤ (p.mix q).variance X
+'Chance.betweenBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.switchBetween : (Chance.fair.variance fun b => (Chance.switchLaw b).avg fun i => if i = true then 1 else 0) =
+  1 / 16
+'Chance.switchBetween' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.groupPrediction : ∀ {Ω : Type} [inst : Fintype Ω] {T : Type} [inst_1 : Fintype T] (p : Chance.Law T)
+  (q : T → Chance.Law Ω) (X : Ω → ℝ) (g : T → ℝ),
+  (p.avg fun t => (q t).variance X) ≤ p.avg fun t => (q t).avg fun i => (X i - g t) ^ 2
+'Chance.groupPrediction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mgOrigin : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ), m.momentGen X 0 = 1
+'Chance.mgOrigin' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mgStep : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ) (k : ℕ) (t : ℝ),
+  HasDerivAt (m.mgTerm X k) (m.mgTerm X (k + 1) t) t
+'Chance.mgStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mgAll : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ) (k : ℕ),
+  Chance.mgDiff (m.momentGen X) k = m.mgTerm X k
+'Chance.mgAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mgRead : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ) (k : ℕ),
+  Chance.mgDiff (m.momentGen X) k 0 = m.avg fun i => X i ^ k
+'Chance.mgRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mgSpread : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ),
+  m.variance X = deriv (deriv (m.momentGen X)) 0 - deriv (m.momentGen X) 0 ^ 2
+'Chance.mgSpread' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.mgSign : ∀ (t : ℝ),
+  (Chance.coin (1 / 2) ⋯ ⋯).momentGen (fun b => if b = true then 1 else -1) t = (Real.exp t + Real.exp (-t)) / 2
+'Chance.mgSign' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mgAffine : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ) (a b t : ℝ),
+  m.momentGen (fun i => a * X i + b) t = Real.exp (t * b) * m.momentGen X (a * t)
+'Chance.mgAffine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.mgBinomial : ∀ (p t : ℝ) (n : ℕ),
+  ∑ k ∈ range (n + 1), Chance.binMass p n k * Real.exp (t * ↑k) = (p * Real.exp t + (1 - p)) ^ n
+'Chance.mgBinomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.mgPoisson : ∀ (r t : ℝ),
+  HasSum (fun k => Chance.poisMass r k * Real.exp (t * ↑k)) (Real.exp (r * (Real.exp t - 1)))
+'Chance.mgPoisson' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.area_window : ∀ (f : ℝ → ℝ),
+  Continuous f → ∀ (a u v : ℝ), Chance.areaFrom f a v - Chance.areaFrom f a u = ∫ (t : ℝ) in u..v, f t
+'Chance.area_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.area_order : ∀ (f : ℝ → ℝ),
+  Continuous f → ∀ (a u v : ℝ), u ≤ v → (∀ t ∈ Set.Icc u v, 0 ≤ f t) → Chance.areaFrom f a u ≤ Chance.areaFrom f a v
+'Chance.area_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.area_slope : ∀ (f : ℝ → ℝ), Continuous f → ∀ (a b : ℝ), HasDerivAt (Chance.areaFrom f a) (f b) b
+'Chance.area_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.uniform_areas : ∀ (a b u v : ℝ),
+  a < b → ∫ (_t : ℝ) in a..b, 1 / (b - a) = 1 ∧ ∫ (_t : ℝ) in u..v, 1 / (b - a) = (v - u) / (b - a)
+'Chance.uniform_areas' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.shuttle_window : ∫ (_t : ℝ) in 3..5, 1 / (8 - 2) = 1 / 3
+'Chance.shuttle_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.short_timer : 1 / (1 / 4) = 4 ∧ ∫ (_t : ℝ) in 0..1 / 10, 4 = 2 / 5
+'Chance.short_timer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.uniform_cut : ∀ (a b p : ℝ),
+  a < b → 0 ≤ p → p ≤ 1 → a + p * (b - a) ∈ Set.Icc a b ∧ ∫ (_t : ℝ) in a..a + p * (b - a), 1 / (b - a) = p
+'Chance.uniform_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.shuttle_update : 0 < ∫ (_t : ℝ) in 4..8, 1 / 6 ∧ (∫ (_t : ℝ) in 4..5, 1 / 6) / ∫ (_t : ℝ) in 4..8, 1 / 6 = 1 / 4
+'Chance.shuttle_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.rising_slope : ∀ (k : ℝ), (∫ (x : ℝ) in 0..1, k * x = 1 ↔ k = 2) ∧ ∀ x ∈ Set.Icc 0 1, 0 ≤ 2 * x
+'Chance.rising_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.rising_area : ∀ (u v : ℝ), ∫ (x : ℝ) in u..v, 2 * x = v ^ 2 - u ^ 2 ∧ ∫ (x : ℝ) in 0..v, 2 * x = v ^ 2
+'Chance.rising_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.rising_moment : ∀ (n : ℕ), Chance.risingMoment n = 2 / (↑n + 2)
+'Chance.rising_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.rising_summaries : Chance.risingMoment 1 = 2 / 3 ∧ Chance.risingMoment 2 = 1 / 2
+'Chance.rising_summaries' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.rising_late : 0 < ∫ (x : ℝ) in 1 / 2..1, 2 * x ∧
+  (∫ (x : ℝ) in 3 / 4..1, 2 * x) / ∫ (x : ℝ) in 1 / 2..1, 2 * x = 7 / 12
+'Chance.rising_late' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.rising_risk_expand : ∀ (c : ℝ),
+  Chance.risingRisk c = Chance.risingMoment 2 - 2 * c * Chance.risingMoment 1 + c ^ 2 * Chance.risingMoment 0
+'Chance.rising_risk_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.rising_variance : ∀ (c : ℝ), Chance.risingRisk c = 1 / 18 + (c - 2 / 3) ^ 2 ∧ Chance.risingRisk (2 / 3) = 1 / 18
+'Chance.rising_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.rising_best : ∀ (c : ℝ),
+  Chance.risingRisk (2 / 3) ≤ Chance.risingRisk c ∧ (Chance.risingRisk c = Chance.risingRisk (2 / 3) ↔ c = 2 / 3)
+'Chance.rising_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.wait_tail : ∀ (r t : ℝ), 0 < r → Chance.waitTail r t = Real.exp (-r * t)
+'Chance.wait_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.wait_law : ∀ (r : ℝ), 0 < r → (∀ x ∈ Set.Ioi 0, 0 < Chance.waitHeight r x) ∧ Chance.waitTail r 0 = 1
+'Chance.wait_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.wait_memoryless : ∀ (r s t : ℝ),
+  0 < r → 0 < Chance.waitTail r s ∧ Chance.waitTail r (s + t) / Chance.waitTail r s = Chance.waitTail r t
+'Chance.wait_memoryless' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.wait_median : ∀ (r : ℝ), 0 < r → 0 < Real.log 2 / r ∧ Chance.waitTail r (Real.log 2 / r) = 1 / 2
+'Chance.wait_median' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.unit_wait_moment : ∀ (n : ℕ), ∫ (x : ℝ) in Set.Ioi 0, Real.exp (-x) * x ^ n = ↑n.factorial
+'Chance.unit_wait_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.wait_mean : ∀ (r : ℝ), 0 < r → ∫ (x : ℝ) in Set.Ioi 0, x * Chance.waitHeight r x = 1 / r
+'Chance.wait_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.wait_mgf : ∀ (r z : ℝ),
+  0 < r → z < r → ∫ (x : ℝ) in Set.Ioi 0, Real.exp (z * x) * Chance.waitHeight r x = r / (r - z) ∧ 0 < r / (r - z)
+'Chance.wait_mgf' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.wait_race : ∀ {Ω : Type u_1} (P : Set Ω → ℝ) (X Y : Ω → ℝ) (r q t : ℝ),
+  0 < r →
+    0 < q →
+      P {w | t < X w} = Chance.waitTail r t →
+        P {w | t < Y w} = Chance.waitTail q t →
+          P ({w | t < X w} ∩ {w | t < Y w}) = P {w | t < X w} * P {w | t < Y w} →
+            P {w | t < min (X w) (Y w)} = Chance.waitTail (r + q) t
+'Chance.wait_race' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.reading_increasing : ∀ {Ω : Type u_1} (P : Set Ω → ℝ) (X : Ω → ℝ) (I : Set ℝ),
+  (∀ (w : Ω), X w ∈ I) →
+    ∀ (g : ℝ → ℝ), StrictMonoOn g I → ∀ t ∈ I, Chance.reading P (fun w => g (X w)) (g t) = Chance.reading P X t
+'Chance.reading_increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.quadratic_inverse : ∀ (p x : ℝ), p ∈ Set.Icc 0 1 → x ∈ Set.Icc 0 1 → √p ∈ Set.Icc 0 1 ∧ √p ^ 2 = p ∧ √(x ^ 2) = x
+'Chance.quadratic_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.reading_root : ∀ {Ω : Type u_1} (P : Set Ω → ℝ) (U : Ω → ℝ),
+  (∀ u ∈ Set.Icc 0 1, Chance.reading P U u = u) → ∀ t ∈ Set.Icc 0 1, Chance.reading P (fun w => √(U w)) t = t ^ 2
+'Chance.reading_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.reading_max : ∀ {Ω : Type u_1} (P : Set Ω → ℝ) (X Y : Ω → ℝ) (t : ℝ),
+  P ({w | X w ≤ t} ∩ {w | Y w ≤ t}) = Chance.reading P X t * Chance.reading P Y t →
+    Chance.reading P (fun w => max (X w) (Y w)) t = Chance.reading P X t * Chance.reading P Y t
+'Chance.reading_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.reading_two_methods : ∀ {Ω : Type u_1} (P : Set Ω → ℝ) (U V : Ω → ℝ),
+  ∀ t ∈ Set.Icc 0 1,
+    (∀ u ∈ Set.Icc 0 1, Chance.reading P U u = u) →
+      Chance.reading P V t = t →
+        P ({w | U w ≤ t} ∩ {w | V w ≤ t}) = Chance.reading P U t * Chance.reading P V t →
+          Chance.reading P (fun w => max (U w) (V w)) t = Chance.reading P (fun w => √(U w)) t
+'Chance.reading_two_methods' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.reading_square : ∀ {Ω : Type u_1} (P : Set Ω → ℝ) (X : Ω → ℝ),
+  (∀ (w : Ω), X w ∈ Set.Icc 0 1) →
+    (∀ t ∈ Set.Icc 0 1, Chance.reading P X t = t ^ 2) → ∀ u ∈ Set.Icc 0 1, Chance.reading P (fun w => X w ^ 2) u = u
+'Chance.reading_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.reading_min : ∀ {Ω : Type u_1} (P : Set Ω → ℝ) (X Y : Ω → ℝ) (t : ℝ),
+  Chance.reading P X t = t →
+    Chance.reading P Y t = t →
+      P ({w | X w ≤ t} ∩ {w | Y w ≤ t}) = Chance.reading P X t * Chance.reading P Y t →
+        P ({w | X w ≤ t} ∪ {w | Y w ≤ t}) =
+            Chance.reading P X t + Chance.reading P Y t - P ({w | X w ≤ t} ∩ {w | Y w ≤ t}) →
+          Chance.reading P (fun w => min (X w) (Y w)) t = 2 * t - t ^ 2
+'Chance.reading_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mean_finish_gap : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (ν : Measure Ω) (A B : Ω → ℝ) (a b : ℝ),
+  Integrable A ν →
+    Integrable B ν →
+      ∫ (w : Ω), A w ∂ν = a →
+        ∫ (w : Ω), B w ∂ν = b → Integrable (fun w => B w - A w) ν ∧ ∫ (w : Ω), B w - A w ∂ν = b - a
+'Chance.mean_finish_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.finish_gap : Chance.earlyMean = 1 / 3 ∧
+  Chance.risingMoment 1 = 2 / 3 ∧ Chance.risingMoment 1 - Chance.earlyMean = 1 / 3
+'Chance.finish_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.bell_law : (∀ (x : ℝ), 0 < Chance.bell x) ∧ ∫ (x : ℝ), Chance.bell x = 1
+'Chance.bell_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.bell_integrable : ∀ (n : ℕ), Integrable (fun x => x ^ n * Chance.bell x) volume
+'Chance.bell_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.bell_reflect : ∀ (x : ℝ), Chance.bell (-x) = Chance.bell x ∧ Chance.bellCDF (-x) = 1 - Chance.bellCDF x
+'Chance.bell_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.bell_median : Chance.bellCDF 0 = 1 / 2
+'Chance.bell_median' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.bell_deriv : ∀ (x : ℝ), HasDerivAt Chance.bell (-x * Chance.bell x) x
+'Chance.bell_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.bell_mean : Integrable (fun x => x * Chance.bell x) volume ∧ ∫ (x : ℝ), x * Chance.bell x = 0
+'Chance.bell_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.bell_second : ∫ (x : ℝ), x ^ 2 * Chance.bell x = 1
+'Chance.bell_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.shifted_bell_law : ∀ (m s : ℝ),
+  0 < s → (∀ (x : ℝ), 0 < Chance.shiftedBell m s x) ∧ ∫ (x : ℝ), Chance.shiftedBell m s x = 1
+'Chance.shifted_bell_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.bell_window : ∀ (m s a b : ℝ),
+  0 < s → ∫ (x : ℝ) in a..b, Chance.shiftedBell m s x = ∫ (z : ℝ) in (a - m) / s..(b - m) / s, Chance.bell z
+'Chance.bell_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.sensor_window : ∫ (x : ℝ) in 14..23, Chance.shiftedBell 20 3 x = ∫ (z : ℝ) in -2..1, Chance.bell z
+'Chance.sensor_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.bell_mgf : ∀ (t : ℝ), ∫ (x : ℝ), Real.exp (t * x) * Chance.bell x = Real.exp (t ^ 2 / 2)
+'Chance.bell_mgf' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.gamma_kernel : ∀ (a : ℝ),
+  0 < a → IntegrableOn (fun x => Real.exp (-x) * x ^ (a - 1)) (Set.Ioi 0) volume ∧ 0 < Real.Gamma a
+'Chance.gamma_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.gamma_law : ∀ (a : ℝ),
+  0 < a → (∀ x ∈ Set.Ioi 0, 0 < Chance.gammaHeight a x) ∧ ∫ (x : ℝ) in Set.Ioi 0, Chance.gammaHeight a x = 1
+'Chance.gamma_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.gamma_moment : ∀ (a s : ℝ),
+  0 < a → 0 < a + s → Chance.gammaMoment a s = Real.Gamma (a + s) / Real.Gamma a ∧ 0 < Chance.gammaMoment a s
+'Chance.gamma_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.gamma_step : ∀ (a : ℝ), 0 < a → Real.Gamma (a + 1) = a * Real.Gamma a
+'Chance.gamma_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.gamma_two_three : ∀ (x : ℝ),
+  Chance.gammaHeight 2 x = Real.exp (-x) * x ∧ Chance.gammaHeight 3 x = Real.exp (-x) * x ^ 2 / 2
+'Chance.gamma_two_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.gamma_summaries : ∀ (a : ℝ),
+  0 < a →
+    Chance.gammaMoment a 1 = a ∧
+      Chance.gammaMoment a 2 = (a + 1) * a ∧ Chance.gammaMoment a 2 - Chance.gammaMoment a 1 ^ 2 = a
+'Chance.gamma_summaries' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.gamma_reciprocal : ∀ (a : ℝ), 1 < a → Chance.gammaMoment a (-1) = 1 / (a - 1)
+'Chance.gamma_reciprocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.gamma_two_tail : ∀ (t : ℝ), 0 ≤ t → ∫ (x : ℝ) in Set.Ioi t, Chance.gammaHeight 2 x = (1 + t) * Real.exp (-t)
+'Chance.gamma_two_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.avgMono : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X Y : Ω → ℝ),
+  (∀ (i : Ω), X i ≤ Y i) → m.avg X ≤ m.avg Y
+'Chance.avgMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.markovBound : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ),
+  (∀ (i : Ω), 0 ≤ X i) → ∀ {a : ℝ}, 0 < a → m.tail X a ≤ m.avg X / a
+'Chance.markovBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.cheb : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ) {a : ℝ},
+  0 < a → m.dev X (m.avg X) a ≤ m.variance X / a ^ 2
+'Chance.cheb' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.queueDelay : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ),
+  (∀ (i : Ω), 0 ≤ X i) → m.avg X = 3 → m.tail X 12 ≤ 1 / 4
+'Chance.queueDelay' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.tightTail : (Chance.coin (1 / 4) ⋯ ⋯).tail (fun b => if b = true then 12 else 0) 12 = 1 / 4
+'Chance.tightTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.extremalDelay : ((Chance.coin (1 / 4) ⋯ ⋯).avg fun b => if b = true then 12 else 0) = 3
+'Chance.extremalDelay' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.rms : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ), m.avg X ^ 2 ≤ m.avg fun i => X i ^ 2
+'Chance.rms' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.sensorError : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : Ω → ℝ),
+  m.variance X ≤ 9 → m.dev X (m.avg X) 15 ≤ 1 / 25
+'Chance.sensorError' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.sumMean : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : ℕ → Ω → ℝ) (n : ℕ),
+  m.avg (Chance.partialSum X n) = ∑ j ∈ range n, m.avg (X j)
+'Chance.sumMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.sumCov : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : ℕ → Ω → ℝ) (n : ℕ) (Y : Ω → ℝ),
+  m.cov (Chance.partialSum X n) Y = ∑ j ∈ range n, m.cov (X j) Y
+'Chance.sumCov' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.riskBlock : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : ℕ → Ω → ℝ) (n : ℕ) (v : ℝ),
+  (∀ j < n, m.variance (X j) = v) →
+    (∀ (j k : ℕ), j < k → k < n → m.cov (X j) (X k) = 0) → m.variance (Chance.partialSum X n) = ↑n * v
+'Chance.riskBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.unbiased : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : ℕ → Ω → ℝ) {n : ℕ},
+  0 < n → ∀ (u : ℝ), (∀ j < n, m.avg (X j) = u) → m.avg (Chance.sampleAvg X n) = u
+'Chance.unbiased' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.meanRisk : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : ℕ → Ω → ℝ) (n : ℕ) (v : ℝ),
+  (∀ j < n, m.variance (X j) = v) →
+    (∀ (j k : ℕ), j < k → k < n → m.cov (X j) (X k) = 0) → m.variance (Chance.sampleAvg X n) = v / ↑n
+'Chance.meanRisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.meanTail : ∀ {Ω : Type} [inst : Fintype Ω] (m : Chance.Law Ω) (X : ℕ → Ω → ℝ) {n : ℕ},
+  0 < n →
+    ∀ (u v : ℝ),
+      (∀ j < n, m.avg (X j) = u) →
+        (∀ j < n, m.variance (X j) = v) →
+          (∀ (j k : ℕ), j < k → k < n → m.cov (X j) (X k) = 0) →
+            ∀ {a : ℝ}, 0 < a → m.dev (Chance.sampleAvg X n) u a ≤ v / a ^ 2 / ↑n
+'Chance.meanTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.batchSize : 1 / 4 / (1 / 20) ^ 2 / 2000 = 1 / 20
+'Chance.batchSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.sufficient : ∀ (v a b n : ℝ), 0 < a → 0 < b → 0 < n → (v / a ^ 2 / n ≤ b ↔ v / (a ^ 2 * b) ≤ n)
+'Chance.sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.smallestBatch : 2 / ((3 / 10) ^ 2 * (1 / 10)) ≤ 223 ∧ ∀ n < 223, ↑n < 2 / ((3 / 10) ^ 2 * (1 / 10))
+'Chance.smallestBatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.weakLaw : ∀ {S : ℕ → Type} [inst : (n : ℕ) → Fintype (S n)] (m : (n : ℕ) → Chance.Law (S n))
+  (X : (n : ℕ) → ℕ → S n → ℝ) (u v : ℝ),
+  (∀ (n j : ℕ), j < n → (m n).avg (X n j) = u) →
+    (∀ (n j : ℕ), j < n → (m n).variance (X n j) = v) →
+      (∀ (n j k : ℕ), j < k → k < n → (m n).cov (X n j) (X n k) = 0) →
+        ∀ {a : ℝ}, 0 < a → Tendsto (fun n => (m n).dev (Chance.sampleAvg (X n) n) u a) atTop (𝓝 0)
+'Chance.weakLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.rowStep_sum : ∀ {S : Type u_1} [inst : Fintype S] (p : S → ℝ) {K : S → S → ℝ},
+  Chance.rowKernel K → ∑ j, Chance.rowStep p K j = ∑ i, p i
+'Chance.rowStep_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.rowRun_law : ∀ {S : Type u_1} [inst : Fintype S] {p : S → ℝ} {K : S → S → ℝ},
+  Chance.rowLaw p → Chance.rowKernel K → ∀ (n : ℕ), Chance.rowLaw (Chance.rowRun p K n)
+'Chance.rowRun_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.rowStep_assoc : ∀ {S : Type u_1} [inst : Fintype S] (p : S → ℝ) (K L : S → S → ℝ),
+  Chance.rowStep (Chance.rowStep p K) L = Chance.rowStep p (Chance.rowProduct K L)
+'Chance.rowStep_assoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.serverK_valid : ∀ {a b : ℝ}, a ∈ Set.Icc 0 1 → b ∈ Set.Icc 0 1 → Chance.rowKernel (Chance.serverK a b)
+'Chance.serverK_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.rowProduct_valid : ∀ {S : Type u_1} [inst : Fintype S] {K L : S → S → ℝ},
+  Chance.rowKernel K → Chance.rowKernel L → Chance.rowKernel (Chance.rowProduct K L)
+'Chance.rowProduct_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.server_busy : ∀ (a b x : ℝ), Chance.rowStep (Chance.busyLaw x) (Chance.serverK a b) true = a + (1 - a - b) * x
+'Chance.server_busy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.server_second_check : Chance.rowRun (Chance.busyLaw 0) (Chance.serverK (1 / 4) (1 / 2)) 2 true = 5 / 16
+'Chance.server_second_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.server_vector : ∀ (a b x : ℝ),
+  Chance.rowStep (Chance.busyLaw x) (Chance.serverK a b) = Chance.busyLaw (a + (1 - a - b) * x)
+'Chance.server_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.server_fixed : ∀ {a b : ℝ},
+  0 < a + b → ∀ (x : ℝ), Chance.rowStep (Chance.busyLaw x) (Chance.serverK a b) = Chance.busyLaw x ↔ x = a / (a + b)
+'Chance.server_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.server_equilibrium_law : ∀ {a b : ℝ}, 0 ≤ a → 0 ≤ b → 0 < a + b → Chance.rowLaw (Chance.busyLaw (a / (a + b)))
+'Chance.server_equilibrium_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.server_forecast : ∀ (a b x u : ℝ),
+  u * (a + b) = a →
+    ∀ (n : ℕ), Chance.rowRun (Chance.busyLaw x) (Chance.serverK a b) n = Chance.busyLaw (u + (1 - a - b) ^ n * (x - u))
+'Chance.server_forecast' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.server_limit : ∀ (a b x : ℝ),
+  0 < a + b →
+    a + b < 2 → Tendsto (fun n => Chance.rowRun (Chance.busyLaw x) (Chance.serverK a b) n true) atTop (𝓝 (a / (a + b)))
+'Chance.server_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.server_from_idle : ∀ (n : ℕ),
+  Chance.rowRun (Chance.busyLaw 0) (Chance.serverK (1 / 4) (1 / 2)) n true = (1 - (1 / 4) ^ n) / 3
+'Chance.server_from_idle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.server_alternates : ∀ (m : ℕ),
+  Chance.rowRun (Chance.busyLaw 0) (Chance.serverK 1 1) (2 * m) true = 0 ∧
+    Chance.rowRun (Chance.busyLaw 0) (Chance.serverK 1 1) (2 * m + 1) true = 1
+'Chance.server_alternates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.server_gap : ∀ (x y : ℝ) (n : ℕ),
+  Chance.rowRun (Chance.busyLaw x) (Chance.serverK (1 / 4) (1 / 2)) n true -
+      Chance.rowRun (Chance.busyLaw y) (Chance.serverK (1 / 4) (1 / 2)) n true =
+    (1 / 4) ^ n * (x - y)
+'Chance.server_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.balance_invariant : ∀ {S : Type u_1} [inst : Fintype S] {p : S → ℝ} {K : S → S → ℝ},
+  Chance.rowKernel K → Chance.inBalance p K → Chance.rowStep p K = p
+'Chance.balance_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mhPart_bounds : ∀ {S : Type u_1} [inst : Fintype S] {p : S → ℝ} {Q : S → S → ℝ},
+  (∀ (i : S), 0 < p i) → Chance.rowKernel Q → ∀ (i j : S), 0 ≤ Chance.mhPart p Q i j ∧ Chance.mhPart p Q i j ≤ Q i j
+'Chance.mhPart_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mh_acceptance : ∀ {S : Type u_1} (p : S → ℝ) (Q : S → S → ℝ) (i j : S),
+  0 < p i → 0 < Q i j → Chance.mhPart p Q i j / Q i j = min 1 (p j * Q j i / (p i * Q i j))
+'Chance.mh_acceptance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mh_stochastic : ∀ {S : Type u_1} [inst : Fintype S] [inst_1 : DecidableEq S] {p : S → ℝ} {Q : S → S → ℝ},
+  (∀ (i : S), 0 < p i) → Chance.rowKernel Q → Chance.rowKernel (Chance.mhStep p Q)
+'Chance.mh_stochastic' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mh_balanced : ∀ {S : Type u_1} [inst : Fintype S] [inst_1 : DecidableEq S] {p : S → ℝ},
+  (∀ (i : S), 0 < p i) → ∀ (Q : S → S → ℝ), Chance.inBalance p (Chance.mhStep p Q)
+'Chance.mh_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.mh_preserves : ∀ {S : Type u_1} [inst : Fintype S] [inst_1 : DecidableEq S] {p : S → ℝ} {Q : S → S → ℝ},
+  (∀ (i : S), 0 < p i) → Chance.rowKernel Q → ∀ (n : ℕ), Chance.rowRun p (Chance.mhStep p Q) n = p
+'Chance.mh_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.mh_switch_example : Chance.mhStep (Chance.busyLaw (1 / 4)) (Chance.serverK 1 1) false true = 1 / 3 ∧
+  Chance.mhStep (Chance.busyLaw (1 / 4)) (Chance.serverK 1 1) false false = 2 / 3
+'Chance.mh_switch_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.gibbsY_valid : ∀ {X : Type u_1} {Y : Type u_2} [inst : Fintype X] [inst_1 : Fintype Y] [inst_2 : DecidableEq X]
+  {q : X → Y → ℝ}, (∀ (x : X), Chance.rowLaw (q x)) → Chance.rowKernel (Chance.gibbsY q)
+'Chance.gibbsY_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.gibbsY_balance : ∀ {X : Type u_1} {Y : Type u_2} [inst : DecidableEq X] (m : X → ℝ) (q : X → Y → ℝ),
+  Chance.inBalance (fun i => m i.1 * q i.1 i.2) (Chance.gibbsY q)
+'Chance.gibbsY_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.walk_two_moves : Chance.walkPay 3 1 0 2 1 = 1 / 4 ∧ Chance.walkPay 3 0 1 2 1 = 3 / 2
+'Chance.walk_two_moves' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.walk_compare : ∀ (N : ℕ) (b c : ℝ) {v w : ℕ → ℝ},
+  (∀ i ≤ N, v i ≤ w i) → ∀ j ≤ N, Chance.walkUpdate N b c v j ≤ Chance.walkUpdate N b c w j
+'Chance.walk_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.walk_mono : ∀ {N : ℕ}, 0 < N → ∀ {b c : ℝ}, 0 ≤ b → 0 ≤ c → ∀ i ≤ N, Monotone fun n => Chance.walkPay N b c n i
+'Chance.walk_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.walk_curve_fixed : ∀ {N : ℕ},
+  0 < N → ∀ (b c : ℝ), ∀ j ≤ N, Chance.walkUpdate N b c (Chance.walkCurve N b c) j = Chance.walkCurve N b c j
+'Chance.walk_curve_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.walk_bound : ∀ {N : ℕ},
+  0 < N → ∀ {b c : ℝ}, 0 ≤ b → 0 ≤ c → ∀ (n i : ℕ), i ≤ N → Chance.walkPay N b c n i ≤ Chance.walkCurve N b c i
+'Chance.walk_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.walk_limit : ∀ {N : ℕ},
+  0 < N →
+    ∀ {b c : ℝ},
+      0 ≤ b → 0 ≤ c → ∀ i ≤ N, Tendsto (fun n => Chance.walkPay N b c n i) atTop (𝓝 (Chance.walkValue N b c i))
+'Chance.walk_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.walk_value_fixed : ∀ {N : ℕ},
+  0 < N →
+    ∀ {b c : ℝ}, 0 ≤ b → 0 ≤ c → ∀ i ≤ N, Chance.walkUpdate N b c (Chance.walkValue N b c) i = Chance.walkValue N b c i
+'Chance.walk_value_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.walk_zero : ∀ {N : ℕ},
+  0 < N → ∀ (d : ℕ → ℝ), d 0 = 0 → d N = 0 → (∀ (j : ℕ), j + 1 < N → 2 * d (j + 1) = d j + d (j + 2)) → ∀ i ≤ N, d i = 0
+'Chance.walk_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.walk_reward : ∀ {N : ℕ},
+  0 < N → ∀ {b c : ℝ}, 0 ≤ b → 0 ≤ c → ∀ i ≤ N, Chance.walkValue N b c i = Chance.walkCurve N b c i
+'Chance.walk_reward' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.walk_win : ∀ {N : ℕ}, 0 < N → ∀ i ≤ N, Chance.walkValue N 1 0 i = ↑i / ↑N
+'Chance.walk_win' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Chance.walk_duration : ∀ {N : ℕ}, 0 < N → ∀ i ≤ N, Chance.walkValue N 0 1 i = ↑i * (↑N - ↑i)
+'Chance.walk_duration' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chance.walk_reflected : Chance.walkValue 5 1 0 2 = 2 / 5 ∧
+  Chance.walkValue 5 1 0 3 = 3 / 5 ∧ Chance.walkValue 5 0 1 2 = 6 ∧ Chance.walkValue 5 0 1 3 = 6
+'Chance.walk_reflected' depends on axioms: [propext, Classical.choice, Quot.sound]

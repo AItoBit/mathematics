@@ -43,6 +43,18 @@ for row in manifest['files']:
     names[n]=f'Legacy.{folders[folder][0]}.Unit{n:03}'
 assert next(volumes,None) is None
 imports = {'calculus.Chapter13':209,'SS08RiemannMapping':250,'AnalyticTripleProduct':253}
+# The fixed snapshot spans several Mathlib versions. Adapt these proof
+# terms to 4.28 without changing their declarations or source blobs.
+ports = {
+    378: [
+        ('h.hcomp (Homotopic.refl _)', '(Homotopic.refl e.invFun).comp h'),
+        ('(Homotopic.refl _).hcomp h', 'h.comp (Homotopic.refl e.invFun)'),
+        ('(Homotopic.refl g).hcomp hl', 'hl.comp (Homotopic.refl g)'),
+        ('hr.hcomp (Homotopic.refl h)', '(Homotopic.refl h).comp hr'),
+        ('(Homotopic.refl f).hcomp hgh', 'hgh.comp (Homotopic.refl f)'),
+    ],
+    379: [('Aut.autMulEquivOfIso (asIso k)', '((Groupoid.isoEquivHom ..).symm k).conj')],
+}
 tick=chr(96)
 index=['# The collection','', 'Each English guide opens the pinned Lean sources in reading order. Run '+tick+'python3 sync.py'+tick+' to generate the corresponding literate modules under '+tick+'Legacy/'+tick+'.','']
 for (key,title,guide),units in groups.items():
@@ -59,6 +71,9 @@ for (key,title,guide),units in groups.items():
         # Retain introductory Markdown as ordinary comments. Declaration docstrings
         # stay in their original mode, preserving all commands and tactic scripts.
         src=src.replace('/-!', '/- ')
+        for old,new in ports.get(n, []):
+            if src.count(old) != 1:raise ValueError(f'Updated proof needs review in {path}')
+            src=src.replace(old,new)
         for old,k in imports.items():
             src=re.sub(r'(?m)^import '+re.escape(old)+r'$', 'import '+names[k],src)
         end=max([m.end() for m in re.finditer(r'(?m)^(?:(?:public|meta|private) )*import [^\n]+',src)]+[0])
