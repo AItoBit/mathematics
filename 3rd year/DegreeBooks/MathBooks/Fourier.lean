@@ -19,6 +19,9 @@ import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Tactic.LinearCombination
+
 namespace MathBooks.Fourier
 
 open Filter MeasureTheory
@@ -35,7 +38,10 @@ whether error is measured pointwise, uniformly or in mean square.
 Reading routes. For vibrations and periodic signals, follow Chapters 1 to 4.
 For continuous spectra, read Chapters 2, 3, 5 and 6. For finite observations
 and arithmetic, read Chapters 2, 4, 7 and 8. Try each workshop before revealing
-the hint and solution. Chapter 9 develops the complex arithmetic used in\nthe opening examples. Chapters 10, 11 and 12 extend the periodic, continuous\nand finite routes respectively.
+the hint and solution. Chapter 9 develops the complex arithmetic used in
+the opening examples. Chapters 10, 11 and 12 extend the periodic, continuous
+and finite routes respectively. Chapters 13 to 15 apply these tools
+to the plucked string, wave energy and Gaussian sampling.
 
 Prerequisites. We assume differential and integral calculus, complex arithmetic,
 linear algebra and the basic convergence theorems for integrals. We write i
@@ -1290,8 +1296,8 @@ recovers it everywhere.
 
 Proof. Multiply the inverse integrand by a Gaussian exp(−πδξ²) with
 δ positive. By Fubini and the Gaussian identity of Chapter 5 the result
-is the average of f at x − √δ times t, with t integrated against the
-density exp(−πt²). More precisely the sampled point is x − (√δ)t.
+is the average of f at x − (√δ)t, with t integrated against the
+density exp(−πt²).
 This density integrates to one. The integrand tends pointwise to the
 constant value f(x) times the density and is bounded by the supremum
 norm of f times the density. Dominated convergence therefore gives f(x).
@@ -1434,7 +1440,7 @@ theorem abelian_inversion (f : G → ℂ) (x : G) :
       rw [Finset.sum_eq_single x]
       · simp
       · intro y _ hy
-        simp [hy, Ne.symm hy]
+        simp [hy]
       · simp
     _ = _ := by field_simp
 
@@ -1505,7 +1511,7 @@ theorem coefficient_convolution (f g : G → ℂ) (χ : AddChar G ℂ) :
   simp only [mul_assoc, sum_mul, ← mul_sum]
   congr 1
   rw [sum_comm]
-  simp only [mul_sum, mul_assoc]
+  simp only [mul_sum]
   apply sum_congr rfl
   intro y _
   have h := Fintype.sum_equiv (Equiv.addRight y)
@@ -1532,8 +1538,8 @@ theorem delta_convolution (f : G → ℂ) (x : G) :
   have hc : (Fintype.card G : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   simp only [character_kernel, sub_eq_zero, mul_ite, mul_zero]
   rw [Finset.sum_eq_single x]
-  · simp
-    field_simp
+  · field_simp
+    simp
   · intro y _ hy
     simp [Ne.symm hy]
   · simp
@@ -1621,5 +1627,438 @@ theorem cyclic_iff_zmod (G : Type*) [AddGroup G] [Finite G] :
     exact ⟨Nat.card G, ⟨cyclicClassification G h⟩⟩
   · rintro ⟨n, ⟨e⟩⟩
     exact isAddCyclic_of_surjective e.toAddMonoidHom e.surjective
+
+/-!
+## 13. The overtones of a plucked string
+
+Scope. A string of length π is lifted to height h at p, with 0 < p < π,
+and released from rest. We determine its initial sine coefficients. The
+corner in the profile prevents twice differentiability there. The last
+calculation on initial velocity concerns smooth data in Chapter 1.
+
+Definition. The displacement rises linearly from zero to h and then
+returns linearly to zero. The normalized sine coefficient of a profile
+at positive integer m is 2/π times the integral of the profile multiplied
+by sin(mx) over the string.
+-/
+
+noncomputable def tent (h p x : ℝ) : ℝ :=
+  if x ≤ p then h / p * x + 0 else -h / (π - p) * x + h * π / (π - p)
+
+noncomputable def sineCoefficient (f : ℝ → ℝ) (m : ℕ) : ℝ :=
+  2 / π * ∫ x in (0 : ℝ)..π, f x * Real.sin ((m : ℝ) * x)
+
+/-!
+Lemma. The two formulas coincide at p. The profile is continuous,
+has height h at p and vanishes at both ends.
+
+Proof. The first slope is h/p and the second is −h/(π − p). Substituting
+p into the first gives h. The second gives h(π − p)/(π − p) with the
+same value. Each piece is continuous, and substituting the corresponding
+endpoint into each piece gives zero.
+-/
+
+theorem tent_join (h p : ℝ) (hp : 0 < p) (hq : p < π) :
+    h / p * p + 0 = -h / (π - p) * p + h * π / (π - p) := by
+  have h₁ := hp.ne'
+  have h₂ := (sub_pos.mpr hq).ne'
+  field_simp
+  ring
+
+theorem tent_continuous (h p : ℝ) (hp : 0 < p) (hq : p < π) :
+    Continuous (tent h p) := by
+  unfold tent
+  refine continuous_if_le continuous_id continuous_const ?_ ?_ ?_
+  · fun_prop
+  · fun_prop
+  · intro x hx
+    change x = p at hx
+    subst x
+    exact tent_join h p hp hq
+
+theorem tent_values (h p : ℝ) (hp : 0 < p) (hq : p < π) :
+    tent h p 0 = 0 ∧ tent h p p = h ∧ tent h p π = 0 := by
+  refine ⟨by simp [tent, hp.le], by simp [tent, hp.ne'], ?_⟩
+  rw [tent, ite_eq_right hq.not_ge]
+  ring
+
+/-!
+Lemma. For an affine function ax + b and nonzero frequency w, a
+primitive of its product with sin(wx) is the sum of two terms. The
+first is −(ax + b) cos(wx)/w and the second is a sin(wx)/w².
+
+Proof. The first derivative contributes the desired product and an
+extra term −a cos(wx)/w. The derivative of the second term cancels the
+extra term. The integrand is continuous, so subtracting the endpoint
+values computes its integral over any oriented interval.
+-/
+
+noncomputable def sinePrimitive (a b w x : ℝ) : ℝ :=
+  -((a * x + b) * Real.cos (w * x)) / w + a * Real.sin (w * x) / w ^ 2
+
+theorem affine_sine_integral (a b w l r : ℝ) (hw : w ≠ 0) :
+    (∫ x in l..r, (a * x + b) * Real.sin (w * x)) =
+      sinePrimitive a b w r - sinePrimitive a b w l := by
+  apply intervalIntegral.integral_eq_sub_of_hasDerivAt
+  · intro x _
+    have hl := ((hasDerivAt_id' x).const_mul a).add_const b
+    have hu := (hasDerivAt_id' x).const_mul w
+    have hd := (((hl.mul hu.cos).neg).div_const w).add
+      ((hu.sin.const_mul a).div_const (w ^ 2))
+    unfold sinePrimitive
+    convert hd using 1
+    field_simp
+    ring
+  · exact Continuous.intervalIntegrable (by fun_prop) l r
+
+/-!
+Workshop. Compute the sine coefficients exactly. Which positive
+frequencies disappear for a nonzero lift? Find all positions suppressing
+the even frequencies and all positions suppressing multiples of three.
+
+Hint. Split the integral at the corner. Keep the two endpoint terms
+involving cos(mp) together. For the last two questions the first
+frequency of each family already restricts the possible positions.
+
+Solution. The outer endpoints yield zero because the profile vanishes
+and sin(mπ) = sin(0) = 0. At p the two terms in cos(mp) cancel since
+the height agrees. The remaining difference equals the drop in slope,
+h/p + h/(π − p), multiplied by sin(mp)/m². Multiplication by 2/π gives
+2h sin(mp) divided by m²p(π − p).
+
+For a nonzero lift vanishing requires exactly that mp be an integer
+multiple of π. For m = 2 only the integer one is strictly between zero
+and two, giving p = π/2. For m = 3 either one or two is possible, giving
+p = π/3 or 2π/3. Conversely multiplying an integer phase by any positive
+integer still gives an integer phase, so the entire corresponding family
+is missing. At zero lift all frequencies vanish.
+-/
+
+noncomputable def pluckedCoefficient (h p : ℝ) (m : ℕ) : ℝ :=
+  2 * h * Real.sin ((m : ℝ) * p) / ((m : ℝ) ^ 2 * p * (Real.pi - p))
+
+theorem tent_spectrum (h p : ℝ) (hp : 0 < p) (hq : p < π)
+    (m : ℕ) (hm : 0 < m) :
+    sineCoefficient (tent h p) m = pluckedCoefficient h p m := by
+  have hc : Continuous (fun x ↦ tent h p x * Real.sin ((m : ℝ) * x)) :=
+    (tent_continuous h p hp hq).mul (by fun_prop)
+  have hl : (∫ x in (0 : ℝ)..p, tent h p x * Real.sin ((m : ℝ) * x)) =
+      ∫ x in (0 : ℝ)..p, (h / p * x + 0) * Real.sin ((m : ℝ) * x) := by
+    apply intervalIntegral.integral_congr
+    intro x hx
+    rw [Set.uIcc_of_le hp.le] at hx
+    simp only [tent, ite_eq_left hx.2]
+  have hr : (∫ x in p..π, tent h p x * Real.sin ((m : ℝ) * x)) =
+      ∫ x in p..π, (-h / (π - p) * x + h * π / (π - p)) * Real.sin ((m : ℝ) * x) := by
+    apply intervalIntegral.integral_congr
+    intro x hx
+    rw [Set.uIcc_of_le hq.le] at hx
+    rcases hx.1.eq_or_lt with he | he
+    · subst x
+      simp only [tent, ite_eq_left le_rfl, tent_join h p hp hq]
+    · simp only [tent, ite_eq_right he.not_ge]
+  have hw : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
+  have h₁ := hp.ne'
+  have h₂ := (sub_pos.mpr hq).ne'
+  have h₃ := Real.pi_ne_zero
+  rw [sineCoefficient, ← intervalIntegral.integral_add_adjacent_intervals
+    (hc.intervalIntegrable 0 p) (hc.intervalIntegrable p π), hl, hr,
+    affine_sine_integral _ _ _ _ _ hw, affine_sine_integral _ _ _ _ _ hw]
+  simp only [sinePrimitive, pluckedCoefficient, Real.sin_nat_mul_pi, mul_zero, Real.sin_zero]
+  field_simp
+  ring
+
+theorem missing_mode_iff {h p : ℝ} (hh : h ≠ 0) (hp : 0 < p) (hq : p < π)
+    (m : ℕ) (hm : 0 < m) :
+    pluckedCoefficient h p m = 0 ↔
+      ∃ j : ℤ, 0 < j ∧ j < (m : ℤ) ∧ (j : ℝ) * π = (m : ℝ) * p := by
+  have hw : (m : ℝ) > 0 := by exact_mod_cast hm
+  have hd : (m : ℝ) ^ 2 * p * (π - p) ≠ 0 :=
+    (mul_pos (mul_pos (pow_pos hw 2) hp) (sub_pos.mpr hq)).ne'
+  rw [pluckedCoefficient, div_eq_zero_iff, or_iff_left hd, mul_eq_zero,
+    or_iff_right (mul_ne_zero two_ne_zero hh), Real.sin_eq_zero_iff]
+  constructor
+  · rintro ⟨j, hj⟩
+    have hl : (0 : ℝ) < j := (mul_pos_iff_of_pos_right Real.pi_pos).mp
+      (hj.symm ▸ mul_pos hw hp)
+    have hu : (j : ℝ) < m := (mul_lt_mul_iff_left₀ Real.pi_pos).mp
+      (hj.symm ▸ mul_lt_mul_of_pos_left hq hw)
+    exact ⟨j, by exact_mod_cast hl, by exact_mod_cast hu, hj⟩
+  · rintro ⟨j, _, _, hj⟩
+    exact ⟨j, hj⟩
+
+theorem missing_multiples (h p : ℝ) (m : ℕ) (j : ℤ)
+    (he : (j : ℝ) * π = (m : ℝ) * p) (k : ℕ) :
+    pluckedCoefficient h p (m * k) = 0 := by
+  have hz : Real.sin ((↑(m * k) : ℝ) * p) = 0 := by
+    apply Real.sin_eq_zero_iff.mpr
+    refine ⟨(k : ℤ) * j, ?_⟩
+    push_cast
+    rw [mul_assoc, he]
+    ring
+  rw [pluckedCoefficient, hz, mul_zero, zero_div]
+
+theorem even_suppression {h p : ℝ} (hh : h ≠ 0) (hp : 0 < p) (hq : p < π) :
+    (∀ k : ℕ, pluckedCoefficient h p (2 * k) = 0) ↔ p = π / 2 := by
+  constructor
+  · intro hm
+    obtain ⟨j, hj, hj', he⟩ := (missing_mode_iff hh hp hq 2 (by decide)).mp
+      (by simpa using hm 1)
+    have hj₁ : j = 1 := by omega
+    rw [hj₁] at he
+    norm_num at he
+    linarith
+  · intro he
+    exact missing_multiples h p 2 1 (by norm_num; linarith)
+
+theorem thirds_suppression {h p : ℝ} (hh : h ≠ 0) (hp : 0 < p) (hq : p < π) :
+    (∀ k : ℕ, pluckedCoefficient h p (3 * k) = 0) ↔ p = π / 3 ∨ p = 2 * π / 3 := by
+  constructor
+  · intro hm
+    obtain ⟨j, hj, hj', he⟩ := (missing_mode_iff hh hp hq 3 (by decide)).mp
+      (by simpa using hm 1)
+    have hj₁ : j = 1 ∨ j = 2 := by omega
+    rcases hj₁ with rfl | rfl
+    · left
+      norm_num at he
+      linarith
+    · right
+      norm_num at he
+      linarith
+  · rintro (he | he)
+    · exact missing_multiples h p 3 1 (by norm_num; linarith)
+    · exact missing_multiples h p 3 2 (by norm_num; linarith)
+
+/-!
+Exercise. For the displacement formula of Chapter 1, suppose f and
+the primitive G are differentiable at x. Verify that the initial
+velocity at x is the derivative of G there.
+
+Hint. Group the terms of the displacement by direction of travel.
+
+Solution. The right argument contributes half the sum of the two
+derivatives. The left argument travels with speed minus one, so it
+contributes minus half their difference. The derivatives of f cancel.
+The remaining two halves of the derivative of G add up to the prescribed
+initial velocity.
+-/
+
+theorem initial_velocity (f G : ℝ → ℝ) (x df g : ℝ)
+    (hf : HasDerivAt f df x) (hG : HasDerivAt G g x) :
+    HasDerivAt (dAlembert f G x) g 0 := by
+  have hp : HasDerivAt (fun y => (f y + G y) / 2) ((df + g) / 2) (x + 0) := by
+    simpa [Pi.add_apply] using (hf.add hG).div_const 2
+  have hm : HasDerivAt (fun y => (f y - G y) / 2) ((df - g) / 2) (x - 0) := by
+    simpa [Pi.sub_apply] using (hf.sub hG).div_const 2
+  have he : (fun s => (f (x + s) + G (x + s)) / 2 + (f (x - s) - G (x - s)) / 2) =
+      dAlembert f G x := by
+    funext s
+    unfold dAlembert
+    ring
+  have h := traveling_time_derivative _ _ x 0 _ _ hp hm
+  rw [he, show (df + g) / 2 - (df - g) / 2 = g by ring] at h
+  exact h
+
+/-!
+## 14. Euclidean waves and rotation of the data
+
+Scope. Work on a finite-dimensional real inner product space with its
+usual volume. Chapter 6 gives invariance under orthogonal changes of
+coordinates. The last identity concerns individual wave modes, with
+no differentiability needed for their complex amplitudes.
+
+Exercise. Let a signal be radial, meaning its value depends only on
+distance to the origin. Prove that its Fourier transform is radial.
+
+Hint. For two vectors of equal length reflect across the hyperplane
+perpendicular to their difference.
+
+Solution. If the two vectors agree the conclusion holds immediately.
+Otherwise their midpoint is orthogonal to the difference because the
+two squared lengths agree. Reflection therefore exchanges the two
+vectors. Since the signal is unchanged by every linear isometry, so is
+its transform by Chapter 6. Evaluating at the two vectors gives equality.
+-/
+
+section EuclideanReconstruction
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+  [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
+
+theorem transform_radial (f : V → ℂ)
+    (hf : ∀ x y, ‖x‖ = ‖y‖ → f x = f y) {x y : V} (hxy : ‖x‖ = ‖y‖) :
+    𝓕 f x = 𝓕 f y := by
+  let A : V ≃ₗᵢ[ℝ] V := Submodule.reflection (ℝ ∙ (x - y))ᗮ
+  have hinv (B : V ≃ₗᵢ[ℝ] V) : f ∘ B = f :=
+    funext fun z => hf (B z) z (B.norm_map z)
+  have h := congrFun (transform_preserves_orthogonal_invariance f hinv A) x
+  change 𝓕 f (A x) = 𝓕 f x at h
+  have ha : A x = y := Submodule.reflection_sub hxy
+  rwa [ha, eq_comm] at h
+
+/-!
+Example. The Gaussian exp(−π‖x‖²) is fixed by the transform in
+every finite dimension.
+
+Proof. Choose orthonormal coordinates. The squared norm is the sum
+of their squares and the inner product is a sum of coordinate products.
+Both the Gaussian and the phase thus factor. Fubini gives a product
+of one-dimensional Gaussian integrals, each transformed into the same
+one-dimensional Gaussian by Chapter 5. Their product has the stated
+radial form.
+-/
+
+theorem euclidean_gaussian_fixed (ξ : V) :
+    𝓕 (fun x : V => Complex.exp (-π * (‖x‖ : ℂ) ^ 2)) ξ =
+      Complex.exp (-π * (‖ξ‖ : ℂ) ^ 2) := by
+  have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have h := fourier_gaussian_innerProductSpace (b := (π : ℂ))
+    (by simpa using Real.pi_pos) ξ
+  rw [div_self hπ, Complex.one_cpow, one_mul] at h
+  convert h using 2
+  field_simp
+
+/-!
+Theorem. The transform of a Schwartz function on Euclidean space
+is again Schwartz. Here the defining bounds require that every partial
+derivative remain bounded after multiplication by any monomial.
+
+Proof. For differentiation in one frequency coordinate, insert the
+corresponding position coordinate times −2πi in the integral. Repeated
+differentiation is legitimate by rapid decay. To multiply by a frequency
+coordinate, integrate by parts in the corresponding position coordinate.
+All boundary terms vanish. Repeated integration by parts bounds any
+monomial times any transformed derivative by an integral of an absolute
+value of a rapidly decreasing function.
+-/
+
+theorem euclidean_schwartz_image (f : SchwartzMap V ℂ) :
+    ∃ g : SchwartzMap V ℂ, (g : V → ℂ) = 𝓕 (f : V → ℂ) :=
+  ⟨𝓕 f, rfl⟩
+
+/-!
+Theorem. An inverse integral with the positive phase reconstructs
+each Schwartz function at every point. The transform preserves the
+integral of its squared modulus.
+
+Proof. Insert a Gaussian cutoff exp(−πδ‖ξ‖²) into the inverse integral.
+The transformed Gaussian calculation and a change of variables give
+the integral of f(x − √δ y) against the unit Gaussian density in y.
+Continuity and boundedness of f give the limit f(x) by dominated
+convergence. Integrability of the transformed function lets us remove
+the cutoff on the frequency side. For the second assertion, transfer
+the transform between factors in the product of the transform with its
+conjugate. The conjugate reverses the phase and the inner integral is
+therefore the conjugate of f by inversion. Fubini applies since both
+the signal and its transform are integrable.
+-/
+
+theorem euclidean_inversion (f : SchwartzMap V ℂ) (x : V) :
+    f x = ∫ ξ : V, Complex.exp (↑(2 * π * ⟪ξ, x⟫_ℝ) * Complex.I) * 𝓕 (f : V → ℂ) ξ := by
+  have he : 𝓕⁻ (𝓕 (f : V → ℂ)) = (f : V → ℂ) :=
+    f.continuous.fourierInv_fourier_eq f.integrable (𝓕 f).integrable
+  simpa only [Real.fourierInv_eq', smul_eq_mul] using (congrFun he x).symm
+
+theorem euclidean_plancherel (f : SchwartzMap V ℂ) :
+    (∫ ξ : V, ‖𝓕 (f : V → ℂ) ξ‖ ^ 2) = ∫ x : V, ‖f x‖ ^ 2 :=
+  SchwartzMap.integral_norm_sq_fourier f
+
+end EuclideanReconstruction
+
+/-!
+Workshop. One oscillation rotates a pair of complex amplitudes a,b
+to a cos θ + b sin θ and −a sin θ + b cos θ. Show that the sum of the
+two squared magnitudes is unchanged.
+
+Hint. Treat real and imaginary parts as two separate planar rotations.
+
+Solution. Expand the two real coordinate squares. Their mixed terms
+have opposite signs and cancel. The coefficient of each original square
+is cos² θ + sin² θ = 1. Repeat this computation for the imaginary
+coordinates. Adding gives exactly the sum of the two squared complex
+magnitudes, which Lean denotes by the sum of the two normSq values.
+-/
+
+theorem wave_mode_energy (a b : ℂ) (θ : ℝ) :
+    Complex.normSq (a * Real.cos θ + b * Real.sin θ) +
+      Complex.normSq (-a * Real.sin θ + b * Real.cos θ) =
+        Complex.normSq a + Complex.normSq b := by
+  simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.mul_re,
+    Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.neg_re, Complex.neg_im,
+    mul_zero, sub_zero]
+  linear_combination ((a.re ^ 2 + a.im ^ 2 + b.re ^ 2 + b.im ^ 2)) *
+    Real.sin_sq_add_cos_sq θ
+
+/-!
+## 15. Gaussian scale and a series identity
+
+Scope. Use the normalization of Chapter 5. The Gaussian width parameter
+δ is positive. Positivity, mass and the discrete identity below concern
+the real Gaussian. The transform identity also allows a complex parameter
+with positive real part.
+
+Definition. Set Kδ(x) equal to exp(−πx²/δ) divided by √δ. This normalizes
+the total area as the scale changes.
+-/
+
+noncomputable def gaussianKernel (δ x : ℝ) : ℝ :=
+  (Real.sqrt δ)⁻¹ * Real.exp (-(π / δ) * x ^ 2)
+
+/-!
+Exercise. Show that Kδ is strictly positive and has integral one.
+
+Hint. Rescale by √δ.
+
+Solution. Both the exponential and reciprocal square root are positive.
+The substitution x = √δ y cancels the normalizing denominator. The
+remaining integral of exp(−πy²) is one by evaluating the fixed Gaussian
+transform at zero.
+-/
+
+theorem gaussianKernel_pos {δ : ℝ} (hδ : 0 < δ) (x : ℝ) :
+    0 < gaussianKernel δ x :=
+  mul_pos (inv_pos.mpr (Real.sqrt_pos.2 hδ)) (Real.exp_pos _)
+
+theorem gaussianKernel_mass {δ : ℝ} (hδ : 0 < δ) :
+    (∫ x : ℝ, gaussianKernel δ x) = 1 := by
+  unfold gaussianKernel
+  rw [integral_const_mul, integral_gaussian, div_div_eq_mul_div,
+    mul_div_cancel_left₀ _ Real.pi_ne_zero, inv_mul_cancel₀ (Real.sqrt_pos.2 hδ).ne']
+
+/-!
+Lemma. For b with positive real part, the transform of exp(−πb x²)
+is exp(−πξ²/b) divided by the principal square root of b.
+
+Proof. For positive real b substitute y = √b x and apply the fixed
+Gaussian identity to the frequency ξ/√b. Both expressions are analytic
+in b on the right half-plane. Indeed on a compact subset the integrands
+and their parameter derivatives are dominated by a polynomial times a
+Gaussian with fixed positive decay rate. The identity theorem extends
+the formula from the positive real axis throughout the half-plane.
+-/
+
+theorem gaussian_transform {b : ℂ} (hb : 0 < b.re) :
+    (𝓕 fun x : ℝ => Complex.exp (-π * b * x ^ 2)) =
+      fun ξ : ℝ => 1 / b ^ (1 / 2 : ℂ) * Complex.exp (-π / b * ξ ^ 2) :=
+  fourier_gaussian_pi hb
+
+/-!
+Workshop. Sum exp(−πs n²) over all integers for a positive scale s.
+How is this sum related to the sum at the reciprocal scale?
+
+Hint. Sample both sides of the preceding transform identity at integer
+frequencies, then use Poisson summation.
+
+Solution. A Gaussian and every derivative decay faster than every power,
+so Poisson summation identifies the two sampled sums. The frequency side
+contributes a common factor 1/√s and the terms exp(−πn²/s). Both series
+converge absolutely by comparison with geometric tails. Thus multiplication
+by 1/√s turns the sum at the reciprocal scale into the sum at s.
+-/
+
+theorem theta_transformation {s : ℝ} (hs : 0 < s) :
+    (∑' n : ℤ, Real.exp (-π * s * (n : ℝ) ^ 2)) =
+      1 / s ^ (1 / 2 : ℝ) * (∑' n : ℤ, Real.exp (-π / s * (n : ℝ) ^ 2)) :=
+  Real.tsum_exp_neg_mul_int_sq hs
 
 end MathBooks.Fourier

@@ -1,6 +1,6 @@
 # Formal result index · Year 3
 
-Lean 4.36.0 checked 786 named results in nine volumes. The links open their statements and proofs. Lean reports no axioms for 17 results. The remainder use only the foundational principles listed below.
+Lean 4.36.0 checked 927 named results in nine volumes. The links open their statements and proofs. Lean reports no axioms for 19 results. The remainder use only the foundational principles listed below.
 
 [Read in Verso](https://aitobit.github.io/math-books/) · [Live report](https://aitobit.github.io/math-books/verification/) · [Reproduce the checks](README.md#reading-and-checking-the-books)
 
@@ -202,159 +202,237 @@ Source digest · `e0e89177cceaf6eee3a0084d8fae96ba0c48562638483971044911bf791164
 
 ## General Topology
 
-Source digest · `71ff27b94bc8e11dd712d5ebd10a588c90673f5c0a0f12305f689043bb12b41e`
+Source digest · `7d36a1267221779a1e21f3d9001484e6ec1b18f3b1c5971c4baaf02ca320a53c`
 
 ### [1. Sets, witnesses and diagonal arguments](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=1)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`complementOfUnion`](MathBooks/Topology.lean#L60) | Classical.choice, Quot.sound, propext |
-| [`reachablePart`](MathBooks/Topology.lean#L79) | Quot.sound, propext |
-| [`missedSingleton`](MathBooks/Topology.lean#L96) | Classical.choice, Quot.sound, propext |
-| [`recoverInputs`](MathBooks/Topology.lean#L113) | Quot.sound, propext |
-| [`classesPartition`](MathBooks/Topology.lean#L141) | Classical.choice, Quot.sound, propext |
-| [`diagonalObstruction`](MathBooks/Topology.lean#L169) | None |
+| [`complementOfUnion`](MathBooks/Topology.lean#L67) | Classical.choice, Quot.sound, propext |
+| [`reachablePart`](MathBooks/Topology.lean#L86) | Quot.sound, propext |
+| [`missedSingleton`](MathBooks/Topology.lean#L103) | Classical.choice, Quot.sound, propext |
+| [`recoverInputs`](MathBooks/Topology.lean#L120) | Quot.sound, propext |
+| [`classesPartition`](MathBooks/Topology.lean#L148) | Classical.choice, Quot.sound, propext |
+| [`diagonalObstruction`](MathBooks/Topology.lean#L176) | None |
 
 ### [2. Open sets, closure and continuity](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=2)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`localBasisTest`](MathBooks/Topology.lean#L196) | Classical.choice, Quot.sound, propext |
-| [`closureByBasis`](MathBooks/Topology.lean#L217) | Classical.choice, Quot.sound, propext |
-| [`discreteClosure`](MathBooks/Topology.lean#L236) | Classical.choice, Quot.sound, propext |
-| [`closureContinuity`](MathBooks/Topology.lean#L255) | Classical.choice, Quot.sound, propext |
-| [`closedConstraint`](MathBooks/Topology.lean#L270) | Classical.choice, Quot.sound, propext |
-| [`pasteClosedPieces`](MathBooks/Topology.lean#L294) | Classical.choice, Quot.sound, propext |
+| [`localBasisTest`](MathBooks/Topology.lean#L203) | Classical.choice, Quot.sound, propext |
+| [`closureByBasis`](MathBooks/Topology.lean#L224) | Classical.choice, Quot.sound, propext |
+| [`discreteClosure`](MathBooks/Topology.lean#L243) | Classical.choice, Quot.sound, propext |
+| [`closureContinuity`](MathBooks/Topology.lean#L262) | Classical.choice, Quot.sound, propext |
+| [`closedConstraint`](MathBooks/Topology.lean#L277) | Classical.choice, Quot.sound, propext |
+| [`pasteClosedPieces`](MathBooks/Topology.lean#L301) | Classical.choice, Quot.sound, propext |
 
 ### [3. Connected sets and compact sets](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=3)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`onePointConnected`](MathBooks/Topology.lean#L316) | None |
-| [`connectedStar`](MathBooks/Topology.lean#L335) | Classical.choice, Quot.sound, propext |
-| [`fillBoundary`](MathBooks/Topology.lean#L351) | Classical.choice, Quot.sound, propext |
-| [`connectedImage`](MathBooks/Topology.lean#L364) | Classical.choice, Quot.sound, propext |
-| [`compactClosed`](MathBooks/Topology.lean#L383) | Classical.choice, Quot.sound, propext |
-| [`compactImage`](MathBooks/Topology.lean#L401) | Classical.choice, Quot.sound, propext |
-| [`closedImage`](MathBooks/Topology.lean#L405) | Classical.choice, Quot.sound, propext |
-| [`openTube`](MathBooks/Topology.lean#L429) | Classical.choice, Quot.sound, propext |
+| [`onePointConnected`](MathBooks/Topology.lean#L323) | None |
+| [`connectedStar`](MathBooks/Topology.lean#L342) | Classical.choice, Quot.sound, propext |
+| [`fillBoundary`](MathBooks/Topology.lean#L358) | Classical.choice, Quot.sound, propext |
+| [`connectedImage`](MathBooks/Topology.lean#L371) | Classical.choice, Quot.sound, propext |
+| [`compactClosed`](MathBooks/Topology.lean#L390) | Classical.choice, Quot.sound, propext |
+| [`compactImage`](MathBooks/Topology.lean#L408) | Classical.choice, Quot.sound, propext |
+| [`closedImage`](MathBooks/Topology.lean#L412) | Classical.choice, Quot.sound, propext |
+| [`openTube`](MathBooks/Topology.lean#L436) | Classical.choice, Quot.sound, propext |
 
 ### [4. Countability and separation](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=4)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`pointwiseBasis`](MathBooks/Topology.lean#L459) | Classical.choice, Quot.sound, propext |
-| [`sequentialClosure`](MathBooks/Topology.lean#L476) | Classical.choice, Quot.sound, propext |
-| [`oneLimit`](MathBooks/Topology.lean#L489) | Classical.choice, Quot.sound, propext |
-| [`countableSample`](MathBooks/Topology.lean#L505) | Classical.choice, Quot.sound, propext |
-| [`countableSubcover`](MathBooks/Topology.lean#L522) | Classical.choice, Quot.sound, propext |
-| [`shrinkAtPoint`](MathBooks/Topology.lean#L542) | Classical.choice, Quot.sound, propext |
-| [`shrinkClosedSet`](MathBooks/Topology.lean#L564) | Classical.choice, Quot.sound, propext |
+| [`pointwiseBasis`](MathBooks/Topology.lean#L466) | Classical.choice, Quot.sound, propext |
+| [`sequentialClosure`](MathBooks/Topology.lean#L483) | Classical.choice, Quot.sound, propext |
+| [`oneLimit`](MathBooks/Topology.lean#L496) | Classical.choice, Quot.sound, propext |
+| [`countableSample`](MathBooks/Topology.lean#L512) | Classical.choice, Quot.sound, propext |
+| [`countableSubcover`](MathBooks/Topology.lean#L529) | Classical.choice, Quot.sound, propext |
+| [`shrinkAtPoint`](MathBooks/Topology.lean#L549) | Classical.choice, Quot.sound, propext |
+| [`shrinkClosedSet`](MathBooks/Topology.lean#L571) | Classical.choice, Quot.sound, propext |
 
 ### [5. Compactness in arbitrary products](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=5)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`coordinateTest`](MathBooks/Topology.lean#L593) | Classical.choice, Quot.sound, propext |
-| [`ultrafilterTest`](MathBooks/Topology.lean#L613) | Classical.choice, Quot.sound, propext |
-| [`compactProduct`](MathBooks/Topology.lean#L646) | Classical.choice, Quot.sound, propext |
-| [`closedCoordinates`](MathBooks/Topology.lean#L667) | Classical.choice, Quot.sound, propext |
-| [`simultaneousConstraints`](MathBooks/Topology.lean#L686) | Classical.choice, Quot.sound, propext |
-| [`uniqueContinuation`](MathBooks/Topology.lean#L711) | Classical.choice, Quot.sound, propext |
+| [`coordinateTest`](MathBooks/Topology.lean#L600) | Classical.choice, Quot.sound, propext |
+| [`ultrafilterTest`](MathBooks/Topology.lean#L620) | Classical.choice, Quot.sound, propext |
+| [`compactProduct`](MathBooks/Topology.lean#L653) | Classical.choice, Quot.sound, propext |
+| [`closedCoordinates`](MathBooks/Topology.lean#L674) | Classical.choice, Quot.sound, propext |
+| [`simultaneousConstraints`](MathBooks/Topology.lean#L693) | Classical.choice, Quot.sound, propext |
+| [`uniqueContinuation`](MathBooks/Topology.lean#L718) | Classical.choice, Quot.sound, propext |
 
 ### [6. Metrization and locally finite covers](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=6)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`separateByFunction`](MathBooks/Topology.lean#L757) | Classical.choice, Quot.sound, propext |
-| [`countableMetrization`](MathBooks/Topology.lean#L790) | Classical.choice, Quot.sound, propext |
-| [`thinFamily`](MathBooks/Topology.lean#L806) | Classical.choice, Quot.sound, propext |
-| [`closeFamily`](MathBooks/Topology.lean#L819) | Classical.choice, Quot.sound, propext |
-| [`closeUnion`](MathBooks/Topology.lean#L837) | Classical.choice, Quot.sound, propext |
-| [`metricRefinements`](MathBooks/Topology.lean#L878) | Classical.choice, Quot.sound, propext |
+| [`separateByFunction`](MathBooks/Topology.lean#L764) | Classical.choice, Quot.sound, propext |
+| [`countableMetrization`](MathBooks/Topology.lean#L797) | Classical.choice, Quot.sound, propext |
+| [`thinFamily`](MathBooks/Topology.lean#L813) | Classical.choice, Quot.sound, propext |
+| [`closeFamily`](MathBooks/Topology.lean#L826) | Classical.choice, Quot.sound, propext |
+| [`closeUnion`](MathBooks/Topology.lean#L844) | Classical.choice, Quot.sound, propext |
+| [`metricRefinements`](MathBooks/Topology.lean#L885) | Classical.choice, Quot.sound, propext |
 
 ### [7. Completeness and spaces of functions](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=7)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`closedComplete`](MathBooks/Topology.lean#L904) | Classical.choice, Quot.sound, propext |
-| [`compactCriterion`](MathBooks/Topology.lean#L937) | Classical.choice, Quot.sound, propext |
-| [`compactFromNets`](MathBooks/Topology.lean#L950) | Classical.choice, Quot.sound, propext |
-| [`completionProperties`](MathBooks/Topology.lean#L979) | Classical.choice, Quot.sound, propext |
-| [`extendToCompletion`](MathBooks/Topology.lean#L1005) | Classical.choice, Quot.sound, propext |
-| [`uniformLimit`](MathBooks/Topology.lean#L1041) | Classical.choice, Quot.sound, propext |
+| [`closedComplete`](MathBooks/Topology.lean#L911) | Classical.choice, Quot.sound, propext |
+| [`compactCriterion`](MathBooks/Topology.lean#L944) | Classical.choice, Quot.sound, propext |
+| [`compactFromNets`](MathBooks/Topology.lean#L957) | Classical.choice, Quot.sound, propext |
+| [`completionProperties`](MathBooks/Topology.lean#L986) | Classical.choice, Quot.sound, propext |
+| [`extendToCompletion`](MathBooks/Topology.lean#L1012) | Classical.choice, Quot.sound, propext |
+| [`uniformLimit`](MathBooks/Topology.lean#L1048) | Classical.choice, Quot.sound, propext |
 
 ### [8. Baire category and dimension zero](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=8)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`completeBaire`](MathBooks/Topology.lean#L1067) | Classical.choice, Quot.sound, propext |
-| [`denseInteriors`](MathBooks/Topology.lean#L1087) | Classical.choice, Quot.sound, propext |
-| [`noCountablePerfectSpace`](MathBooks/Topology.lean#L1106) | Classical.choice, Quot.sound, propext |
-| [`discreteDimension`](MathBooks/Topology.lean#L1140) | Classical.choice, Quot.sound, propext |
-| [`clopenBasis`](MathBooks/Topology.lean#L1173) | Classical.choice, Quot.sound, propext |
+| [`completeBaire`](MathBooks/Topology.lean#L1074) | Classical.choice, Quot.sound, propext |
+| [`denseInteriors`](MathBooks/Topology.lean#L1094) | Classical.choice, Quot.sound, propext |
+| [`noCountablePerfectSpace`](MathBooks/Topology.lean#L1113) | Classical.choice, Quot.sound, propext |
+| [`discreteDimension`](MathBooks/Topology.lean#L1147) | Classical.choice, Quot.sound, propext |
+| [`clopenBasis`](MathBooks/Topology.lean#L1180) | Classical.choice, Quot.sound, propext |
 
 ### [9. Calculus of images and inverse images](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=9)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`compositionOrder`](MathBooks/Topology.lean#L1226) | Classical.choice, Quot.sound, propext |
-| [`twoInverses`](MathBooks/Topology.lean#L1251) | Quot.sound |
-| [`quadraticFibers`](MathBooks/Topology.lean#L1273) | Classical.choice, Quot.sound, propext |
-| [`roundTrips`](MathBooks/Topology.lean#L1325) | Classical.choice, Quot.sound, propext |
-| [`inverseBooleanRules`](MathBooks/Topology.lean#L1350) | None |
-| [`directBooleanRules`](MathBooks/Topology.lean#L1357) | Classical.choice, Quot.sound, propext |
-| [`mergedWitnesses`](MathBooks/Topology.lean#L1376) | Classical.choice, Quot.sound, propext |
-| [`indexedOperations`](MathBooks/Topology.lean#L1406) | Classical.choice, Quot.sound, propext |
-| [`indexedInjective`](MathBooks/Topology.lean#L1411) | Classical.choice, Quot.sound, propext |
-| [`emptyIntersectionTest`](MathBooks/Topology.lean#L1415) | Classical.choice, Quot.sound, propext |
-| [`compositeTests`](MathBooks/Topology.lean#L1436) | None |
-| [`missingConverses`](MathBooks/Topology.lean#L1458) | None |
-| [`inverseConsequences`](MathBooks/Topology.lean#L1491) | None |
-| [`oneSidedExamples`](MathBooks/Topology.lean#L1495) | None |
-| [`nonuniqueSections`](MathBooks/Topology.lean#L1504) | None |
-| [`nonuniqueRetractions`](MathBooks/Topology.lean#L1509) | None |
+| [`compositionOrder`](MathBooks/Topology.lean#L1233) | Classical.choice, Quot.sound, propext |
+| [`twoInverses`](MathBooks/Topology.lean#L1258) | Quot.sound |
+| [`quadraticFibers`](MathBooks/Topology.lean#L1280) | Classical.choice, Quot.sound, propext |
+| [`roundTrips`](MathBooks/Topology.lean#L1332) | Classical.choice, Quot.sound, propext |
+| [`inverseBooleanRules`](MathBooks/Topology.lean#L1357) | None |
+| [`directBooleanRules`](MathBooks/Topology.lean#L1364) | Classical.choice, Quot.sound, propext |
+| [`mergedWitnesses`](MathBooks/Topology.lean#L1383) | Classical.choice, Quot.sound, propext |
+| [`indexedOperations`](MathBooks/Topology.lean#L1413) | Classical.choice, Quot.sound, propext |
+| [`indexedInjective`](MathBooks/Topology.lean#L1418) | Classical.choice, Quot.sound, propext |
+| [`emptyIntersectionTest`](MathBooks/Topology.lean#L1422) | Classical.choice, Quot.sound, propext |
+| [`compositeTests`](MathBooks/Topology.lean#L1443) | None |
+| [`missingConverses`](MathBooks/Topology.lean#L1465) | None |
+| [`inverseConsequences`](MathBooks/Topology.lean#L1498) | None |
+| [`oneSidedExamples`](MathBooks/Topology.lean#L1502) | None |
+| [`nonuniqueSections`](MathBooks/Topology.lean#L1511) | None |
+| [`nonuniqueRetractions`](MathBooks/Topology.lean#L1516) | None |
 
 ### [10. Detecting boundaries and separating points](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=10)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`closedTransitivity`](MathBooks/Topology.lean#L1538) | Classical.choice, Quot.sound, propext |
-| [`closedRectangle`](MathBooks/Topology.lean#L1553) | Classical.choice, Quot.sound, propext |
-| [`oppositeDifferences`](MathBooks/Topology.lean#L1567) | Classical.choice, Quot.sound, propext |
-| [`closureLaws`](MathBooks/Topology.lean#L1582) | Classical.choice, Quot.sound, propext |
-| [`missingLimit`](MathBooks/Topology.lean#L1601) | Classical.choice, Quot.sound, propext |
-| [`rectangleClosure`](MathBooks/Topology.lean#L1637) | Classical.choice, Quot.sound, propext |
-| [`orderSeparation`](MathBooks/Topology.lean#L1655) | Classical.choice, Quot.sound, propext |
-| [`productSeparation`](MathBooks/Topology.lean#L1658) | Classical.choice, Quot.sound, propext |
-| [`subspaceSeparation`](MathBooks/Topology.lean#L1660) | Classical.choice, Quot.sound, propext |
-| [`diagonalTest`](MathBooks/Topology.lean#L1676) | Classical.choice, Quot.sound, propext |
-| [`singlePointTest`](MathBooks/Topology.lean#L1691) | Classical.choice, Quot.sound, propext |
-| [`boundaryRules`](MathBooks/Topology.lean#L1716) | Classical.choice, Quot.sound, propext |
-| [`punctureRestored`](MathBooks/Topology.lean#L1737) | Classical.choice, Quot.sound, propext |
+| [`closedTransitivity`](MathBooks/Topology.lean#L1545) | Classical.choice, Quot.sound, propext |
+| [`closedRectangle`](MathBooks/Topology.lean#L1560) | Classical.choice, Quot.sound, propext |
+| [`oppositeDifferences`](MathBooks/Topology.lean#L1574) | Classical.choice, Quot.sound, propext |
+| [`closureLaws`](MathBooks/Topology.lean#L1589) | Classical.choice, Quot.sound, propext |
+| [`missingLimit`](MathBooks/Topology.lean#L1608) | Classical.choice, Quot.sound, propext |
+| [`rectangleClosure`](MathBooks/Topology.lean#L1644) | Classical.choice, Quot.sound, propext |
+| [`orderSeparation`](MathBooks/Topology.lean#L1662) | Classical.choice, Quot.sound, propext |
+| [`productSeparation`](MathBooks/Topology.lean#L1665) | Classical.choice, Quot.sound, propext |
+| [`subspaceSeparation`](MathBooks/Topology.lean#L1667) | Classical.choice, Quot.sound, propext |
+| [`diagonalTest`](MathBooks/Topology.lean#L1683) | Classical.choice, Quot.sound, propext |
+| [`singlePointTest`](MathBooks/Topology.lean#L1698) | Classical.choice, Quot.sound, propext |
+| [`boundaryRules`](MathBooks/Topology.lean#L1723) | Classical.choice, Quot.sound, propext |
+| [`punctureRestored`](MathBooks/Topology.lean#L1744) | Classical.choice, Quot.sound, propext |
 
 ### [11. Assembling continuous maps](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=11)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`realContinuity`](MathBooks/Topology.lean#L1762) | Classical.choice, Quot.sound, propext |
-| [`closedPreimages`](MathBooks/Topology.lean#L1784) | Classical.choice, Quot.sound, propext |
-| [`neighborhoodImages`](MathBooks/Topology.lean#L1788) | Classical.choice, Quot.sound, propext |
-| [`affineHomeomorphism`](MathBooks/Topology.lean#L1809) | Classical.choice, Quot.sound, propext |
-| [`constantMap`](MathBooks/Topology.lean#L1837) | Classical.choice, Quot.sound, propext |
-| [`includeSubspace`](MathBooks/Topology.lean#L1840) | Classical.choice, Quot.sound, propext |
-| [`composeMaps`](MathBooks/Topology.lean#L1843) | None |
-| [`restrictInput`](MathBooks/Topology.lean#L1847) | Classical.choice, Quot.sound, propext |
-| [`changeTarget`](MathBooks/Topology.lean#L1851) | Classical.choice, Quot.sound, propext |
-| [`openPasting`](MathBooks/Topology.lean#L1865) | Classical.choice, Quot.sound, propext |
-| [`twoCoordinates`](MathBooks/Topology.lean#L1883) | Classical.choice, Quot.sound, propext |
-| [`coordinateSlices`](MathBooks/Topology.lean#L1901) | Classical.choice, Quot.sound, propext |
-| [`orderedMinimum`](MathBooks/Topology.lean#L1922) | Classical.choice, Quot.sound, propext |
-| [`mapBothFactors`](MathBooks/Topology.lean#L1938) | Classical.choice, Quot.sound, propext |
-| [`separateVariables`](MathBooks/Topology.lean#L1952) | Classical.choice, Quot.sound, propext |
-| [`sliceContinuity`](MathBooks/Topology.lean#L1982) | Classical.choice, Quot.sound, propext |
-| [`diagonalValues`](MathBooks/Topology.lean#L1999) | Classical.choice, Quot.sound, propext |
-| [`jointFailure`](MathBooks/Topology.lean#L2008) | Classical.choice, Quot.sound, propext |
+| [`realContinuity`](MathBooks/Topology.lean#L1769) | Classical.choice, Quot.sound, propext |
+| [`closedPreimages`](MathBooks/Topology.lean#L1791) | Classical.choice, Quot.sound, propext |
+| [`neighborhoodImages`](MathBooks/Topology.lean#L1795) | Classical.choice, Quot.sound, propext |
+| [`affineHomeomorphism`](MathBooks/Topology.lean#L1816) | Classical.choice, Quot.sound, propext |
+| [`constantMap`](MathBooks/Topology.lean#L1844) | Classical.choice, Quot.sound, propext |
+| [`includeSubspace`](MathBooks/Topology.lean#L1847) | Classical.choice, Quot.sound, propext |
+| [`composeMaps`](MathBooks/Topology.lean#L1850) | None |
+| [`restrictInput`](MathBooks/Topology.lean#L1854) | Classical.choice, Quot.sound, propext |
+| [`changeTarget`](MathBooks/Topology.lean#L1858) | Classical.choice, Quot.sound, propext |
+| [`openPasting`](MathBooks/Topology.lean#L1872) | Classical.choice, Quot.sound, propext |
+| [`twoCoordinates`](MathBooks/Topology.lean#L1890) | Classical.choice, Quot.sound, propext |
+| [`coordinateSlices`](MathBooks/Topology.lean#L1908) | Classical.choice, Quot.sound, propext |
+| [`orderedMinimum`](MathBooks/Topology.lean#L1929) | Classical.choice, Quot.sound, propext |
+| [`mapBothFactors`](MathBooks/Topology.lean#L1945) | Classical.choice, Quot.sound, propext |
+| [`separateVariables`](MathBooks/Topology.lean#L1959) | Classical.choice, Quot.sound, propext |
+| [`sliceContinuity`](MathBooks/Topology.lean#L1989) | Classical.choice, Quot.sound, propext |
+| [`diagonalValues`](MathBooks/Topology.lean#L2006) | Classical.choice, Quot.sound, propext |
+| [`jointFailure`](MathBooks/Topology.lean#L2015) | Classical.choice, Quot.sound, propext |
+
+### [12. Recognizing separations](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=12)
+
+| Lean result | Axioms |
+| --- | --- |
+| [`noClopenCut`](MathBooks/Topology.lean#L2052) | Classical.choice, Quot.sound, propext |
+| [`chooseSide`](MathBooks/Topology.lean#L2065) | Classical.choice, Quot.sound, propext |
+| [`indiscreteIsConnected`](MathBooks/Topology.lean#L2076) | Classical.choice, Quot.sound, propext |
+| [`splitInterval`](MathBooks/Topology.lean#L2096) | Classical.choice, Quot.sound, propext |
+| [`wholeInterval`](MathBooks/Topology.lean#L2110) | Classical.choice, Quot.sound, propext |
+| [`rationalPieces`](MathBooks/Topology.lean#L2123) | Classical.choice, Quot.sound, propext |
+| [`rationalCut`](MathBooks/Topology.lean#L2128) | Classical.choice, Quot.sound, propext |
+| [`axisAndGraph`](MathBooks/Topology.lean#L2145) | Classical.choice, Quot.sound, propext |
+| [`coarsenConnectedness`](MathBooks/Topology.lean#L2172) | None |
+| [`twoPointChange`](MathBooks/Topology.lean#L2179) | Classical.choice, Quot.sound, propext |
+| [`connectedChain`](MathBooks/Topology.lean#L2205) | Classical.choice, Quot.sound, propext |
+| [`connectedWithBase`](MathBooks/Topology.lean#L2221) | Classical.choice, Quot.sound, propext |
+| [`cofiniteConnected`](MathBooks/Topology.lean#L2243) | Classical.choice, Quot.sound, propext |
+| [`discretePieces`](MathBooks/Topology.lean#L2271) | Classical.choice, Quot.sound, propext |
+| [`rationalConverse`](MathBooks/Topology.lean#L2275) | Classical.choice, Quot.sound, propext |
+| [`crossFrontier`](MathBooks/Topology.lean#L2298) | Classical.choice, Quot.sound, propext |
+
+### [13. Products, fibers and components](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=13)
+
+| Lean result | Axioms |
+| --- | --- |
+| [`binaryConnectedProduct`](MathBooks/Topology.lean#L2335) | Classical.choice, Quot.sound, propext |
+| [`removeRectangle`](MathBooks/Topology.lean#L2357) | Classical.choice, Quot.sound, propext |
+| [`clopenSaturation`](MathBooks/Topology.lean#L2398) | Classical.choice, Quot.sound, propext |
+| [`connectedQuotientSource`](MathBooks/Topology.lean#L2404) | Classical.choice, Quot.sound, propext |
+| [`connectedFace`](MathBooks/Topology.lean#L2455) | Classical.choice, Quot.sound, propext |
+| [`connectedChanges`](MathBooks/Topology.lean#L2464) | Classical.choice, Quot.sound, propext |
+| [`denseChanges`](MathBooks/Topology.lean#L2471) | Classical.choice, Quot.sound, propext |
+| [`allConnectedProducts`](MathBooks/Topology.lean#L2483) | Classical.choice, Quot.sound, propext |
+| [`sequenceProduct`](MathBooks/Topology.lean#L2504) | Classical.choice, Quot.sound, propext |
+
+### [14. Intermediate values and paths](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=14)
+
+| Lean result | Axioms |
+| --- | --- |
+| [`orderConvexTest`](MathBooks/Topology.lean#L2533) | Classical.choice, Quot.sound, propext |
+| [`realIntervals`](MathBooks/Topology.lean#L2538) | Classical.choice, Quot.sound, propext |
+| [`betweenValues`](MathBooks/Topology.lean#L2553) | Classical.choice, Quot.sound, propext |
+| [`intervalFixedPoint`](MathBooks/Topology.lean#L2574) | Classical.choice, Quot.sound, propext |
+| [`moveTowardOne`](MathBooks/Topology.lean#L2580) | Classical.choice, Quot.sound, propext |
+| [`pathsGiveConnectedness`](MathBooks/Topology.lean#L2604) | Classical.choice, Quot.sound, propext |
+| [`ballPaths`](MathBooks/Topology.lean#L2623) | Classical.choice, Quot.sound, propext |
+| [`closedBallPaths`](MathBooks/Topology.lean#L2626) | Classical.choice, Quot.sound, propext |
+| [`puncturedPaths`](MathBooks/Topology.lean#L2646) | Classical.choice, Quot.sound, propext |
+| [`spherePaths`](MathBooks/Topology.lean#L2649) | Classical.choice, Quot.sound, propext |
+| [`antipodalValues`](MathBooks/Topology.lean#L2666) | Classical.choice, Quot.sound, propext |
+| [`avoidCountable`](MathBooks/Topology.lean#L2705) | Classical.choice, Quot.sound, propext |
+| [`planeDetour`](MathBooks/Topology.lean#L2710) | Classical.choice, Quot.sound, propext |
+
+### [15. Components and their neighborhoods](https://aitobit.github.io/math-books/MathBooks/Topology/?chapter=15)
+
+| Lean result | Axioms |
+| --- | --- |
+| [`componentRelation`](MathBooks/Topology.lean#L2741) | Classical.choice, Quot.sound, propext |
+| [`componentPartition`](MathBooks/Topology.lean#L2750) | Classical.choice, Quot.sound, propext |
+| [`componentCoverage`](MathBooks/Topology.lean#L2756) | Quot.sound, propext |
+| [`componentMaximal`](MathBooks/Topology.lean#L2759) | None |
+| [`pathRelation`](MathBooks/Topology.lean#L2780) | Classical.choice, Quot.sound, propext |
+| [`pathPartition`](MathBooks/Topology.lean#L2783) | Classical.choice, Quot.sound, propext |
+| [`pathCoverage`](MathBooks/Topology.lean#L2791) | Classical.choice, Quot.sound, propext |
+| [`pathMaximal`](MathBooks/Topology.lean#L2794) | Classical.choice, Quot.sound, propext |
+| [`componentsClosed`](MathBooks/Topology.lean#L2808) | Classical.choice, Quot.sound, propext |
+| [`finiteComponentsOpen`](MathBooks/Topology.lean#L2813) | Classical.choice, Quot.sound, propext |
+| [`localComponentTest`](MathBooks/Topology.lean#L2851) | Classical.choice, Quot.sound, propext |
+| [`localPathTest`](MathBooks/Topology.lean#L2855) | Classical.choice, Quot.sound, propext |
+| [`pathInsideComponent`](MathBooks/Topology.lean#L2869) | Classical.choice, Quot.sound, propext |
+| [`sameComponents`](MathBooks/Topology.lean#L2872) | Classical.choice, Quot.sound, propext |
+| [`openPaths`](MathBooks/Topology.lean#L2890) | Classical.choice, Quot.sound, propext |
+| [`planeOpenPaths`](MathBooks/Topology.lean#L2894) | Classical.choice, Quot.sound, propext |
+| [`weakToLocal`](MathBooks/Topology.lean#L2911) | Classical.choice, Quot.sound, propext |
+| [`quotientLocalConnectedness`](MathBooks/Topology.lean#L2931) | Classical.choice, Quot.sound, propext |
+| [`identityComponentGroup`](MathBooks/Topology.lean#L2958) | Classical.choice, Quot.sound, propext |
+| [`normalIdentityComponent`](MathBooks/Topology.lean#L2963) | Classical.choice, Quot.sound, propext |
 
 ## Loops, Surfaces and Coverings
 
@@ -688,411 +766,534 @@ Source digest · `a45ed59dc4de139abb8d7f8602107e723ed497b43e93f10cfb52821875f0e3
 
 ## Differential Geometry of Curves and Surfaces
 
-Source digest · `9c7c08050bdc0117086aaa484485a5ea2f8473a9599f9016e8e590e3c788226c`
+Source digest · `ad67182575c24ed278018ef3e252de46990766e042735abef2976f0538aeaf06`
 
 ### [1. Speed and bending](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=1)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`constant_norm_iff`](MathBooks/Curves.lean#L70) | Classical.choice, Quot.sound, propext |
-| [`acceleration_orthogonal`](MathBooks/Curves.lean#L93) | Classical.choice, Quot.sound, propext |
-| [`fixed_height`](MathBooks/Curves.lean#L107) | Classical.choice, Quot.sound, propext |
-| [`positive_radius`](MathBooks/Curves.lean#L125) | Classical.choice, Quot.sound, propext |
-| [`zero_acceleration`](MathBooks/Curves.lean#L152) | Classical.choice, Quot.sound, propext |
+| [`constant_norm_iff`](MathBooks/Curves.lean#L74) | Classical.choice, Quot.sound, propext |
+| [`acceleration_orthogonal`](MathBooks/Curves.lean#L97) | Classical.choice, Quot.sound, propext |
+| [`fixed_height`](MathBooks/Curves.lean#L111) | Classical.choice, Quot.sound, propext |
+| [`positive_radius`](MathBooks/Curves.lean#L129) | Classical.choice, Quot.sound, propext |
+| [`zero_acceleration`](MathBooks/Curves.lean#L156) | Classical.choice, Quot.sound, propext |
 
 ### [2. Measuring a surface patch](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=2)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`metric_value`](MathBooks/Curves.lean#L181) | Classical.choice, Quot.sound, propext |
-| [`gram_cross`](MathBooks/Curves.lean#L199) | Classical.choice, Quot.sound, propext |
-| [`regular_iff_positive`](MathBooks/Curves.lean#L214) | Classical.choice, Quot.sound, propext |
-| [`graph_gram`](MathBooks/Curves.lean#L236) | Classical.choice, Quot.sound, propext |
-| [`graph_regular`](MathBooks/Curves.lean#L254) | Classical.choice, Quot.sound, propext |
+| [`metric_value`](MathBooks/Curves.lean#L185) | Classical.choice, Quot.sound, propext |
+| [`gram_cross`](MathBooks/Curves.lean#L203) | Classical.choice, Quot.sound, propext |
+| [`regular_iff_positive`](MathBooks/Curves.lean#L218) | Classical.choice, Quot.sound, propext |
+| [`graph_gram`](MathBooks/Curves.lean#L240) | Classical.choice, Quot.sound, propext |
+| [`graph_regular`](MathBooks/Curves.lean#L258) | Classical.choice, Quot.sound, propext |
 
 ### [3. Reading curvature from the normal](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=3)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`normal_tangent`](MathBooks/Curves.lean#L276) | Classical.choice, Quot.sound, propext |
-| [`normal_pairing`](MathBooks/Curves.lean#L292) | Classical.choice, Quot.sound, propext |
-| [`acceleration_pairing`](MathBooks/Curves.lean#L310) | Classical.choice, Quot.sound, propext |
-| [`bending_bounds`](MathBooks/Curves.lean#L336) | Classical.choice, Quot.sound, propext |
-| [`perpendicular_sum`](MathBooks/Curves.lean#L363) | Classical.choice, Quot.sound, propext |
+| [`normal_tangent`](MathBooks/Curves.lean#L280) | Classical.choice, Quot.sound, propext |
+| [`normal_pairing`](MathBooks/Curves.lean#L296) | Classical.choice, Quot.sound, propext |
+| [`acceleration_pairing`](MathBooks/Curves.lean#L314) | Classical.choice, Quot.sound, propext |
+| [`bending_bounds`](MathBooks/Curves.lean#L340) | Classical.choice, Quot.sound, propext |
+| [`perpendicular_sum`](MathBooks/Curves.lean#L367) | Classical.choice, Quot.sound, propext |
 
 ### [4. Geometry measured within the surface](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=4)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`lengths_and_angles`](MathBooks/Curves.lean#L392) | Classical.choice, Quot.sound, propext |
-| [`tangent_product_rule`](MathBooks/Curves.lean#L415) | Classical.choice, Quot.sound, propext |
-| [`parallel_pairing`](MathBooks/Curves.lean#L430) | Classical.choice, Quot.sound, propext |
-| [`two_components_zero`](MathBooks/Curves.lean#L449) | Classical.choice, Quot.sound, propext |
-| [`straight_geodesic`](MathBooks/Curves.lean#L471) | Classical.choice, Quot.sound, propext |
+| [`lengths_and_angles`](MathBooks/Curves.lean#L396) | Classical.choice, Quot.sound, propext |
+| [`tangent_product_rule`](MathBooks/Curves.lean#L419) | Classical.choice, Quot.sound, propext |
+| [`parallel_pairing`](MathBooks/Curves.lean#L434) | Classical.choice, Quot.sound, propext |
+| [`two_components_zero`](MathBooks/Curves.lean#L453) | Classical.choice, Quot.sound, propext |
+| [`straight_geodesic`](MathBooks/Curves.lean#L475) | Classical.choice, Quot.sound, propext |
 
 ### [5. Focusing in the scalar Jacobi equation](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=5)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`wronskian_constant`](MathBooks/Curves.lean#L502) | Classical.choice, Quot.sound, propext |
-| [`flat_model`](MathBooks/Curves.lean#L522) | Classical.choice, Quot.sound, propext |
-| [`spherical_derivative`](MathBooks/Curves.lean#L536) | Classical.choice, Quot.sound, propext |
-| [`spherical_model`](MathBooks/Curves.lean#L551) | Classical.choice, Quot.sound, propext |
-| [`spherical_first_zero`](MathBooks/Curves.lean#L580) | Classical.choice, Quot.sound, propext |
-| [`hyperbolic_model`](MathBooks/Curves.lean#L608) | Classical.choice, Quot.sound, propext |
+| [`wronskian_constant`](MathBooks/Curves.lean#L506) | Classical.choice, Quot.sound, propext |
+| [`flat_model`](MathBooks/Curves.lean#L526) | Classical.choice, Quot.sound, propext |
+| [`spherical_derivative`](MathBooks/Curves.lean#L540) | Classical.choice, Quot.sound, propext |
+| [`spherical_model`](MathBooks/Curves.lean#L555) | Classical.choice, Quot.sound, propext |
+| [`spherical_first_zero`](MathBooks/Curves.lean#L584) | Classical.choice, Quot.sound, propext |
+| [`hyperbolic_model`](MathBooks/Curves.lean#L612) | Classical.choice, Quot.sound, propext |
 
 ### [6. A point on a rolling rim](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=6)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`hasDerivAt_arcLength`](MathBooks/Curves.lean#L659) | Classical.choice, Quot.sound, propext |
-| [`unit_speed_length`](MathBooks/Curves.lean#L664) | Classical.choice, Quot.sound, propext |
-| [`closest_point_orthogonal`](MathBooks/Curves.lean#L680) | Classical.choice, Quot.sound, propext |
-| [`clockwise_unit_circle`](MathBooks/Curves.lean#L701) | Classical.choice, Quot.sound, propext |
-| [`clockwise_circle_trace`](MathBooks/Curves.lean#L706) | Classical.choice, Quot.sound, propext |
-| [`clockwise_orientation`](MathBooks/Curves.lean#L731) | Classical.choice, Quot.sound, propext |
-| [`cycloid_velocity`](MathBooks/Curves.lean#L753) | Classical.choice, Quot.sound, propext |
-| [`cycloid_singular_iff`](MathBooks/Curves.lean#L760) | Classical.choice, Quot.sound, propext |
-| [`cycloid_speed`](MathBooks/Curves.lean#L783) | Classical.choice, Quot.sound, propext |
-| [`cycloid_length_one_turn`](MathBooks/Curves.lean#L794) | Classical.choice, Quot.sound, propext |
-| [`closest_point_exists`](MathBooks/Curves.lean#L824) | Classical.choice, Quot.sound, propext |
-| [`one_sided_escape_counterexample`](MathBooks/Curves.lean#L833) | Classical.choice, Quot.sound, propext |
+| [`hasDerivAt_arcLength`](MathBooks/Curves.lean#L663) | Classical.choice, Quot.sound, propext |
+| [`unit_speed_length`](MathBooks/Curves.lean#L668) | Classical.choice, Quot.sound, propext |
+| [`closest_point_orthogonal`](MathBooks/Curves.lean#L684) | Classical.choice, Quot.sound, propext |
+| [`clockwise_unit_circle`](MathBooks/Curves.lean#L705) | Classical.choice, Quot.sound, propext |
+| [`clockwise_circle_trace`](MathBooks/Curves.lean#L710) | Classical.choice, Quot.sound, propext |
+| [`clockwise_orientation`](MathBooks/Curves.lean#L735) | Classical.choice, Quot.sound, propext |
+| [`cycloid_velocity`](MathBooks/Curves.lean#L757) | Classical.choice, Quot.sound, propext |
+| [`cycloid_singular_iff`](MathBooks/Curves.lean#L763) | Classical.choice, Quot.sound, propext |
+| [`cycloid_speed`](MathBooks/Curves.lean#L786) | Classical.choice, Quot.sound, propext |
+| [`cycloid_length_one_turn`](MathBooks/Curves.lean#L797) | Classical.choice, Quot.sound, propext |
+| [`closest_point_exists`](MathBooks/Curves.lean#L827) | Classical.choice, Quot.sound, propext |
+| [`one_sided_escape_counterexample`](MathBooks/Curves.lean#L836) | Classical.choice, Quot.sound, propext |
 
 ### [7. A normal vector with a chosen sign](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=7)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`scalar_triple_product`](MathBooks/Curves.lean#L866) | Classical.choice, Quot.sound, propext |
-| [`reverse_cross`](MathBooks/Curves.lean#L870) | Classical.choice, Quot.sound, propext |
-| [`combine_cross`](MathBooks/Curves.lean#L873) | Classical.choice, Quot.sound, propext |
-| [`cross_perpendicular`](MathBooks/Curves.lean#L878) | Classical.choice, Quot.sound, propext |
-| [`regular_columns_iff_cross_ne_zero`](MathBooks/Curves.lean#L882) | Classical.choice, Quot.sound, propext |
-| [`paired_cross`](MathBooks/Curves.lean#L899) | Classical.choice, Quot.sound, propext |
-| [`iterated_cross`](MathBooks/Curves.lean#L903) | Classical.choice, Quot.sound, propext |
-| [`exercise_plane_basis_orientation`](MathBooks/Curves.lean#L918) | Classical.choice, Quot.sound, propext |
-| [`exercise_space_basis_orientation`](MathBooks/Curves.lean#L922) | Classical.choice, Quot.sound, propext |
-| [`plane_normal`](MathBooks/Curves.lean#L941) | Classical.choice, Quot.sound, propext |
-| [`plane_distance`](MathBooks/Curves.lean#L951) | Classical.choice, Quot.sound, propext |
-| [`plane_intersection_param`](MathBooks/Curves.lean#L985) | Classical.choice, Quot.sound, propext |
-| [`intersection_exact`](MathBooks/Curves.lean#L990) | Classical.choice, Quot.sound, propext |
-| [`line_plane_parallel`](MathBooks/Curves.lean#L1030) | Classical.choice, Quot.sound, propext |
+| [`scalar_triple_product`](MathBooks/Curves.lean#L869) | Classical.choice, Quot.sound, propext |
+| [`reverse_cross`](MathBooks/Curves.lean#L873) | Classical.choice, Quot.sound, propext |
+| [`combine_cross`](MathBooks/Curves.lean#L876) | Classical.choice, Quot.sound, propext |
+| [`cross_perpendicular`](MathBooks/Curves.lean#L881) | Classical.choice, Quot.sound, propext |
+| [`regular_columns_iff_cross_ne_zero`](MathBooks/Curves.lean#L885) | Classical.choice, Quot.sound, propext |
+| [`paired_cross`](MathBooks/Curves.lean#L902) | Classical.choice, Quot.sound, propext |
+| [`iterated_cross`](MathBooks/Curves.lean#L906) | Classical.choice, Quot.sound, propext |
+| [`exercise_plane_basis_orientation`](MathBooks/Curves.lean#L921) | Classical.choice, Quot.sound, propext |
+| [`exercise_space_basis_orientation`](MathBooks/Curves.lean#L925) | Classical.choice, Quot.sound, propext |
+| [`plane_normal`](MathBooks/Curves.lean#L944) | Classical.choice, Quot.sound, propext |
+| [`plane_distance`](MathBooks/Curves.lean#L954) | Classical.choice, Quot.sound, propext |
+| [`plane_intersection_param`](MathBooks/Curves.lean#L989) | Classical.choice, Quot.sound, propext |
+| [`intersection_exact`](MathBooks/Curves.lean#L994) | Classical.choice, Quot.sound, propext |
+| [`line_plane_parallel`](MathBooks/Curves.lean#L1034) | Classical.choice, Quot.sound, propext |
 
 ### [8. When a defining equation hides a smooth surface](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=8)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`graph_derivative`](MathBooks/Curves.lean#L1083) | Classical.choice, Quot.sound, propext |
-| [`tangent_graph_equation`](MathBooks/Curves.lean#L1102) | Classical.choice, Quot.sound, propext |
-| [`level_tangent_in_kernel`](MathBooks/Curves.lean#L1121) | Classical.choice, Quot.sound, propext |
-| [`squared_height_zero`](MathBooks/Curves.lean#L1144) | Classical.choice, Quot.sound, propext |
-| [`squared_height_derivative_zero`](MathBooks/Curves.lean#L1147) | Classical.choice, Quot.sound, propext |
-| [`critical_height`](MathBooks/Curves.lean#L1153) | Classical.choice, Quot.sound, propext |
-| [`flat_chart`](MathBooks/Curves.lean#L1158) | Classical.choice, Quot.sound, propext |
-| [`flat_smooth`](MathBooks/Curves.lean#L1164) | Classical.choice, Quot.sound, propext |
-| [`paraboloid_smooth`](MathBooks/Curves.lean#L1179) | Classical.choice, Quot.sound, propext |
-| [`squared_distance_differential`](MathBooks/Curves.lean#L1206) | Classical.choice, Quot.sound, propext |
-| [`squared_distance_derivative`](MathBooks/Curves.lean#L1212) | Classical.choice, Quot.sound, propext |
+| [`graph_derivative`](MathBooks/Curves.lean#L1087) | Classical.choice, Quot.sound, propext |
+| [`tangent_graph_equation`](MathBooks/Curves.lean#L1106) | Classical.choice, Quot.sound, propext |
+| [`level_tangent_in_kernel`](MathBooks/Curves.lean#L1125) | Classical.choice, Quot.sound, propext |
+| [`squared_height_zero`](MathBooks/Curves.lean#L1148) | Classical.choice, Quot.sound, propext |
+| [`squared_height_derivative_zero`](MathBooks/Curves.lean#L1151) | Classical.choice, Quot.sound, propext |
+| [`critical_height`](MathBooks/Curves.lean#L1157) | Classical.choice, Quot.sound, propext |
+| [`flat_chart`](MathBooks/Curves.lean#L1162) | Classical.choice, Quot.sound, propext |
+| [`flat_smooth`](MathBooks/Curves.lean#L1168) | Classical.choice, Quot.sound, propext |
+| [`paraboloid_smooth`](MathBooks/Curves.lean#L1183) | Classical.choice, Quot.sound, propext |
+| [`squared_distance_differential`](MathBooks/Curves.lean#L1210) | Classical.choice, Quot.sound, propext |
+| [`squared_distance_derivative`](MathBooks/Curves.lean#L1216) | Classical.choice, Quot.sound, propext |
 
 ### [9. Area and the spherical grid](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=9)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`regular_differential_iff`](MathBooks/Curves.lean#L1241) | Classical.choice, Quot.sound, propext |
-| [`graph_area_density`](MathBooks/Curves.lean#L1262) | Classical.choice, Quot.sound, propext |
-| [`graph_area_integral`](MathBooks/Curves.lean#L1266) | Classical.choice, Quot.sound, propext |
-| [`antipodal_preserves_sphere`](MathBooks/Curves.lean#L1283) | Classical.choice, Quot.sound, propext |
-| [`antipodal_involution`](MathBooks/Curves.lean#L1286) | Classical.choice, Quot.sound, propext |
-| [`antipodal_smooth`](MathBooks/Curves.lean#L1289) | Classical.choice, Quot.sound, propext |
-| [`sphere_partial_u`](MathBooks/Curves.lean#L1321) | Classical.choice, Quot.sound, propext |
-| [`sphere_partial_v`](MathBooks/Curves.lean#L1329) | Classical.choice, Quot.sound, propext |
-| [`sphere_metric`](MathBooks/Curves.lean#L1337) | Classical.choice, Quot.sound, propext |
-| [`sphere_velocity`](MathBooks/Curves.lean#L1360) | Classical.choice, Quot.sound, propext |
-| [`sphere_rank_area`](MathBooks/Curves.lean#L1370) | Classical.choice, Quot.sound, propext |
+| [`regular_differential_iff`](MathBooks/Curves.lean#L1245) | Classical.choice, Quot.sound, propext |
+| [`graph_area_density`](MathBooks/Curves.lean#L1266) | Classical.choice, Quot.sound, propext |
+| [`graph_area_integral`](MathBooks/Curves.lean#L1270) | Classical.choice, Quot.sound, propext |
+| [`antipodal_preserves_sphere`](MathBooks/Curves.lean#L1287) | Classical.choice, Quot.sound, propext |
+| [`antipodal_involution`](MathBooks/Curves.lean#L1290) | Classical.choice, Quot.sound, propext |
+| [`antipodal_smooth`](MathBooks/Curves.lean#L1293) | Classical.choice, Quot.sound, propext |
+| [`sphere_partial_u`](MathBooks/Curves.lean#L1325) | Classical.choice, Quot.sound, propext |
+| [`sphere_partial_v`](MathBooks/Curves.lean#L1333) | Classical.choice, Quot.sound, propext |
+| [`sphere_metric`](MathBooks/Curves.lean#L1341) | Classical.choice, Quot.sound, propext |
+| [`sphere_velocity`](MathBooks/Curves.lean#L1364) | Classical.choice, Quot.sound, propext |
+| [`sphere_rank_area`](MathBooks/Curves.lean#L1374) | Classical.choice, Quot.sound, propext |
 
 ### [10. Four quadrics and a polar plane](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=10)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`profile_metric`](MathBooks/Curves.lean#L1422) | Classical.choice, Quot.sound, propext |
-| [`ellipsoid_metric`](MathBooks/Curves.lean#L1459) | Classical.choice, Quot.sound, propext |
-| [`elliptic_paraboloid_metric`](MathBooks/Curves.lean#L1469) | Classical.choice, Quot.sound, propext |
-| [`hyperbolic_paraboloid_metric`](MathBooks/Curves.lean#L1478) | Classical.choice, Quot.sound, propext |
-| [`hyperboloid_metric`](MathBooks/Curves.lean#L1487) | Classical.choice, Quot.sound, propext |
-| [`polar_metric`](MathBooks/Curves.lean#L1510) | Classical.choice, Quot.sound, propext |
+| [`profile_metric`](MathBooks/Curves.lean#L1426) | Classical.choice, Quot.sound, propext |
+| [`ellipsoid_metric`](MathBooks/Curves.lean#L1463) | Classical.choice, Quot.sound, propext |
+| [`elliptic_paraboloid_metric`](MathBooks/Curves.lean#L1473) | Classical.choice, Quot.sound, propext |
+| [`hyperbolic_paraboloid_metric`](MathBooks/Curves.lean#L1482) | Classical.choice, Quot.sound, propext |
+| [`hyperboloid_metric`](MathBooks/Curves.lean#L1491) | Classical.choice, Quot.sound, propext |
+| [`polar_metric`](MathBooks/Curves.lean#L1514) | Classical.choice, Quot.sound, propext |
+
+### [11. Two measurements of curvature](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=11)
+
+| Lean result | Axioms |
+| --- | --- |
+| [`metric_mul_shape`](MathBooks/Curves.lean#L1564) | Classical.choice, Quot.sound, propext |
+| [`shape_determinant`](MathBooks/Curves.lean#L1571) | Classical.choice, Quot.sound, propext |
+| [`shape_trace`](MathBooks/Curves.lean#L1578) | Classical.choice, Quot.sound, propext |
+| [`gaussian_orientation_reversal`](MathBooks/Curves.lean#L1597) | Classical.choice, Quot.sound, propext |
+| [`mean_orientation_reversal`](MathBooks/Curves.lean#L1602) | Classical.choice, Quot.sound, propext |
+| [`isothermal_mean`](MathBooks/Curves.lean#L1607) | Classical.choice, Quot.sound, propext |
+| [`saddle_slopes`](MathBooks/Curves.lean#L1627) | Classical.choice, Quot.sound, propext |
+| [`saddle_origin_curvatures`](MathBooks/Curves.lean#L1636) | Classical.choice, Quot.sound, propext |
+| [`mean_angular_average_shifted`](MathBooks/Curves.lean#L1657) | Classical.choice, Quot.sound, propext |
+| [`minimal_asymptotic_directions`](MathBooks/Curves.lean#L1671) | Classical.choice, Quot.sound, propext |
+
+### [12. The plane in moving coordinates](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=12)
+
+| Lean result | Axioms |
+| --- | --- |
+| [`christoffel_metric_system`](MathBooks/Curves.lean#L1720) | Classical.choice, Quot.sound, propext |
+| [`christoffel_unique`](MathBooks/Curves.lean#L1726) | Classical.choice, Quot.sound, propext |
+| [`isothermal_christoffel`](MathBooks/Curves.lean#L1745) | Classical.choice, Quot.sound, propext |
+| [`cartesian_christoffel`](MathBooks/Curves.lean#L1765) | Classical.choice, Quot.sound, propext |
+| [`polar_christoffel`](MathBooks/Curves.lean#L1768) | Classical.choice, Quot.sound, propext |
+| [`warped_curvature_formula`](MathBooks/Curves.lean#L1799) | Classical.choice, Quot.sound, propext |
+| [`cartesian_plane_flat`](MathBooks/Curves.lean#L1805) | Classical.choice, Quot.sound, propext |
+| [`polar_plane_flat`](MathBooks/Curves.lean#L1808) | Classical.choice, Quot.sound, propext |
+| [`sphere_warped_curvature`](MathBooks/Curves.lean#L1811) | Classical.choice, Quot.sound, propext |
+| [`polar_geodesic_equations`](MathBooks/Curves.lean#L1830) | Classical.choice, Quot.sound, propext |
+
+### [13. Turning every kernel vector into a velocity](https://aitobit.github.io/math-books/MathBooks/Curves/?chapter=13)
+
+| Lean result | Axioms |
+| --- | --- |
+| [`level_chart_preserves_value`](MathBooks/Curves.lean#L1887) | Classical.choice, Quot.sound, propext |
+| [`level_chart_recovers_nearby_points`](MathBooks/Curves.lean#L1896) | Classical.choice, Quot.sound, propext |
+| [`regular_level_velocities`](MathBooks/Curves.lean#L1923) | Classical.choice, Quot.sound, propext |
+| [`waist_plane`](MathBooks/Curves.lean#L1962) | Classical.choice, Quot.sound, propext |
+| [`waist_strict_derivative`](MathBooks/Curves.lean#L1974) | Classical.choice, Quot.sound, propext |
+| [`waist_tangent`](MathBooks/Curves.lean#L1980) | Classical.choice, Quot.sound, propext |
 
 ## Fourier Analysis
 
-Source digest · `145027d25c553b9b70e282c052acb8219745e78a427cabf06842ecabd2bb13bf`
+Source digest · `83ed75b9a5f48bf62f99ad05b00a961e3b1f6b140a2ba126b57011ddebc6689c`
 
 ### [1. Waves and reflection](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=1)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`initial_displacement`](MathBooks/Fourier.lean#L77) | Classical.choice, Quot.sound, propext |
-| [`odd_periodic_reflection`](MathBooks/Fourier.lean#L88) | Classical.choice, Quot.sound, propext |
-| [`even_periodic_reflection`](MathBooks/Fourier.lean#L102) | Classical.choice, Quot.sound, propext |
-| [`fixed_endpoints`](MathBooks/Fourier.lean#L116) | Classical.choice, Quot.sound, propext |
-| [`traveling_time_derivative`](MathBooks/Fourier.lean#L134) | Classical.choice, Quot.sound, propext |
-| [`traveling_space_derivative`](MathBooks/Fourier.lean#L150) | Classical.choice, Quot.sound, propext |
-| [`traveling_wave_equation`](MathBooks/Fourier.lean#L171) | Classical.choice, Quot.sound, propext |
+| [`initial_displacement`](MathBooks/Fourier.lean#L83) | Classical.choice, Quot.sound, propext |
+| [`odd_periodic_reflection`](MathBooks/Fourier.lean#L94) | Classical.choice, Quot.sound, propext |
+| [`even_periodic_reflection`](MathBooks/Fourier.lean#L108) | Classical.choice, Quot.sound, propext |
+| [`fixed_endpoints`](MathBooks/Fourier.lean#L122) | Classical.choice, Quot.sound, propext |
+| [`traveling_time_derivative`](MathBooks/Fourier.lean#L140) | Classical.choice, Quot.sound, propext |
+| [`traveling_space_derivative`](MathBooks/Fourier.lean#L156) | Classical.choice, Quot.sound, propext |
+| [`traveling_wave_equation`](MathBooks/Fourier.lean#L177) | Classical.choice, Quot.sound, propext |
 
 ### [2. Periodic signals and kernels](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=2)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`finite_partial_sum_convolution`](MathBooks/Fourier.lean#L222) | Classical.choice, Quot.sound, propext |
-| [`dirichlet_geometric_form`](MathBooks/Fourier.lean#L265) | Classical.choice, Quot.sound, propext |
-| [`dirichlet_value_at_one`](MathBooks/Fourier.lean#L277) | Classical.choice, Quot.sound, propext |
-| [`fejer_closed_nonnegative`](MathBooks/Fourier.lean#L300) | Classical.choice, Quot.sound, propext |
-| [`fejer_closed_bound`](MathBooks/Fourier.lean#L315) | Classical.choice, Quot.sound, propext |
+| [`finite_partial_sum_convolution`](MathBooks/Fourier.lean#L228) | Classical.choice, Quot.sound, propext |
+| [`dirichlet_geometric_form`](MathBooks/Fourier.lean#L271) | Classical.choice, Quot.sound, propext |
+| [`dirichlet_value_at_one`](MathBooks/Fourier.lean#L283) | Classical.choice, Quot.sound, propext |
+| [`fejer_closed_nonnegative`](MathBooks/Fourier.lean#L306) | Classical.choice, Quot.sound, propext |
+| [`fejer_closed_bound`](MathBooks/Fourier.lean#L321) | Classical.choice, Quot.sound, propext |
 
 ### [3. Reconstruction in mean square](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=3)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`frequencies_cofinal`](MathBooks/Fourier.lean#L360) | Classical.choice, Quot.sound, propext |
-| [`inner_fourier`](MathBooks/Fourier.lean#L376) | Classical.choice, Quot.sound, propext |
-| [`bessel`](MathBooks/Fourier.lean#L390) | Classical.choice, Quot.sound, propext |
-| [`partialSum_tendsto`](MathBooks/Fourier.lean#L405) | Classical.choice, Quot.sound, propext |
-| [`mean_square_error_tendsto_zero`](MathBooks/Fourier.lean#L420) | Classical.choice, Quot.sound, propext |
-| [`parseval`](MathBooks/Fourier.lean#L437) | Classical.choice, Quot.sound, propext |
+| [`frequencies_cofinal`](MathBooks/Fourier.lean#L366) | Classical.choice, Quot.sound, propext |
+| [`inner_fourier`](MathBooks/Fourier.lean#L382) | Classical.choice, Quot.sound, propext |
+| [`bessel`](MathBooks/Fourier.lean#L396) | Classical.choice, Quot.sound, propext |
+| [`partialSum_tendsto`](MathBooks/Fourier.lean#L411) | Classical.choice, Quot.sound, propext |
+| [`mean_square_error_tendsto_zero`](MathBooks/Fourier.lean#L426) | Classical.choice, Quot.sound, propext |
+| [`parseval`](MathBooks/Fourier.lean#L443) | Classical.choice, Quot.sound, propext |
 
 ### [4. Irrational rotations](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=4)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`norm_phase`](MathBooks/Fourier.lean#L467) | Classical.choice, Quot.sound, propext |
-| [`phase_ne_one`](MathBooks/Fourier.lean#L481) | Classical.choice, Quot.sound, propext |
-| [`geometric_average_tendsto_zero`](MathBooks/Fourier.lean#L502) | Classical.choice, Quot.sound, propext |
-| [`irrational_rotation_mode_average`](MathBooks/Fourier.lean#L524) | Classical.choice, Quot.sound, propext |
+| [`norm_phase`](MathBooks/Fourier.lean#L473) | Classical.choice, Quot.sound, propext |
+| [`phase_ne_one`](MathBooks/Fourier.lean#L487) | Classical.choice, Quot.sound, propext |
+| [`geometric_average_tendsto_zero`](MathBooks/Fourier.lean#L508) | Classical.choice, Quot.sound, propext |
+| [`irrational_rotation_mode_average`](MathBooks/Fourier.lean#L530) | Classical.choice, Quot.sound, propext |
 
 ### [5. From a line to a circle](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=5)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`transform_formula`](MathBooks/Fourier.lean#L556) | Classical.choice, Quot.sound, propext |
-| [`derivative_transform`](MathBooks/Fourier.lean#L571) | Classical.choice, Quot.sound, propext |
-| [`gaussian_fixed`](MathBooks/Fourier.lean#L587) | Classical.choice, Quot.sound, propext |
-| [`poisson_periodization`](MathBooks/Fourier.lean#L611) | Classical.choice, Quot.sound, propext |
-| [`poisson_summation`](MathBooks/Fourier.lean#L627) | Classical.choice, Quot.sound, propext |
+| [`transform_formula`](MathBooks/Fourier.lean#L562) | Classical.choice, Quot.sound, propext |
+| [`derivative_transform`](MathBooks/Fourier.lean#L577) | Classical.choice, Quot.sound, propext |
+| [`gaussian_fixed`](MathBooks/Fourier.lean#L593) | Classical.choice, Quot.sound, propext |
+| [`poisson_periodization`](MathBooks/Fourier.lean#L617) | Classical.choice, Quot.sound, propext |
+| [`poisson_summation`](MathBooks/Fourier.lean#L633) | Classical.choice, Quot.sound, propext |
 
 ### [6. Directions and rotations](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=6)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`euclidean_formula`](MathBooks/Fourier.lean#L661) | Classical.choice, Quot.sound, propext |
-| [`modulation`](MathBooks/Fourier.lean#L674) | Classical.choice, Quot.sound, propext |
-| [`transform_isometry`](MathBooks/Fourier.lean#L698) | Classical.choice, Quot.sound, propext |
-| [`transform_preserves_orthogonal_invariance`](MathBooks/Fourier.lean#L713) | Classical.choice, Quot.sound, propext |
+| [`euclidean_formula`](MathBooks/Fourier.lean#L667) | Classical.choice, Quot.sound, propext |
+| [`modulation`](MathBooks/Fourier.lean#L680) | Classical.choice, Quot.sound, propext |
+| [`transform_isometry`](MathBooks/Fourier.lean#L704) | Classical.choice, Quot.sound, propext |
+| [`transform_preserves_orthogonal_invariance`](MathBooks/Fourier.lean#L719) | Classical.choice, Quot.sound, propext |
 
 ### [7. A finite record](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=7)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`dc_coefficient`](MathBooks/Fourier.lean#L752) | Classical.choice, Quot.sound, propext |
-| [`superpose`](MathBooks/Fourier.lean#L767) | Classical.choice, Quot.sound, propext |
-| [`cyclic_inversion`](MathBooks/Fourier.lean#L782) | Classical.choice, Quot.sound, propext |
-| [`same_record`](MathBooks/Fourier.lean#L800) | Classical.choice, Quot.sound, propext |
+| [`dc_coefficient`](MathBooks/Fourier.lean#L758) | Classical.choice, Quot.sound, propext |
+| [`superpose`](MathBooks/Fourier.lean#L773) | Classical.choice, Quot.sound, propext |
+| [`cyclic_inversion`](MathBooks/Fourier.lean#L788) | Classical.choice, Quot.sound, propext |
+| [`same_record`](MathBooks/Fourier.lean#L806) | Classical.choice, Quot.sound, propext |
 
 ### [8. Characters and arithmetic progressions](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=8)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`nontrivial_character_sum`](MathBooks/Fourier.lean#L841) | Classical.choice, Quot.sound, propext |
-| [`character_orthogonality`](MathBooks/Fourier.lean#L857) | Classical.choice, Quot.sound, propext |
-| [`dirichlet_primes`](MathBooks/Fourier.lean#L871) | Classical.choice, Quot.sound, propext |
-| [`prime_above_in_progression`](MathBooks/Fourier.lean#L886) | Classical.choice, Quot.sound, propext |
-| [`successive_classes`](MathBooks/Fourier.lean#L903) | Classical.choice, Quot.sound, propext |
+| [`nontrivial_character_sum`](MathBooks/Fourier.lean#L847) | Classical.choice, Quot.sound, propext |
+| [`character_orthogonality`](MathBooks/Fourier.lean#L863) | Classical.choice, Quot.sound, propext |
+| [`dirichlet_primes`](MathBooks/Fourier.lean#L877) | Classical.choice, Quot.sound, propext |
+| [`prime_above_in_progression`](MathBooks/Fourier.lean#L892) | Classical.choice, Quot.sound, propext |
+| [`successive_classes`](MathBooks/Fourier.lean#L909) | Classical.choice, Quot.sound, propext |
 
 ### [9. Complex amplitudes and phase](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=9)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`modulus_distance`](MathBooks/Fourier.lean#L942) | Classical.choice, Quot.sound, propext |
-| [`modulus_zero`](MathBooks/Fourier.lean#L946) | Classical.choice, Quot.sound, propext |
-| [`modulus_dilation`](MathBooks/Fourier.lean#L948) | Classical.choice, Quot.sound, propext |
-| [`modulus_product_sum`](MathBooks/Fourier.lean#L951) | Classical.choice, Quot.sound, propext |
-| [`modulus_reciprocal`](MathBooks/Fourier.lean#L955) | Classical.choice, Quot.sound, propext |
-| [`conjugate_reflects`](MathBooks/Fourier.lean#L972) | Classical.choice, Quot.sound, propext |
-| [`conjugate_product`](MathBooks/Fourier.lean#L975) | Classical.choice, Quot.sound, propext |
-| [`unit_circle_inverse`](MathBooks/Fourier.lean#L978) | Classical.choice, Quot.sound, propext |
-| [`complex_limit_unique`](MathBooks/Fourier.lean#L1005) | Classical.choice, Quot.sound, propext |
-| [`complex_cauchy`](MathBooks/Fourier.lean#L1009) | Classical.choice, Quot.sound, propext |
-| [`complex_series_comparison`](MathBooks/Fourier.lean#L1016) | Classical.choice, Quot.sound, propext |
-| [`amplitude_phase`](MathBooks/Fourier.lean#L1035) | Classical.choice, Quot.sound, propext |
+| [`modulus_distance`](MathBooks/Fourier.lean#L948) | Classical.choice, Quot.sound, propext |
+| [`modulus_zero`](MathBooks/Fourier.lean#L952) | Classical.choice, Quot.sound, propext |
+| [`modulus_dilation`](MathBooks/Fourier.lean#L954) | Classical.choice, Quot.sound, propext |
+| [`modulus_product_sum`](MathBooks/Fourier.lean#L957) | Classical.choice, Quot.sound, propext |
+| [`modulus_reciprocal`](MathBooks/Fourier.lean#L961) | Classical.choice, Quot.sound, propext |
+| [`conjugate_reflects`](MathBooks/Fourier.lean#L978) | Classical.choice, Quot.sound, propext |
+| [`conjugate_product`](MathBooks/Fourier.lean#L981) | Classical.choice, Quot.sound, propext |
+| [`unit_circle_inverse`](MathBooks/Fourier.lean#L984) | Classical.choice, Quot.sound, propext |
+| [`complex_limit_unique`](MathBooks/Fourier.lean#L1011) | Classical.choice, Quot.sound, propext |
+| [`complex_cauchy`](MathBooks/Fourier.lean#L1015) | Classical.choice, Quot.sound, propext |
+| [`complex_series_comparison`](MathBooks/Fourier.lean#L1022) | Classical.choice, Quot.sound, propext |
+| [`amplitude_phase`](MathBooks/Fourier.lean#L1041) | Classical.choice, Quot.sound, propext |
 
 ### [10. The price of changing a coefficient](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=10)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`uniform_fourier_of_summable`](MathBooks/Fourier.lean#L1075) | Classical.choice, Quot.sound, propext |
-| [`continuous_zero_of_coefficients_zero`](MathBooks/Fourier.lean#L1089) | Classical.choice, Quot.sound, propext |
-| [`best_approximation_identity`](MathBooks/Fourier.lean#L1115) | Classical.choice, Quot.sound, propext |
-| [`best_approximation`](MathBooks/Fourier.lean#L1151) | Classical.choice, Quot.sound, propext |
-| [`best_approximation_eq_iff`](MathBooks/Fourier.lean#L1159) | Classical.choice, Quot.sound, propext |
-| [`fourierCoeff_tendsto_zero`](MathBooks/Fourier.lean#L1190) | Classical.choice, Quot.sound, propext |
-| [`mixed_parseval`](MathBooks/Fourier.lean#L1213) | Classical.choice, Quot.sound, propext |
-| [`square_complete`](MathBooks/Fourier.lean#L1241) | Classical.choice, Quot.sound, propext |
+| [`uniform_fourier_of_summable`](MathBooks/Fourier.lean#L1081) | Classical.choice, Quot.sound, propext |
+| [`continuous_zero_of_coefficients_zero`](MathBooks/Fourier.lean#L1095) | Classical.choice, Quot.sound, propext |
+| [`best_approximation_identity`](MathBooks/Fourier.lean#L1121) | Classical.choice, Quot.sound, propext |
+| [`best_approximation`](MathBooks/Fourier.lean#L1157) | Classical.choice, Quot.sound, propext |
+| [`best_approximation_eq_iff`](MathBooks/Fourier.lean#L1165) | Classical.choice, Quot.sound, propext |
+| [`fourierCoeff_tendsto_zero`](MathBooks/Fourier.lean#L1196) | Classical.choice, Quot.sound, propext |
+| [`mixed_parseval`](MathBooks/Fourier.lean#L1219) | Classical.choice, Quot.sound, propext |
+| [`square_complete`](MathBooks/Fourier.lean#L1247) | Classical.choice, Quot.sound, propext |
 
 ### [11. Rapid decay and the inverse transform](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=11)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`schwartz_image`](MathBooks/Fourier.lean#L1266) | Classical.choice, Quot.sound, propext |
-| [`transform_transfer`](MathBooks/Fourier.lean#L1283) | Classical.choice, Quot.sound, propext |
-| [`schwartz_inversion`](MathBooks/Fourier.lean#L1303) | Classical.choice, Quot.sound, propext |
-| [`schwartz_bijection`](MathBooks/Fourier.lean#L1324) | Classical.choice, Quot.sound, propext |
-| [`schwartz_energy`](MathBooks/Fourier.lean#L1328) | Classical.choice, Quot.sound, propext |
+| [`schwartz_image`](MathBooks/Fourier.lean#L1272) | Classical.choice, Quot.sound, propext |
+| [`transform_transfer`](MathBooks/Fourier.lean#L1289) | Classical.choice, Quot.sound, propext |
+| [`schwartz_inversion`](MathBooks/Fourier.lean#L1309) | Classical.choice, Quot.sound, propext |
+| [`schwartz_bijection`](MathBooks/Fourier.lean#L1330) | Classical.choice, Quot.sound, propext |
+| [`schwartz_energy`](MathBooks/Fourier.lean#L1334) | Classical.choice, Quot.sound, propext |
 
 ### [12. Frequencies on a finite abelian group](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=12)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`additive_character_sum`](MathBooks/Fourier.lean#L1366) | Classical.choice, Quot.sound, propext |
-| [`additive_orthogonality`](MathBooks/Fourier.lean#L1387) | Classical.choice, Quot.sound, propext |
-| [`characters_basis`](MathBooks/Fourier.lean#L1393) | Classical.choice, Quot.sound, propext |
-| [`character_kernel`](MathBooks/Fourier.lean#L1410) | Classical.choice, Quot.sound, propext |
-| [`abelian_inversion`](MathBooks/Fourier.lean#L1423) | Classical.choice, Quot.sound, propext |
-| [`abelian_parseval`](MathBooks/Fourier.lean#L1453) | Classical.choice, Quot.sound, propext |
-| [`abelian_plancherel`](MathBooks/Fourier.lean#L1472) | Classical.choice, Quot.sound, propext |
-| [`coefficient_convolution`](MathBooks/Fourier.lean#L1501) | Classical.choice, Quot.sound, propext |
-| [`character_kernel_mass`](MathBooks/Fourier.lean#L1523) | Classical.choice, Quot.sound, propext |
-| [`delta_convolution`](MathBooks/Fourier.lean#L1529) | Classical.choice, Quot.sound, propext |
-| [`synthesis_as_convolution`](MathBooks/Fourier.lean#L1541) | Classical.choice, Quot.sound, propext |
-| [`cyclicDual_apply`](MathBooks/Fourier.lean#L1565) | Classical.choice, Quot.sound, propext |
-| [`cyclic_character_unique`](MathBooks/Fourier.lean#L1568) | Classical.choice, Quot.sound, propext |
-| [`cyclicCoeff_eq_coefficient`](MathBooks/Fourier.lean#L1583) | Classical.choice, Quot.sound, propext |
-| [`cyclic_plancherel`](MathBooks/Fourier.lean#L1591) | Classical.choice, Quot.sound, propext |
-| [`cyclic_iff_zmod`](MathBooks/Fourier.lean#L1617) | Classical.choice, Quot.sound, propext |
+| [`additive_character_sum`](MathBooks/Fourier.lean#L1372) | Classical.choice, Quot.sound, propext |
+| [`additive_orthogonality`](MathBooks/Fourier.lean#L1393) | Classical.choice, Quot.sound, propext |
+| [`characters_basis`](MathBooks/Fourier.lean#L1399) | Classical.choice, Quot.sound, propext |
+| [`character_kernel`](MathBooks/Fourier.lean#L1416) | Classical.choice, Quot.sound, propext |
+| [`abelian_inversion`](MathBooks/Fourier.lean#L1429) | Classical.choice, Quot.sound, propext |
+| [`abelian_parseval`](MathBooks/Fourier.lean#L1459) | Classical.choice, Quot.sound, propext |
+| [`abelian_plancherel`](MathBooks/Fourier.lean#L1478) | Classical.choice, Quot.sound, propext |
+| [`coefficient_convolution`](MathBooks/Fourier.lean#L1507) | Classical.choice, Quot.sound, propext |
+| [`character_kernel_mass`](MathBooks/Fourier.lean#L1529) | Classical.choice, Quot.sound, propext |
+| [`delta_convolution`](MathBooks/Fourier.lean#L1535) | Classical.choice, Quot.sound, propext |
+| [`synthesis_as_convolution`](MathBooks/Fourier.lean#L1547) | Classical.choice, Quot.sound, propext |
+| [`cyclicDual_apply`](MathBooks/Fourier.lean#L1571) | Classical.choice, Quot.sound, propext |
+| [`cyclic_character_unique`](MathBooks/Fourier.lean#L1574) | Classical.choice, Quot.sound, propext |
+| [`cyclicCoeff_eq_coefficient`](MathBooks/Fourier.lean#L1589) | Classical.choice, Quot.sound, propext |
+| [`cyclic_plancherel`](MathBooks/Fourier.lean#L1597) | Classical.choice, Quot.sound, propext |
+| [`cyclic_iff_zmod`](MathBooks/Fourier.lean#L1623) | Classical.choice, Quot.sound, propext |
+
+### [13. The overtones of a plucked string](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=13)
+
+| Lean result | Axioms |
+| --- | --- |
+| [`tent_join`](MathBooks/Fourier.lean#L1661) | Classical.choice, Quot.sound, propext |
+| [`tent_continuous`](MathBooks/Fourier.lean#L1668) | Classical.choice, Quot.sound, propext |
+| [`tent_values`](MathBooks/Fourier.lean#L1679) | Classical.choice, Quot.sound, propext |
+| [`affine_sine_integral`](MathBooks/Fourier.lean#L1699) | Classical.choice, Quot.sound, propext |
+| [`tent_spectrum`](MathBooks/Fourier.lean#L1740) | Classical.choice, Quot.sound, propext |
+| [`missing_mode_iff`](MathBooks/Fourier.lean#L1771) | Classical.choice, Quot.sound, propext |
+| [`missing_multiples`](MathBooks/Fourier.lean#L1790) | Classical.choice, Quot.sound, propext |
+| [`even_suppression`](MathBooks/Fourier.lean#L1801) | Classical.choice, Quot.sound, propext |
+| [`thirds_suppression`](MathBooks/Fourier.lean#L1814) | Classical.choice, Quot.sound, propext |
+| [`initial_velocity`](MathBooks/Fourier.lean#L1846) | Classical.choice, Quot.sound, propext |
+
+### [14. Euclidean waves and rotation of the data](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=14)
+
+| Lean result | Axioms |
+| --- | --- |
+| [`transform_radial`](MathBooks/Fourier.lean#L1888) | Classical.choice, Quot.sound, propext |
+| [`euclidean_gaussian_fixed`](MathBooks/Fourier.lean#L1911) | Classical.choice, Quot.sound, propext |
+| [`euclidean_schwartz_image`](MathBooks/Fourier.lean#L1935) | Classical.choice, Quot.sound, propext |
+| [`euclidean_inversion`](MathBooks/Fourier.lean#L1956) | Classical.choice, Quot.sound, propext |
+| [`euclidean_plancherel`](MathBooks/Fourier.lean#L1962) | Classical.choice, Quot.sound, propext |
+| [`wave_mode_energy`](MathBooks/Fourier.lean#L1982) | Classical.choice, Quot.sound, propext |
+
+### [15. Gaussian scale and a series identity](https://aitobit.github.io/math-books/MathBooks/Fourier/?chapter=15)
+
+| Lean result | Axioms |
+| --- | --- |
+| [`gaussianKernel_pos`](MathBooks/Fourier.lean#L2018) | Classical.choice, Quot.sound, propext |
+| [`gaussianKernel_mass`](MathBooks/Fourier.lean#L2022) | Classical.choice, Quot.sound, propext |
+| [`gaussian_transform`](MathBooks/Fourier.lean#L2040) | Classical.choice, Quot.sound, propext |
+| [`theta_transformation`](MathBooks/Fourier.lean#L2059) | Classical.choice, Quot.sound, propext |
 
 ## Numerical Analysis
 
-Source digest · `d537cfe80f351a49b1d923483930fa1b3241c86179ca313e5ca67fd0e0a5b15a`
+Source digest · `1978c5102d42f2034ced204dcf6cf7e4d4a960e9466ea3bc65a57e8fd0405ddb`
 
 ### [1. Error budgets and scalar equations](https://aitobit.github.io/math-books/MathBooks/Numerical/?chapter=1)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`relative_error_interval`](MathBooks/Numerical.lean#L62) | Classical.choice, Quot.sound, propext |
-| [`halfUnitBudget`](MathBooks/Numerical.lean#L76) | Classical.choice, Quot.sound, propext |
-| [`midpoint_error_bound`](MathBooks/Numerical.lean#L93) | Classical.choice, Quot.sound, propext |
-| [`bisect_preserves_bracket`](MathBooks/Numerical.lean#L120) | Classical.choice, Quot.sound, propext |
-| [`bisect_contains_zero`](MathBooks/Numerical.lean#L150) | Classical.choice, Quot.sound, propext |
-| [`newton_square_root_error`](MathBooks/Numerical.lean#L177) | Classical.choice, Quot.sound, propext |
-| [`newton_double_root`](MathBooks/Numerical.lean#L199) | Classical.choice, Quot.sound, propext |
+| [`relative_error_interval`](MathBooks/Numerical.lean#L63) | Classical.choice, Quot.sound, propext |
+| [`halfUnitBudget`](MathBooks/Numerical.lean#L77) | Classical.choice, Quot.sound, propext |
+| [`midpoint_error_bound`](MathBooks/Numerical.lean#L94) | Classical.choice, Quot.sound, propext |
+| [`bisect_preserves_bracket`](MathBooks/Numerical.lean#L121) | Classical.choice, Quot.sound, propext |
+| [`bisect_contains_zero`](MathBooks/Numerical.lean#L151) | Classical.choice, Quot.sound, propext |
+| [`newton_square_root_error`](MathBooks/Numerical.lean#L178) | Classical.choice, Quot.sound, propext |
+| [`newton_double_root`](MathBooks/Numerical.lean#L200) | Classical.choice, Quot.sound, propext |
 
 ### [2. Interpolation, differences and quadrature](https://aitobit.github.io/math-books/MathBooks/Numerical/?chapter=2)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`neville_endpoints`](MathBooks/Numerical.lean#L227) | Classical.choice, Quot.sound, propext |
-| [`lagrange_interpolates`](MathBooks/Numerical.lean#L259) | Classical.choice, Quot.sound, propext |
-| [`centered_cubic_error`](MathBooks/Numerical.lean#L292) | Classical.choice, Quot.sound, propext |
-| [`correctedCubic`](MathBooks/Numerical.lean#L309) | Classical.choice, Quot.sound, propext |
-| [`richardson_fourth_order`](MathBooks/Numerical.lean#L335) | Classical.choice, Quot.sound, propext |
-| [`romberg_one_panel`](MathBooks/Numerical.lean#L372) | Classical.choice, Quot.sound, propext |
+| [`neville_endpoints`](MathBooks/Numerical.lean#L228) | Classical.choice, Quot.sound, propext |
+| [`lagrange_interpolates`](MathBooks/Numerical.lean#L260) | Classical.choice, Quot.sound, propext |
+| [`centered_cubic_error`](MathBooks/Numerical.lean#L293) | Classical.choice, Quot.sound, propext |
+| [`correctedCubic`](MathBooks/Numerical.lean#L310) | Classical.choice, Quot.sound, propext |
+| [`richardson_fourth_order`](MathBooks/Numerical.lean#L336) | Classical.choice, Quot.sound, propext |
+| [`romberg_one_panel`](MathBooks/Numerical.lean#L373) | Classical.choice, Quot.sound, propext |
 
 ### [3. Time steps and perturbations](https://aitobit.github.io/math-books/MathBooks/Numerical/?chapter=3)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`twoEulerSteps`](MathBooks/Numerical.lean#L403) | Classical.choice, Quot.sound, propext |
-| [`correctedFirstStep`](MathBooks/Numerical.lean#L419) | Classical.choice, Quot.sound, propext |
-| [`euler_step_perturbation`](MathBooks/Numerical.lean#L434) | Classical.choice, Quot.sound, propext |
-| [`perturbation_iterated`](MathBooks/Numerical.lean#L454) | Classical.choice, Quot.sound, propext |
-| [`heunFactor`](MathBooks/Numerical.lean#L477) | Classical.choice, Quot.sound, propext |
-| [`rk4_linear_test`](MathBooks/Numerical.lean#L515) | Classical.choice, Quot.sound, propext |
+| [`twoEulerSteps`](MathBooks/Numerical.lean#L404) | Classical.choice, Quot.sound, propext |
+| [`correctedFirstStep`](MathBooks/Numerical.lean#L420) | Classical.choice, Quot.sound, propext |
+| [`euler_step_perturbation`](MathBooks/Numerical.lean#L435) | Classical.choice, Quot.sound, propext |
+| [`perturbation_iterated`](MathBooks/Numerical.lean#L455) | Classical.choice, Quot.sound, propext |
+| [`heunFactor`](MathBooks/Numerical.lean#L478) | Classical.choice, Quot.sound, propext |
+| [`rk4_linear_test`](MathBooks/Numerical.lean#L516) | Classical.choice, Quot.sound, propext |
 
 ### [4. Linear solves, iteration and fitting](https://aitobit.github.io/math-books/MathBooks/Numerical/?chapter=4)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`elimination_preserves_solutions`](MathBooks/Numerical.lean#L538) | None |
-| [`eliminate_first_variable`](MathBooks/Numerical.lean#L559) | Classical.choice, Quot.sound, propext |
-| [`smallSystem`](MathBooks/Numerical.lean#L581) | Classical.choice, Quot.sound, propext |
-| [`residual_error_identity`](MathBooks/Numerical.lean#L608) | Classical.choice, Quot.sound, propext |
-| [`row_sum_bound`](MathBooks/Numerical.lean#L624) | Classical.choice, Quot.sound, propext |
-| [`residualBound`](MathBooks/Numerical.lean#L648) | Classical.choice, Quot.sound, propext |
-| [`stationary_iteration_error`](MathBooks/Numerical.lean#L668) | Classical.choice, Quot.sound, propext |
-| [`normal_equations_minimize`](MathBooks/Numerical.lean#L712) | Classical.choice, Quot.sound, propext |
+| [`elimination_preserves_solutions`](MathBooks/Numerical.lean#L539) | None |
+| [`eliminate_first_variable`](MathBooks/Numerical.lean#L560) | Classical.choice, Quot.sound, propext |
+| [`smallSystem`](MathBooks/Numerical.lean#L582) | Classical.choice, Quot.sound, propext |
+| [`residual_error_identity`](MathBooks/Numerical.lean#L609) | Classical.choice, Quot.sound, propext |
+| [`row_sum_bound`](MathBooks/Numerical.lean#L625) | Classical.choice, Quot.sound, propext |
+| [`residualBound`](MathBooks/Numerical.lean#L649) | Classical.choice, Quot.sound, propext |
+| [`stationary_iteration_error`](MathBooks/Numerical.lean#L669) | Classical.choice, Quot.sound, propext |
+| [`normal_equations_minimize`](MathBooks/Numerical.lean#L713) | Classical.choice, Quot.sound, propext |
 
 ### [5. Spectral estimates and nonlinear updates](https://aitobit.github.io/math-books/MathBooks/Numerical/?chapter=5)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`power_on_eigenvector`](MathBooks/Numerical.lean#L751) | Classical.choice, Quot.sound, propext |
-| [`gershgorin_at_max`](MathBooks/Numerical.lean#L774) | Classical.choice, Quot.sound, propext |
-| [`shifted_inverse_eigenvector`](MathBooks/Numerical.lean#L806) | Classical.choice, Quot.sound, propext |
-| [`newton_affine_one_step`](MathBooks/Numerical.lean#L832) | Classical.choice, Quot.sound, propext |
-| [`broyden_secant`](MathBooks/Numerical.lean#L858) | Classical.choice, Quot.sound, propext |
-| [`untouchedDirection`](MathBooks/Numerical.lean#L880) | Classical.choice, Quot.sound, propext |
+| [`power_on_eigenvector`](MathBooks/Numerical.lean#L752) | Classical.choice, Quot.sound, propext |
+| [`gershgorin_at_max`](MathBooks/Numerical.lean#L775) | Classical.choice, Quot.sound, propext |
+| [`shifted_inverse_eigenvector`](MathBooks/Numerical.lean#L807) | Classical.choice, Quot.sound, propext |
+| [`newton_affine_one_step`](MathBooks/Numerical.lean#L833) | Classical.choice, Quot.sound, propext |
+| [`broyden_secant`](MathBooks/Numerical.lean#L859) | Classical.choice, Quot.sound, propext |
+| [`untouchedDirection`](MathBooks/Numerical.lean#L881) | Classical.choice, Quot.sound, propext |
 
 ### [6. Boundary data and grid equations](https://aitobit.github.io/math-books/MathBooks/Numerical/?chapter=6)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`linear_shooting_endpoints`](MathBooks/Numerical.lean#L907) | Classical.choice, Quot.sound, propext |
-| [`secant_shoots_affine`](MathBooks/Numerical.lean#L939) | Classical.choice, Quot.sound, propext |
-| [`poisson_quadratic`](MathBooks/Numerical.lean#L970) | Classical.choice, Quot.sound, propext |
-| [`harmonic_node_average`](MathBooks/Numerical.lean#L985) | Classical.choice, Quot.sound, propext |
-| [`explicit_heat_bounds`](MathBooks/Numerical.lean#L1011) | Classical.choice, Quot.sound, propext |
-| [`sharpHeatThreshold`](MathBooks/Numerical.lean#L1040) | Classical.choice, Quot.sound, propext |
+| [`linear_shooting_endpoints`](MathBooks/Numerical.lean#L908) | Classical.choice, Quot.sound, propext |
+| [`secant_shoots_affine`](MathBooks/Numerical.lean#L940) | Classical.choice, Quot.sound, propext |
+| [`poisson_quadratic`](MathBooks/Numerical.lean#L971) | Classical.choice, Quot.sound, propext |
+| [`harmonic_node_average`](MathBooks/Numerical.lean#L986) | Classical.choice, Quot.sound, propext |
+| [`explicit_heat_bounds`](MathBooks/Numerical.lean#L1012) | Classical.choice, Quot.sound, propext |
+| [`sharpHeatThreshold`](MathBooks/Numerical.lean#L1041) | Classical.choice, Quot.sound, propext |
 
 ### [7. Certificates from endpoint data](https://aitobit.github.io/math-books/MathBooks/Numerical/?chapter=7)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`zero_of_opposite_signs`](MathBooks/Numerical.lean#L1059) | Classical.choice, Quot.sound, propext |
-| [`cubic_unique_zero`](MathBooks/Numerical.lean#L1081) | Classical.choice, Quot.sound, propext |
-| [`uniqueWhenSlopeNonzero`](MathBooks/Numerical.lean#L1118) | Classical.choice, Quot.sound, propext |
-| [`sineSize`](MathBooks/Numerical.lean#L1140) | Classical.choice, Quot.sound, propext |
-| [`weightedAttainment`](MathBooks/Numerical.lean#L1160) | Classical.choice, Quot.sound, propext |
-| [`averageAttainment`](MathBooks/Numerical.lean#L1174) | Classical.choice, Quot.sound, propext |
-| [`signedAverageFailure`](MathBooks/Numerical.lean#L1180) | Classical.choice, Quot.sound, propext |
-| [`nearbySign`](MathBooks/Numerical.lean#L1205) | Classical.choice, Quot.sound, propext |
-| [`nearbyZero`](MathBooks/Numerical.lean#L1221) | Classical.choice, Quot.sound, propext |
-| [`relative_error_150`](MathBooks/Numerical.lean#L1246) | Classical.choice, Quot.sound, propext |
-| [`relative_error_900`](MathBooks/Numerical.lean#L1251) | Classical.choice, Quot.sound, propext |
-| [`relative_error_1500`](MathBooks/Numerical.lean#L1256) | Classical.choice, Quot.sound, propext |
-| [`relative_error_90`](MathBooks/Numerical.lean#L1261) | Classical.choice, Quot.sound, propext |
+| [`zero_of_opposite_signs`](MathBooks/Numerical.lean#L1060) | Classical.choice, Quot.sound, propext |
+| [`cubic_unique_zero`](MathBooks/Numerical.lean#L1082) | Classical.choice, Quot.sound, propext |
+| [`uniqueWhenSlopeNonzero`](MathBooks/Numerical.lean#L1119) | Classical.choice, Quot.sound, propext |
+| [`sineSize`](MathBooks/Numerical.lean#L1141) | Classical.choice, Quot.sound, propext |
+| [`weightedAttainment`](MathBooks/Numerical.lean#L1161) | Classical.choice, Quot.sound, propext |
+| [`averageAttainment`](MathBooks/Numerical.lean#L1175) | Classical.choice, Quot.sound, propext |
+| [`signedAverageFailure`](MathBooks/Numerical.lean#L1181) | Classical.choice, Quot.sound, propext |
+| [`nearbySign`](MathBooks/Numerical.lean#L1206) | Classical.choice, Quot.sound, propext |
+| [`nearbyZero`](MathBooks/Numerical.lean#L1222) | Classical.choice, Quot.sound, propext |
+| [`relative_error_150`](MathBooks/Numerical.lean#L1247) | Classical.choice, Quot.sound, propext |
+| [`relative_error_900`](MathBooks/Numerical.lean#L1252) | Classical.choice, Quot.sound, propext |
+| [`relative_error_1500`](MathBooks/Numerical.lean#L1257) | Classical.choice, Quot.sound, propext |
+| [`relative_error_90`](MathBooks/Numerical.lean#L1262) | Classical.choice, Quot.sound, propext |
 
 ### [8. Polynomial algorithms and cancellation](https://aitobit.github.io/math-books/MathBooks/Numerical/?chapter=8)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`horner_correct`](MathBooks/Numerical.lean#L1299) | propext |
-| [`nestedEvaluation`](MathBooks/Numerical.lean#L1306) | propext |
-| [`cubicHornerExample`](MathBooks/Numerical.lean#L1318) | propext |
-| [`nodalProductCorrect`](MathBooks/Numerical.lean#L1338) | Quot.sound, propext |
-| [`linearBranch`](MathBooks/Numerical.lean#L1371) | Classical.choice, Quot.sound, propext |
-| [`constantBranch`](MathBooks/Numerical.lean#L1377) | Classical.choice, Quot.sound, propext |
-| [`completeQuadraticSquare`](MathBooks/Numerical.lean#L1389) | Classical.choice, Quot.sound, propext |
-| [`quadraticRootTest`](MathBooks/Numerical.lean#L1394) | Classical.choice, Quot.sound, propext |
-| [`doubleRootBranch`](MathBooks/Numerical.lean#L1412) | Classical.choice, Quot.sound, propext |
-| [`negativeDiscriminant`](MathBooks/Numerical.lean#L1432) | Classical.choice, Quot.sound, propext |
-| [`conjugateBranches`](MathBooks/Numerical.lean#L1438) | Classical.choice, Quot.sound, propext |
-| [`stableDenominator`](MathBooks/Numerical.lean#L1491) | Classical.choice, Quot.sound, propext |
-| [`stableQuadratic`](MathBooks/Numerical.lean#L1500) | Classical.choice, Quot.sound, propext |
+| [`horner_correct`](MathBooks/Numerical.lean#L1300) | propext |
+| [`nestedEvaluation`](MathBooks/Numerical.lean#L1307) | propext |
+| [`cubicHornerExample`](MathBooks/Numerical.lean#L1319) | propext |
+| [`nodalProductCorrect`](MathBooks/Numerical.lean#L1339) | Quot.sound, propext |
+| [`linearBranch`](MathBooks/Numerical.lean#L1372) | Classical.choice, Quot.sound, propext |
+| [`constantBranch`](MathBooks/Numerical.lean#L1378) | Classical.choice, Quot.sound, propext |
+| [`completeQuadraticSquare`](MathBooks/Numerical.lean#L1390) | Classical.choice, Quot.sound, propext |
+| [`quadraticRootTest`](MathBooks/Numerical.lean#L1395) | Classical.choice, Quot.sound, propext |
+| [`doubleRootBranch`](MathBooks/Numerical.lean#L1414) | Classical.choice, Quot.sound, propext |
+| [`negativeDiscriminant`](MathBooks/Numerical.lean#L1434) | Classical.choice, Quot.sound, propext |
+| [`conjugateBranches`](MathBooks/Numerical.lean#L1440) | Classical.choice, Quot.sound, propext |
+| [`stableDenominator`](MathBooks/Numerical.lean#L1493) | Classical.choice, Quot.sound, propext |
+| [`stableQuadratic`](MathBooks/Numerical.lean#L1502) | Classical.choice, Quot.sound, propext |
 
 ### [9. Comparing root algorithms with exact fractions](https://aitobit.github.io/math-books/MathBooks/Numerical/?chapter=9)
 
 | Lean result | Axioms |
 | --- | --- |
-| [`adjacentCell`](MathBooks/Numerical.lean#L1555) | Classical.choice, Quot.sound, propext |
-| [`integerBracket`](MathBooks/Numerical.lean#L1561) | propext |
-| [`squareRootCell`](MathBooks/Numerical.lean#L1595) | propext |
-| [`squareRootRounding`](MathBooks/Numerical.lean#L1601) | Classical.choice, Quot.sound, propext |
-| [`cubeRootCell`](MathBooks/Numerical.lean#L1635) | propext |
-| [`cubeRootWitness`](MathBooks/Numerical.lean#L1641) | Classical.choice, Quot.sound, propext |
-| [`cubeRootRounding`](MathBooks/Numerical.lean#L1655) | Classical.choice, Quot.sound, propext |
-| [`flatResidualTest`](MathBooks/Numerical.lean#L1678) | Classical.choice, Quot.sound, propext |
-| [`fourthRootForm`](MathBooks/Numerical.lean#L1712) | Classical.choice, Quot.sound, propext |
-| [`secondRootForm`](MathBooks/Numerical.lean#L1718) | Classical.choice, Quot.sound, propext |
-| [`ratioRootForm`](MathBooks/Numerical.lean#L1723) | Classical.choice, Quot.sound, propext |
-| [`quartic_fixed_point`](MathBooks/Numerical.lean#L1729) | Classical.choice, Quot.sound, propext |
-| [`fixed_point_geometric_error`](MathBooks/Numerical.lean#L1751) | Classical.choice, Quot.sound, propext |
-| [`square_root_three_fourth_iterate`](MathBooks/Numerical.lean#L1781) | Classical.choice, Quot.sound, propext |
-| [`averageIterations`](MathBooks/Numerical.lean#L1785) | Classical.choice, Quot.sound, propext |
+| [`adjacentCell`](MathBooks/Numerical.lean#L1557) | propext |
+| [`integerBracket`](MathBooks/Numerical.lean#L1565) | propext |
+| [`squareRootCell`](MathBooks/Numerical.lean#L1599) | propext |
+| [`squareRootRounding`](MathBooks/Numerical.lean#L1605) | Classical.choice, Quot.sound, propext |
+| [`cubeRootCell`](MathBooks/Numerical.lean#L1639) | propext |
+| [`cubeRootWitness`](MathBooks/Numerical.lean#L1645) | Classical.choice, Quot.sound, propext |
+| [`cubeRootRounding`](MathBooks/Numerical.lean#L1659) | Classical.choice, Quot.sound, propext |
+| [`flatResidualTest`](MathBooks/Numerical.lean#L1682) | Classical.choice, Quot.sound, propext |
+| [`fourthRootForm`](MathBooks/Numerical.lean#L1716) | Classical.choice, Quot.sound, propext |
+| [`secondRootForm`](MathBooks/Numerical.lean#L1722) | Classical.choice, Quot.sound, propext |
+| [`ratioRootForm`](MathBooks/Numerical.lean#L1727) | Classical.choice, Quot.sound, propext |
+| [`quartic_fixed_point`](MathBooks/Numerical.lean#L1733) | Classical.choice, Quot.sound, propext |
+| [`fixed_point_geometric_error`](MathBooks/Numerical.lean#L1755) | Classical.choice, Quot.sound, propext |
+| [`square_root_three_fourth_iterate`](MathBooks/Numerical.lean#L1785) | Classical.choice, Quot.sound, propext |
+| [`averageIterations`](MathBooks/Numerical.lean#L1789) | Classical.choice, Quot.sound, propext |
+
+### [10. A global convergence proof for square roots](https://aitobit.github.io/math-books/MathBooks/Numerical/?chapter=10)
+
+| Lean result | Axioms |
+| --- | --- |
+| [`averageIsNewton`](MathBooks/Numerical.lean#L1817) | Classical.choice, Quot.sound, propext |
+| [`averageError`](MathBooks/Numerical.lean#L1823) | Classical.choice, Quot.sound, propext |
+| [`aboveRoot`](MathBooks/Numerical.lean#L1842) | Classical.choice, Quot.sound, propext |
+| [`strictOvershoot`](MathBooks/Numerical.lean#L1847) | Classical.choice, Quot.sound, propext |
+| [`averageFixed`](MathBooks/Numerical.lean#L1852) | Classical.choice, Quot.sound, propext |
+| [`halveExcess`](MathBooks/Numerical.lean#L1858) | Classical.choice, Quot.sound, propext |
+| [`improveOverestimate`](MathBooks/Numerical.lean#L1864) | Classical.choice, Quot.sound, propext |
+| [`decreasingRootSequence`](MathBooks/Numerical.lean#L1885) | Classical.choice, Quot.sound, propext |
+| [`exactRootSequence`](MathBooks/Numerical.lean#L1896) | Classical.choice, Quot.sound, propext |
+| [`sqrtTwoDescent`](MathBooks/Numerical.lean#L1902) | Classical.choice, Quot.sound, propext |
+| [`rootErrorEnvelope`](MathBooks/Numerical.lean#L1922) | Classical.choice, Quot.sound, propext |
+| [`positiveRootLimit`](MathBooks/Numerical.lean#L1935) | Classical.choice, Quot.sound, propext |
+| [`averageTwo`](MathBooks/Numerical.lean#L1957) | Classical.choice, Quot.sound, propext |
+| [`undershootTwo`](MathBooks/Numerical.lean#L1963) | Classical.choice, Quot.sound, propext |
+| [`sqrtTwoConvergence`](MathBooks/Numerical.lean#L1967) | Classical.choice, Quot.sound, propext |
+| [`reflectAverage`](MathBooks/Numerical.lean#L1992) | Classical.choice, Quot.sound, propext |
+| [`reflectSequence`](MathBooks/Numerical.lean#L1997) | Classical.choice, Quot.sound, propext |
+| [`positiveRootTerms`](MathBooks/Numerical.lean#L2003) | Classical.choice, Quot.sound, propext |
+| [`negativeRootTerms`](MathBooks/Numerical.lean#L2011) | Classical.choice, Quot.sound, propext |
+| [`negativeRootLimit`](MathBooks/Numerical.lean#L2016) | Classical.choice, Quot.sound, propext |
+
+### [11. Error ratios and stopping indices](https://aitobit.github.io/math-books/MathBooks/Numerical/?chapter=11)
+
+| Lean result | Axioms |
+| --- | --- |
+| [`reciprocalLimit`](MathBooks/Numerical.lean#L2046) | Classical.choice, Quot.sound, propext |
+| [`reciprocalRatio`](MathBooks/Numerical.lean#L2050) | Classical.choice, Quot.sound, propext |
+| [`reciprocalRatioLimit`](MathBooks/Numerical.lean#L2060) | Classical.choice, Quot.sound, propext |
+| [`firstReciprocalIndex`](MathBooks/Numerical.lean#L2067) | Classical.choice, Quot.sound, propext |
+| [`firstSquaredIndex`](MathBooks/Numerical.lean#L2074) | Classical.choice, Quot.sound, propext |
+| [`powerIndex`](MathBooks/Numerical.lean#L2088) | Classical.choice, Quot.sound, propext |
+| [`halvingRatio`](MathBooks/Numerical.lean#L2106) | Classical.choice, Quot.sound, propext |
+| [`halvingRatioLimit`](MathBooks/Numerical.lean#L2111) | Classical.choice, Quot.sound, propext |
+| [`powerTowerStep`](MathBooks/Numerical.lean#L2129) | Classical.choice, Quot.sound, propext |
+| [`powerTowerRatio`](MathBooks/Numerical.lean#L2133) | Classical.choice, Quot.sound, propext |
+| [`powerTowerLimit`](MathBooks/Numerical.lean#L2138) | Classical.choice, Quot.sound, propext |
+| [`cubicExample`](MathBooks/Numerical.lean#L2143) | Classical.choice, Quot.sound, propext |
+| [`cubicWeightIdentity`](MathBooks/Numerical.lean#L2177) | propext |
+| [`cubicTraceFormula`](MathBooks/Numerical.lean#L2184) | Classical.choice, Quot.sound, propext |
+| [`cubicTraceSamples`](MathBooks/Numerical.lean#L2194) | Classical.choice, Quot.sound, propext |
+| [`cubicTraceDecrease`](MathBooks/Numerical.lean#L2199) | Classical.choice, Quot.sound, propext |
+| [`cubicTraceThreshold`](MathBooks/Numerical.lean#L2209) | Classical.choice, Quot.sound, propext |
 
 ## Operations Research
 

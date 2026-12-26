@@ -1,11 +1,18 @@
 -- Adapted and extended proofs from AItoBit/mathematics, third year, general topology.
 -- Source revision 18864285e68a6fa27bd9a294659cf79518f14324 (Apache-2.0).
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.Analysis.Normed.Module.Convex
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.Topology.Algebra.Group.Subgroup
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Baire.CompleteMetrizable
 import Mathlib.Topology.Connected.Basic
+import Mathlib.Topology.Connected.LocallyPathConnected
+import Mathlib.Topology.Instances.RatLemmas
+import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Topology.EMetricSpace.Paracompact
 import Mathlib.Topology.MetricSpace.Completion
@@ -2019,5 +2026,948 @@ theorem jointFailure : ¬ Continuous crossRatioField := by
     exact mem_univ _
   rw [hclosed.closure_eq] at hz
   exact hz rfl
+
+/-!
+## 12. Recognizing separations
+
+A separation divides a space into two nonempty open pieces with no
+overlap. For a subset S the two pieces must be open relative to S.
+We call S preconnected if there is no separation. As in Chapter 3 we
+use connected for the nonempty case. A clopen set is both closed and
+open.
+
+Theorem. A space is preconnected exactly when its only clopen sets
+are the empty set and the whole space.
+
+Proof. Each member of a separation is the complement of an open set,
+so it is clopen. Conversely, pair a proper nonempty clopen set with
+its complement. Both pieces are open, both are inhabited, and every
+point belongs to exactly one.
+-/
+
+section Separations
+
+variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+
+theorem noClopenCut :
+    PreconnectedSpace X ↔ ∀ U : Set X, IsClopen U → U = ∅ ∨ U = univ :=
+  preconnectedSpace_iff_clopen
+
+/-!
+Lemma. Suppose disjoint open sets U and V cover a connected set S.
+Then S lies wholly on one side.
+
+Proof. If both sides meet S, their traces give a separation. If the
+trace of U is empty, the cover forces S into V. The other case is
+symmetric. This argument also applies when S is empty.
+-/
+
+theorem chooseSide {U V S : Set X} (hu : IsOpen U) (hv : IsOpen V)
+    (hd : Disjoint U V) (hc : S ⊆ U ∪ V) (hs : IsPreconnected S) :
+    S ⊆ U ∨ S ⊆ V :=
+  hs.subset_or_subset hu hv hd hc
+
+/-!
+Example. Any inhabited indiscrete space is connected, in particular
+one with two points. The empty set and the whole space already
+exhaust its open sets, so there is no possible cut.
+-/
+
+theorem indiscreteIsConnected [Nonempty X] [IndiscreteTopology X] : ConnectedSpace X :=
+  ConnectedSpace.mk (toPreconnectedSpace :=
+    noClopenCut.mpr (fun U h ↦ (IndiscreteTopology.isOpen_iff U).mp h.isOpen)) inferInstance
+
+/-!
+Example. Remove zero from the real interval from −1 to 1, keeping
+the two endpoints. The negative and positive rays separate the
+remaining set. On the full interval there is no separation, even
+if we assign zero to the left piece.
+
+Proof. The two open rays are disjoint, cover the punctured interval,
+and respectively contain −1 and 1. For the unpunctured interval
+the least upper bound property rules out a cut. In detail, suppose
+a left point and a right point belong to opposite open pieces.
+The supremum of the first piece between them belongs to the closed
+interval. It cannot be in the second open piece since points of the
+first approach it. It cannot be in the first open piece since that
+would give points of the first piece further to the right.
+-/
+
+theorem splitInterval : ¬ IsPreconnected (Ico (-1 : ℝ) 0 ∪ Ioc 0 1) := by
+  intro h
+  have hc : Ico (-1 : ℝ) 0 ∪ Ioc 0 1 ⊆ Iio 0 ∪ Ioi 0 := by
+    rintro x (hx | hx)
+    · exact Or.inl hx.2
+    · exact Or.inr hx.1
+  have hd : Disjoint (Iio (0 : ℝ)) (Ioi 0) :=
+    Set.disjoint_left.mpr fun x hl hr ↦ (lt_asymm (show x < 0 from hl) hr)
+  rcases chooseSide isOpen_Iio isOpen_Ioi hd hc h with hn | hp
+  · have : (1 : ℝ) ∈ Iio 0 := hn (Or.inr ⟨zero_lt_one, le_rfl⟩)
+    norm_num at this
+  · have : (-1 : ℝ) ∈ Ioi 0 := hp (Or.inl ⟨le_rfl, by norm_num⟩)
+    norm_num at this
+
+theorem wholeInterval : IsConnected (Icc (-1 : ℝ) 1) :=
+  isConnected_Icc (by norm_num)
+
+/-!
+Example. Every connected subset of the rationals is a singleton,
+and the rationals themselves fail to be preconnected.
+
+Proof. Between distinct rationals lies an irrational number. The
+open rays on either side cut the proposed connected subset into
+two nonempty parts, and none of its points lies at the cut.
+Applying the result to all rationals would identify zero with one.
+-/
+
+theorem rationalPieces {S : Set ℚ} (hs : IsConnected S) : ∃ q, S = {q} := by
+  obtain ⟨q, hq⟩ := hs.nonempty
+  exact ⟨q, Set.Subset.antisymm (fun _ hx ↦ hs.isPreconnected.subsingleton hx hq)
+    (singleton_subset_iff.mpr hq)⟩
+
+theorem rationalCut : ¬ PreconnectedSpace ℚ := by
+  intro h
+  exact zero_ne_one (h.isPreconnected_univ.subsingleton (mem_univ (0 : ℚ)) (mem_univ 1))
+
+/-!
+Example. Consider the horizontal axis together with the positive
+branch of the graph y = 1/x. Although the vertical distance between
+the curves becomes arbitrarily small, the union is disconnected.
+
+Proof. The continuous function sending a pair to the product of its
+coordinates takes value zero on the axis and one on the graph.
+The points (0,0) and (1,1) realize these values. Connectedness
+would give an intermediate product of one half, impossible on both
+parts. This is the intermediate value argument in a space where
+a horizontal cut alone would be inconvenient.
+-/
+
+theorem axisAndGraph : ¬ IsPreconnected
+    {p : ℝ × ℝ | p.2 = 0 ∨ (0 < p.1 ∧ p.2 = 1 / p.1)} := by
+  intro h
+  obtain ⟨p, hp, he⟩ := h.intermediate_value
+    (a := (0, 0)) (b := (1, 1)) (Or.inl rfl) (Or.inr ⟨zero_lt_one, by norm_num⟩)
+    (continuous_fst.mul continuous_snd).continuousOn (show (1 : ℝ) / 2 ∈ Icc (0 * 0) (1 * 1)
+      by norm_num)
+  change p.1 * p.2 = 1 / 2 at he
+  rcases hp with hz | ⟨hp, hy⟩
+  · rw [hz] at he
+    norm_num at he
+  · rw [hy, one_div, mul_inv_cancel₀ hp.ne'] at he
+    norm_num at he
+
+/-!
+Exercise. Compare preconnectedness for two topologies on the same
+set when every open set for the first is open for the second.
+
+Hint. Ask where a separation of the first could disappear.
+
+Solution. A separation remains one when more sets are declared open.
+Thus preconnectedness descends from the finer topology to the coarser
+one. The reverse implication fails already on two points. The
+indiscrete topology admits no cut and the discrete topology isolates
+each point.
+-/
+
+theorem coarsenConnectedness {Z : Type*} (coarse fine : TopologicalSpace Z)
+    (h : ∀ U, @IsOpen Z coarse U → @IsOpen Z fine U)
+    (hc : @PreconnectedSpace Z fine) : @PreconnectedSpace Z coarse := by
+  refine @PreconnectedSpace.mk Z coarse ?_
+  intro U V hu hv
+  exact hc.isPreconnected_univ U V (h U hu) (h V hv)
+
+theorem twoPointChange :
+    @PreconnectedSpace Bool ⊤ ∧ ¬ @PreconnectedSpace Bool ⊥ := by
+  constructor
+  · let _ : TopologicalSpace Bool := ⊤
+    exact (indiscreteIsConnected (X := Bool)).toPreconnectedSpace
+  · let _ : TopologicalSpace Bool := ⊥
+    intro h
+    have hc : IsClopen ({true} : Set Bool) :=
+      ⟨isClosed_discrete _, isOpen_discrete _⟩
+    rcases (noClopenCut.mp h _ hc) with h₀ | h₁
+    · exact Set.singleton_nonempty true |>.ne_empty h₀
+    · have : false ∈ ({true} : Set Bool) := h₁.symm ▸ mem_univ false
+      simp at this
+
+/-!
+Exercise. A sequence of connected sets has each term meeting its
+successor. Prove that the union is connected.
+
+Hint. Start with the side containing the zeroth term.
+
+Solution. Every term lies entirely on one side of a proposed
+separation. An intersection point forces consecutive terms to use
+the same side. Induction puts them all there, leaving the other
+piece empty. The first term witnesses nonemptiness.
+-/
+
+theorem connectedChain (A : ℕ → Set X) (ha : ∀ n, IsConnected (A n))
+    (h : ∀ n, (A n ∩ A (n + 1)).Nonempty) : IsConnected (⋃ n, A n) :=
+  IsConnected.iUnion_of_chain ha h
+
+/-!
+Exercise. Adjoin to a connected set B a family of connected sets,
+each meeting B. Show that the resulting union is connected.
+
+Hint. Work with the enlarged pieces B ∪ Aᵢ.
+
+Solution. Each enlarged piece is connected because the two original
+pieces share a point. Every point of B belongs to every enlarged
+piece, so the common point criterion applies. If the index type is
+empty we are left with B alone.
+-/
+
+theorem connectedWithBase {ι : Type*} (A : ι → Set X) {B : Set X}
+    (hb : IsConnected B) (ha : ∀ i, IsConnected (A i))
+    (h : ∀ i, (B ∩ A i).Nonempty) : IsConnected (B ∪ ⋃ i, A i) := by
+  cases isEmpty_or_nonempty ι with
+  | inl he => simp [hb]
+  | inr hn =>
+    obtain ⟨b, hbb⟩ := hb.nonempty
+    rw [union_iUnion]
+    exact connectedStar (x := b) (fun _ ↦ Or.inl hbb) fun i ↦ hb.union (h i) (ha i)
+
+/-!
+Exercise. Prove connectedness of an infinite set with the cofinite
+topology. Its nonempty open sets have finite complements.
+
+Hint. Two finite complements cannot cover the whole infinite set.
+
+Solution. If a clopen set and its complement are both nonempty,
+both are open. Apply the cofinite condition to each to see that
+both are finite. Their union would make the whole space finite.
+Thus the clopen test applies, and infinitude supplies a point.
+-/
+
+theorem cofiniteConnected [Infinite X]
+    (h : ∀ U : Set X, IsOpen U → U.Nonempty → Uᶜ.Finite) : ConnectedSpace X := by
+  refine ConnectedSpace.mk (toPreconnectedSpace := noClopenCut.mpr ?_) inferInstance
+  intro U hu
+  rcases U.eq_empty_or_nonempty with h₀ | h₀
+  · exact Or.inl h₀
+  rcases Uᶜ.eq_empty_or_nonempty with h₁ | h₁
+  · exact Or.inr (compl_empty_iff.mp h₁)
+  have hc := h U hu.isOpen h₀
+  have hf : U.Finite := by simpa using h Uᶜ hu.isClosed.isOpen_compl h₁
+  exact False.elim (Set.infinite_univ (by simpa using hf.union hc))
+
+/-!
+Exercise. A space is totally disconnected if every preconnected
+subset has at most one point. Prove this for discrete spaces and
+decide the converse.
+
+Hint. In a discrete space the singleton of any chosen point is
+clopen. Compare the rational example.
+
+Solution. A preconnected subset containing x cannot meet the
+complement of the clopen singleton of x. Conversely the rationals
+are totally disconnected, but no rational singleton is open.
+Indeed, a singleton is compact, and every compact rational subset
+has empty interior. Its real image is closed and cannot contain
+a rational interval whose real closure contains irrational points.
+-/
+
+theorem discretePieces [DiscreteTopology X] {S : Set X} (hs : IsPreconnected S) :
+    S.Subsingleton :=
+  hs.subsingleton
+
+theorem rationalConverse : TotallyDisconnectedSpace ℚ ∧
+    ∀ q : ℚ, connectedComponent q = {q} ∧ ¬ IsOpen (connectedComponent q) := by
+  refine ⟨inferInstance, fun q ↦ ?_⟩
+  rw [connectedComponent_eq_singleton]
+  refine ⟨rfl, fun h ↦ (Set.singleton_nonempty q).ne_empty ?_⟩
+  exact h.interior_eq.symm.trans (Rat.interior_compact_eq_empty isCompact_singleton)
+
+/-!
+Workshop. Let a connected set C meet both A and its complement.
+Must it meet the frontier of A?
+
+Hint. Describe the complement of the frontier by two open sets.
+
+Solution. A point outside the frontier lies in the interior of A
+or of its complement. Those interiors are disjoint. If C missed
+the frontier, it would therefore lie in one of them. Either choice
+contradicts one of our two witnesses.
+
+Scope. These criteria concern arbitrary topological spaces. The
+real examples use order completeness and the rational examples
+use the usual subspace topology.
+-/
+
+theorem crossFrontier {C A : Set X} (hc : IsConnected C) (ha : (C ∩ A).Nonempty)
+    (hb : (C ∩ Aᶜ).Nonempty) : (C ∩ frontier A).Nonempty := by
+  by_contra hn
+  have hu : C ⊆ interior A ∪ interior Aᶜ := by
+    rw [← compl_frontier_eq_union_interior]
+    exact fun x hx hx' ↦ hn ⟨x, hx, hx'⟩
+  have hd : Disjoint (interior A) (interior Aᶜ) :=
+    Set.disjoint_left.mpr fun _ hx hy ↦ interior_subset hy (interior_subset hx)
+  rcases chooseSide isOpen_interior isOpen_interior hd hu hc.isPreconnected with hl | hr
+  · obtain ⟨x, hx, hxc⟩ := hb
+    exact hxc (interior_subset (hl hx))
+  · obtain ⟨x, hx, hxa⟩ := ha
+    exact interior_subset (hr hx) hxa
+
+end Separations
+
+/-!
+## 13. Products, fibers and components
+
+We now combine the separation test with the common point, closure
+and continuous image theorems from Chapter 3. Read the product
+construction first if you want to understand the role of a basic
+neighborhood in an infinite product.
+
+Theorem. A product of two connected spaces is connected. Iterating
+this fact gives any finite product.
+
+Proof. Fix a horizontal copy of the first factor. Each vertical
+copy of the second factor meets that copy at exactly one point.
+The connected union with a base from Chapter 12 therefore gives
+the entire product. Nonemptiness follows by pairing any two points.
+-/
+
+section Frames
+
+variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+
+theorem binaryConnectedProduct [ConnectedSpace X] [ConnectedSpace Y] :
+    ConnectedSpace (X × Y) := by
+  apply connectedSpace_iff_univ.mpr
+  simpa using (isConnected_univ (α := X)).prod (isConnected_univ (α := Y))
+
+/-!
+Exercise. Delete the rectangle A × B from a product of connected
+spaces, where both A and B omit at least one point. Prove that the
+remainder is connected without imposing any conditions on the
+boundaries of A and B.
+
+Hint. Choose a safe column x₀ and a safe row y₀. Join each surviving
+point to their intersection using a pair of whole coordinate slices.
+
+Solution. If the first coordinate x lies outside A, take the column
+at x and the row at y₀. Otherwise the second coordinate y must lie
+outside B, so take the row at y and the column at x₀. In either
+case both slices survive the deletion. Their union is connected
+because they meet. Each such union contains the chosen base point,
+so another common point argument finishes the proof.
+-/
+
+theorem removeRectangle [ConnectedSpace X] [ConnectedSpace Y]
+    {A : Set X} {B : Set Y} {a : X} {b : Y} (ha : a ∉ A) (hb : b ∉ B) :
+    IsConnected (A ×ˢ B)ᶜ := by
+  have column (x : X) : IsConnected ({x} ×ˢ (univ : Set Y)) :=
+    isConnected_singleton.prod isConnected_univ
+  have row (y : Y) : IsConnected ((univ : Set X) ×ˢ {y}) :=
+    isConnected_univ.prod isConnected_singleton
+  refine ⟨⟨(a, b), fun h ↦ ha h.1⟩, isPreconnected_of_forall (a, b) ?_⟩
+  rintro ⟨x, y⟩ hxy
+  by_cases hx : x ∈ A
+  · have hy : y ∉ B := fun h ↦ hxy ⟨hx, h⟩
+    have hc := IsConnected.union (s := {a} ×ˢ (univ : Set Y))
+      (t := (univ : Set X) ×ˢ {y}) ⟨(a, y), ⟨rfl, trivial⟩, ⟨trivial, rfl⟩⟩ (column a) (row y)
+    refine ⟨_, ?_, Or.inl ⟨rfl, trivial⟩, Or.inr ⟨trivial, rfl⟩, hc.isPreconnected⟩
+    rintro ⟨s,t⟩ (⟨rfl, _⟩ | ⟨_, rfl⟩) hs
+    · exact ha hs.1
+    · exact hy hs.2
+  · have hc := IsConnected.union (s := {x} ×ˢ (univ : Set Y))
+      (t := (univ : Set X) ×ˢ {b}) ⟨(x, b), ⟨rfl, trivial⟩, ⟨trivial, rfl⟩⟩ (column x) (row b)
+    refine ⟨_, ?_, Or.inr ⟨trivial, rfl⟩, Or.inl ⟨rfl, trivial⟩, hc.isPreconnected⟩
+    rintro ⟨s,t⟩ (⟨rfl, _⟩ | ⟨_, rfl⟩) hs
+    · exact hx hs.1
+    · exact hb hs.2
+
+/-!
+Exercise. A quotient map q has connected fibers, and its target
+is preconnected. Prove that the source is preconnected.
+
+Hint. A fiber must lie entirely inside or entirely outside any
+clopen set. Express this as a preimage equality.
+
+Solution. If one point of a fiber belongs to U, a clopen subset of
+the source, the whole fiber belongs to U by the separation test.
+Hence pulling back the image of U gives precisely U. The quotient
+topology detects openness and closedness by preimages, so the image
+is clopen. It is empty or the whole target. Its preimage then has
+the same alternative. If the target is inhabited, surjectivity
+also makes the source inhabited.
+-/
+
+omit [TopologicalSpace Y] in
+theorem clopenSaturation {q : X → Y} {U : Set X} (hu : IsClopen U)
+    (hf : ∀ y, IsPreconnected (q ⁻¹' {y})) : q ⁻¹' (q '' U) = U := by
+  apply Subset.antisymm _ (subset_preimage_image q U)
+  rintro x ⟨z, hz, he⟩
+  exact (hf (q x)).subset_isClopen hu ⟨z, he, hz⟩ rfl
+
+theorem connectedQuotientSource [PreconnectedSpace Y] {q : X → Y}
+    (hq : IsQuotientMap q) (hf : ∀ y, IsPreconnected (q ⁻¹' {y})) : PreconnectedSpace X := by
+  apply noClopenCut.mpr
+  intro U hu
+  have hsat := clopenSaturation hu hf
+  have hi : IsClopen (q '' U) := by
+    constructor
+    · rw [← hq.isCoinducing.isClosed_preimage, hsat]
+      exact hu.isClosed
+    · rw [← hq.isCoinducing.isOpen_preimage, hsat]
+      exact hu.isOpen
+  rw [← hsat]
+  rcases isClopen_iff.mp hi with he | he <;> simp [he]
+
+end Frames
+
+/-!
+Workshop. Let each coordinate space be connected and fix a point a
+in the product. For a finite set K of indices, allow the coordinates
+in K to vary freely, fixing all others at a. Show that each such
+face is connected, their union is connected and its closure fills
+the product. Deduce connectedness of the product.
+
+Hint. Finite changes suffice to reach an arbitrary basic neighborhood
+of any target point.
+
+Solution. A face is a product of whole spaces and singletons. To see
+why such products are connected, suppose two points of a product
+of connected subsets lie on opposite sides of a separation. An
+open neighborhood of the first side imposes only finitely many
+coordinate tests at the first point. Starting at the second point,
+copy the first point on those coordinates one by one. Each change
+takes place in a connected coordinate slice, so it cannot change
+sides. Yet the last point passes every required test. This proves
+the face assertion even for an arbitrary set of free indices.
+
+Every finite face contains a, which proves the union assertion.
+Given a neighborhood of x, agree with x on a finite set of tested
+coordinates and with a elsewhere. This witnesses that x belongs
+to the closure of the union. Taking a closure preserves connectedness.
+An arbitrary product of inhabited spaces has a base point by choice.
+-/
+
+section FiniteChanges
+
+variable {ι : Type*} {Z : ι → Type*} [∀ i, TopologicalSpace (Z i)]
+
+open Classical in
+noncomputable def faceAt (a : ∀ i, Z i) (K : Finset ι) : Set (∀ i, Z i) :=
+  Set.pi univ (fun i ↦ if i ∈ K then univ else {a i})
+
+theorem connectedFace [∀ i, ConnectedSpace (Z i)] (a : ∀ i, Z i) (K : Finset ι) :
+    IsConnected (faceAt a K) := by
+  classical
+  apply isConnected_univ_pi.mpr
+  intro i
+  by_cases h : i ∈ K
+  · simpa only [ite_eq_left h] using (isConnected_univ (α := Z i))
+  · simpa only [ite_eq_right h] using (isConnected_singleton (x := a i))
+
+theorem connectedChanges [∀ i, ConnectedSpace (Z i)] (a : ∀ i, Z i) :
+    IsConnected (⋃ K : Finset ι, faceAt a K) := by
+  classical
+  apply connectedStar (x := a) _ (connectedFace a)
+  intro K i _
+  by_cases h : i ∈ K <;> simp [h]
+
+theorem denseChanges (a : ∀ i, Z i) :
+    closure (⋃ K : Finset ι, faceAt a K) = univ := by
+  classical
+  apply eq_univ_of_forall
+  intro x
+  rw [mem_closure_iff]
+  intro U ho hx
+  obtain ⟨K, hK⟩ := exists_finset_piecewise_mem_of_mem_nhds (ho.mem_nhds hx) a
+  refine ⟨_, hK, mem_iUnion.mpr ⟨K, ?_⟩⟩
+  intro i _
+  by_cases h : i ∈ K <;> simp [h, Finset.piecewise]
+
+theorem allConnectedProducts [∀ i, ConnectedSpace (Z i)] :
+    ConnectedSpace (∀ i, Z i) := by
+  let a : ∀ i, Z i := fun i ↦ Classical.choice inferInstance
+  apply connectedSpace_iff_univ.mpr
+  rw [← denseChanges a]
+  exact (connectedChanges a).closure
+
+end FiniteChanges
+
+/-!
+Example. Real sequences are connected in the product topology.
+Taking zero as the base sequence, sequences with only finitely
+many nonzero entries form a connected dense subset. In particular
+there is no requirement that a sequence in the full product be
+bounded.
+
+Scope. These faces use the product topology. An open neighborhood
+in the box topology may constrain every coordinate simultaneously.
+The argument using finitely many tests would no longer apply.
+-/
+
+theorem sequenceProduct :
+    let S := ⋃ K : Finset ℕ, faceAt (fun _ : ℕ ↦ (0 : ℝ)) K
+    IsConnected S ∧ closure S = univ ∧ ConnectedSpace (ℕ → ℝ) :=
+  ⟨connectedChanges _, denseChanges _, allConnectedProducts⟩
+
+/-!
+## 14. Intermediate values and paths
+
+An ordered subset is order convex if, along with any two points, it
+contains every point between them. A linear continuum is a nontrivial
+densely ordered set with least upper bounds for every nonempty
+bounded above subset.
+
+Theorem. In a linear continuum with the order topology, preconnected
+sets are exactly the order convex sets. This includes the whole
+line, intervals of every endpoint type and rays. In particular
+the real line is connected.
+
+Proof. A missing intermediate point gives two disjoint open rays
+which separate the set. Conversely, if two points lie on opposite
+sides of a separation of an order convex set, the entire closed
+interval between them is in the set. Consider the supremum of the
+points on the left side in this interval. If it lies on the right
+side, an open interval about it misses the left side, giving a
+smaller upper bound. If it lies on the left side, it is strictly
+below the right endpoint, and density and openness supply a larger
+point on the left side. Both alternatives fail.
+-/
+
+theorem orderConvexTest {L : Type*} [ConditionallyCompleteLinearOrder L]
+    [TopologicalSpace L] [OrderTopology L] [DenselyOrdered L] (S : Set L) :
+    IsPreconnected S ↔ S.OrdConnected :=
+  isPreconnected_iff_ordConnected
+
+theorem realIntervals : ConnectedSpace ℝ ∧
+    ∀ S : Set ℝ, S.OrdConnected → IsPreconnected S :=
+  ⟨inferInstance, fun S ↦ (orderConvexTest S).mpr⟩
+
+/-!
+Theorem. Let f be continuous on a preconnected set S with values
+in a linearly ordered space carrying its order topology. Every
+value between f(a) and f(b), for a and b in S, is attained on S.
+
+Proof. A missed intermediate value would put f(a) and f(b) on
+opposite sides of two disjoint open rays covering the image.
+The image is preconnected by continuity, so this is impossible.
+The order of the endpoints can be exchanged freely.
+-/
+
+theorem betweenValues {X L : Type*} [TopologicalSpace X] [LinearOrder L]
+    [TopologicalSpace L] [OrderTopology L] {S : Set X} {a b : X} {f : X → L}
+    (hs : IsPreconnected S) (ha : a ∈ S) (hb : b ∈ S) (hf : ContinuousOn f S) :
+    Icc (f a) (f b) ⊆ f '' S :=
+  hs.intermediate_value ha hb hf
+
+/-!
+Exercise. Prove a continuous self-map of the closed unit interval
+has a fixed point. Decide what happens on the interval with the
+right endpoint removed and on the open interval.
+
+Hint. Compare the function with the identity at the endpoints.
+For the other domains try moving halfway toward the missing endpoint.
+
+Solution. At zero the function is at least the identity. At one
+it is at most the identity. The continuous difference must vanish
+somewhere between them. On either smaller domain, the average of
+x and one is strictly between x and one. It stays in the domain
+and never fixes x.
+-/
+
+theorem intervalFixedPoint {f : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 1))
+    (hm : MapsTo f (Icc 0 1) (Icc 0 1)) : ∃ x ∈ Icc (0 : ℝ) 1, f x = x :=
+  isPreconnected_Icc.intermediate_value₂
+    (right_mem_Icc.mpr zero_le_one) (left_mem_Icc.mpr zero_le_one) hf continuousOn_id
+    (hm (right_mem_Icc.mpr zero_le_one)).2 (hm (left_mem_Icc.mpr zero_le_one)).1
+
+theorem moveTowardOne :
+    ∃ f : ℝ → ℝ, Continuous f ∧ MapsTo f (Ico 0 1) (Ico 0 1) ∧
+      MapsTo f (Ioo 0 1) (Ioo 0 1) ∧ ∀ x < 1, f x ≠ x := by
+  refine ⟨fun x ↦ (x + 1) / 2, (continuous_id.add continuous_const).div_const _, ?_, ?_, ?_⟩
+  · intro x hx
+    exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  · intro x hx
+    exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  · intro x hx he
+    linarith
+
+/-!
+A path from a to b is a continuous map from the closed unit
+interval taking zero to a and one to b. A set is path connected
+if it is inhabited and any two points in it are joined by a path
+remaining in the set.
+
+Theorem. Every path connected set is connected.
+
+Proof. If a separation existed, join points on opposite sides by
+a path. Its image is connected, being a continuous image of an
+interval, and meets both pieces. This contradicts the separation.
+-/
+
+theorem pathsGiveConnectedness {X : Type*} [TopologicalSpace X] {S : Set X}
+    (hs : IsPathConnected S) : IsConnected S :=
+  hs.isConnected
+
+/-!
+Example. In a real normed vector space, open balls of positive
+radius and closed balls of nonnegative radius are path connected.
+
+Proof. For endpoints u and v use the segment (1−t)u + tv. At a
+parameter t between zero and one, distance from the center is at
+most the same weighted average of endpoint distances, by the
+triangle inequality and homogeneity of the norm. This preserves
+both the weak and strict bounds. The center supplies a point.
+-/
+
+section Geometry
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+theorem ballPaths (x : E) {r : ℝ} (hr : 0 < r) : IsPathConnected (Metric.ball x r) :=
+  Metric.isPathConnected_ball hr
+
+theorem closedBallPaths (x : E) {r : ℝ} (hr : 0 ≤ r) :
+    IsPathConnected (Metric.closedBall x r) :=
+  Metric.isPathConnected_closedBall hr
+
+/-!
+Example. In real dimension greater than one, removing a point
+leaves a path connected set. The sphere of any positive radius is
+also path connected.
+
+Proof. For points u and v off the deleted point, the segment works
+unless it meets that point. In this case choose w off the line
+through u and v, which is possible by the dimension hypothesis.
+Neither segment through w can hit the deleted point, since either
+would then lie in the original line. For a sphere centered at c,
+take paths in the space punctured at c and project a point y
+radially to c + r(y−c)/‖y−c‖. The denominator never vanishes.
+The projection fixes the sphere and therefore the two endpoints.
+When the radius is zero the sphere is a singleton instead.
+-/
+
+theorem puncturedPaths (hd : 1 < Module.rank ℝ E) (x : E) : IsPathConnected {x}ᶜ :=
+  isPathConnected_compl_singleton_of_one_lt_rank hd x
+
+theorem spherePaths (hd : 1 < Module.rank ℝ E) (x : E) {r : ℝ} (hr : 0 ≤ r) :
+    IsPathConnected (Metric.sphere x r) :=
+  isPathConnected_sphere hd x hr
+
+/-!
+Exercise. Show that a continuous real-valued function on a unit
+circle takes equal values at some antipodal pair.
+
+Hint. Compare the function with its composition with negation.
+
+Solution. Start at any unit vector x. The comparison at −x reverses
+the comparison at x because double negation is the identity.
+Both points lie on the sphere and the sphere is connected. Apply
+the intermediate value argument to the difference. We formulate
+the result for any normed real space of dimension greater than one.
+-/
+
+theorem antipodalValues (hd : 1 < Module.rank ℝ E)
+    {f : E → ℝ} (hf : ContinuousOn f (Metric.sphere 0 1)) :
+    ∃ x ∈ Metric.sphere (0 : E) 1, f x = f (-x) := by
+  have hc := (spherePaths hd (0 : E) zero_le_one).isConnected
+  have hm : MapsTo (fun x : E ↦ -x) (Metric.sphere 0 1) (Metric.sphere 0 1) := by
+    intro x hx
+    simpa [Metric.mem_sphere] using hx
+  have hg := hf.comp continuous_neg.continuousOn hm
+  obtain ⟨x, hx⟩ := hc.nonempty
+  rcases le_total (f x) (f (-x)) with h | h
+  · exact hc.isPreconnected.intermediate_value₂ hx (hm hx) hf hg h
+      (by simpa [Function.comp_def] using h)
+  · exact hc.isPreconnected.intermediate_value₂ (hm hx) hx hf hg
+      (by simpa [Function.comp_def] using h) h
+
+end Geometry
+
+/-!
+Workshop. Remove any countable set of points from the plane. Show
+that the remaining set is path connected.
+
+Hint. Vary the middle vertex of a broken line in a direction
+transverse to the segment through the two endpoints.
+
+Solution. The plane is uncountable, so some point survives. Fix
+distinct surviving points a and b and let m be their midpoint.
+Let w be independent of b−a. For each real t use m + tw as the
+middle vertex. Two distinct choices give first segments meeting
+only at a. Thus each forbidden point rules out at most one t for
+the first segment. The same count for the last segment uses b.
+The union of these two countable exceptional sets misses some t.
+Concatenate the two remaining segments. For equal endpoints use
+a constant path.
+
+Scope. Dimension greater than one supplies the transverse vector.
+Separating the line by deleting its origin shows exactly why the
+statement needs a dimension assumption.
+-/
+
+theorem avoidCountable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (hd : 1 < Module.rank ℝ E) {S : Set E} (hs : S.Countable) :
+    IsPathConnected Sᶜ :=
+  hs.isPathConnected_compl_of_one_lt_rank hd
+
+theorem planeDetour {A : Set (ℝ × ℝ)} (ha : A.Countable) : IsPathConnected Aᶜ := by
+  apply avoidCountable _ ha
+  rw [rank_prod', Module.rank_self, one_add_one_eq_two]
+  exact Cardinal.one_lt_two
+
+/-!
+## 15. Components and their neighborhoods
+
+Two points belong to the same component if some connected set
+contains both. The component C(x) is the union of all connected
+sets containing x. The path component P(x) consists of all endpoints
+that can be joined to x by a path.
+
+Theorem. Sharing a component is an equivalence relation. Components
+are connected, disjoint unless equal and cover the space. Any
+connected subset lies in the component of each of its points.
+
+Proof. Singletons give reflexivity. Exchanging the named points
+gives symmetry. For transitivity take the union of two witnessing
+connected sets meeting at the shared point. Every set in the
+definition of C(x) contains x, so the common point criterion
+makes C(x) connected. Any connected set containing x belongs to
+that union by definition. Thus intersecting components each lie
+in the component of the intersection point and all three are
+equal. Each x lies in C(x), proving coverage.
+-/
+
+section Components
+
+variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+
+theorem componentRelation : Equivalence (fun x y : X ↦ y ∈ connectedComponent x) := by
+  refine ⟨fun _ ↦ mem_connectedComponent, ?_, ?_⟩
+  · intro x y h
+    rw [← connectedComponent_eq h]
+    exact mem_connectedComponent
+  · intro x y z h h'
+    rw [connectedComponent_eq h]
+    exact h'
+
+theorem componentPartition (x y : X) :
+    IsConnected (connectedComponent x) ∧
+      (connectedComponent x = connectedComponent y ∨
+       Disjoint (connectedComponent x) (connectedComponent y)) :=
+  ⟨isConnected_connectedComponent, or_iff_not_imp_left.mpr connectedComponent_disjoint⟩
+
+theorem componentCoverage : (⋃ x : X, connectedComponent x) = univ :=
+  eq_univ_of_forall fun x ↦ mem_iUnion.mpr ⟨x, mem_connectedComponent⟩
+
+theorem componentMaximal {S : Set X} {x : X} (hs : IsConnected S) (hx : x ∈ S) :
+    S ⊆ connectedComponent x :=
+  hs.subset_connectedComponent hx
+
+/-!
+Theorem. Joining by paths is also an equivalence relation. Path
+components partition the space into path connected sets, and a
+path connected subset lies in the path component of any of its
+points.
+
+Proof. Use a constant path, reverse the parameter, and concatenate
+paths on the two halves of the unit interval. The joining point
+gives continuity at the seam. Every point on a path starting at x
+belongs to P(x), since restricting the path to its initial segment
+and rescaling the parameter produces a path to that point. Hence
+the witnessing paths stay inside P(x). Joining two points through
+x proves path connectedness. The equivalence relation gives the
+remaining partition claims, and a path inside a subset is still
+a path in the ambient space.
+-/
+
+theorem pathRelation : Equivalence (Joined (X := X)) :=
+  ⟨Joined.refl, fun h ↦ h.symm, fun h k ↦ h.trans k⟩
+
+theorem pathPartition (x y : X) :
+    IsPathConnected (pathComponent x) ∧
+      (pathComponent x = pathComponent y ∨ Disjoint (pathComponent x) (pathComponent y)) := by
+  refine ⟨isPathConnected_pathComponent, or_iff_not_imp_left.mpr ?_⟩
+  intro hn
+  exact Set.disjoint_left.mpr fun _ h h' ↦
+    hn ((pathComponent_congr h).symm.trans (pathComponent_congr h'))
+
+theorem pathCoverage : (⋃ x : X, pathComponent x) = univ :=
+  eq_univ_of_forall fun x ↦ mem_iUnion.mpr ⟨x, mem_pathComponent_self x⟩
+
+theorem pathMaximal {S : Set X} {x : X} (hs : IsPathConnected S) (hx : x ∈ S) :
+    S ⊆ pathComponent x :=
+  hs.subset_pathComponent hx
+
+/-!
+Corollary. Components are closed. With finitely many distinct
+components, each is open as well.
+
+Proof. The closure of C(x) is connected and contains x. Maximality
+forces it into C(x), giving closedness. The complement of C(x)
+is the union of all other components. When there are just finitely
+many, this union is closed.
+-/
+
+theorem componentsClosed (x : X) : IsClosed (connectedComponent x) := by
+  apply isClosed_of_closure_subset
+  exact componentMaximal isConnected_connectedComponent.closure
+    (subset_closure mem_connectedComponent)
+
+theorem finiteComponentsOpen (x : X)
+    (h : (Set.range (connectedComponent (α := X))).Finite) : IsOpen (connectedComponent x) := by
+  let F := Set.range (connectedComponent (α := X)) \ {connectedComponent x}
+  have he : (connectedComponent x)ᶜ = ⋃₀ F := by
+    ext y
+    constructor
+    · intro hy
+      refine mem_sUnion.mpr ⟨connectedComponent y, ⟨⟨y, rfl⟩, ?_⟩, mem_connectedComponent⟩
+      intro heq
+      exact hy ((show connectedComponent y = connectedComponent x from heq) ▸
+        (mem_connectedComponent (x := y)))
+    · intro hy
+      obtain ⟨S, ⟨⟨z, rfl⟩, hn⟩, hz⟩ := mem_sUnion.mp hy
+      exact fun hx ↦ hn ((connectedComponent_eq hz).trans (connectedComponent_eq hx).symm)
+  rw [← isClosed_compl_iff, he]
+  apply Set.Finite.isClosed_sUnion (h.sdiff)
+  rintro S ⟨⟨z, rfl⟩, _⟩
+  exact componentsClosed z
+
+/-!
+A space is locally connected if every neighborhood of each point
+contains a connected open neighborhood of that point. Local path
+connectedness uses path connected neighborhoods instead. Components
+inside an open set U are computed using only connected subsets
+of U, and likewise for path components.
+
+Theorem. Local connectedness is equivalent to openness of all
+components inside every open set. The same test with paths
+characterizes local path connectedness.
+
+Proof. For a point y of a component of U, choose a connected open
+neighborhood inside U. Maximality puts it in the component of y,
+so that component is open. Conversely shrink a neighborhood first
+to an open set U, then to the component of the point inside U.
+It is connected and open as required. The argument for paths
+uses the path version of maximality at both steps.
+-/
+
+theorem localComponentTest : LocallyConnectedSpace X ↔
+    ∀ U : Set X, IsOpen U → ∀ x ∈ U, IsOpen (connectedComponentIn U x) :=
+  locallyConnectedSpace_iff_connectedComponentIn_open
+
+theorem localPathTest : LocallyPathConnectedSpace X ↔
+    ∀ (x : X) (U : Set X), IsOpen U → IsOpen (pathComponentIn U x) :=
+  locallyPathConnectedSpace_iff_isOpen_pathComponentIn
+
+/-!
+Theorem. The path component of x lies in C(x). Under local path
+connectedness they coincide.
+
+Proof. P(x) is path connected, hence connected, so it lies in C(x).
+Local path connectedness makes every path component open. The
+complement of P(x) is a union of such components, so P(x) is
+clopen. Since it meets C(x), it contains C(x).
+-/
+
+theorem pathInsideComponent (x : X) : pathComponent x ⊆ connectedComponent x :=
+  componentMaximal isPathConnected_pathComponent.isConnected (mem_pathComponent_self x)
+
+theorem sameComponents [LocallyPathConnectedSpace X] (x : X) :
+    pathComponent x = connectedComponent x :=
+  pathComponent_eq_connectedComponent x
+
+/-!
+Exercise. Prove that any open connected set in a locally path
+connected space is path connected. Apply this to open connected
+subsets of the real plane.
+
+Hint. Use the criterion inside the open subset with its own topology.
+
+Solution. Open subsets inherit local path connectedness because
+every relative open neighborhood is open in the ambient space.
+There is just one component, hence just one path component. The
+plane has a basis of open balls, which are path connected by the
+segment argument.
+-/
+
+theorem openPaths [LocallyPathConnectedSpace X] {U : Set X} (ho : IsOpen U)
+    (hc : IsConnected U) : IsPathConnected U :=
+  ho.isConnected_iff_isPathConnected.mp hc
+
+theorem planeOpenPaths {U : Set (ℝ × ℝ)} (ho : IsOpen U) (hc : IsConnected U) :
+    IsPathConnected U :=
+  openPaths ho hc
+
+/-!
+Exercise. Suppose every neighborhood of each point contains a
+connected subset which itself contains a neighborhood of the
+point. Prove local connectedness.
+
+Hint. A set containing a neighborhood is already a neighborhood.
+
+Solution. Given an open set and one of its components, apply the
+hypothesis at each point of that component. The connected subset
+must lie in the same component and contains a neighborhood of the
+point. The component is therefore open, proving the criterion.
+-/
+
+theorem weakToLocal
+    (h : ∀ (x : X) (U : Set X), U ∈ 𝓝 x →
+      ∃ V ⊆ U, IsConnected V ∧ ∃ W ∈ 𝓝 x, W ⊆ V) : LocallyConnectedSpace X := by
+  apply locallyConnectedSpace_iff_connected_subsets.mpr
+  intro x U hu
+  obtain ⟨V, hv, hc, W, hw, hsub⟩ := h x U hu
+  exact ⟨V, mem_of_superset hw hsub, hc.isPreconnected, hv⟩
+
+/-!
+Exercise. Pass local connectedness through a quotient map.
+
+Hint. Pull a component of an open set back to the source.
+
+Solution. The preimage of the open set is open. Every component
+of this preimage maps to a connected subset and is therefore
+entirely over one target component. Consequently the preimage
+of a target component is a union of source components, hence
+open. The quotient topology now makes the target component open.
+-/
+
+theorem quotientLocalConnectedness [LocallyConnectedSpace X] {q : X → Y}
+    (hq : IsQuotientMap q) : LocallyConnectedSpace Y :=
+  hq.isCoinducing.locallyConnectedSpace
+
+end Components
+
+/-!
+Workshop. In a topological group, show that the identity component
+is a normal subgroup. Here multiplication and inversion are
+continuous, and normality means invariance under conjugation by
+every group element.
+
+Hint. Use continuous maps fixing the identity, and use the product
+of the identity component with itself for multiplication.
+
+Solution. The identity belongs to its component. Multiplication maps
+the product of this component with itself to a connected subset
+containing the identity, so the subset stays in the component.
+The same reasoning applies to inversion. For fixed g the map
+sending a to gag⁻¹ is continuous and fixes the identity, hence
+preserves the component. Applying this also with g⁻¹ gives
+invariance.
+
+Scope. No separation axiom is required. The subgroup appearing
+below has the identity component itself as its underlying set.
+-/
+
+theorem identityComponentGroup {G : Type*} [TopologicalSpace G] [Group G]
+    [IsTopologicalGroup G] :
+    ((Subgroup.connectedComponentOfOne G : Subgroup G) : Set G) = connectedComponent 1 :=
+  rfl
+
+theorem normalIdentityComponent {G : Type*} [TopologicalSpace G] [Group G]
+    [IsTopologicalGroup G] : (Subgroup.connectedComponentOfOne G).Normal := by
+  constructor
+  intro n hn g
+  have hc : Continuous (fun x : G ↦ g * x * g⁻¹) :=
+    (continuous_const.mul continuous_id).mul continuous_const
+  have h := hc.mapsTo_connectedComponent 1 (show n ∈ connectedComponent (1 : G) from hn)
+  change g * n * g⁻¹ ∈ connectedComponent (1 : G)
+  simpa using h
 
 end MathBooks.Topology

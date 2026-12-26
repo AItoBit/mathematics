@@ -1,10 +1,13 @@
 -- Adapted and extended proofs from AItoBit/mathematics, third year, differential geometry.
 -- Source revision 18864285e68a6fa27bd9a294659cf79518f14324 (Apache-2.0).
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Implicit
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.LinearAlgebra.CrossProduct
+import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -35,7 +38,8 @@ Reading routes. Follow 1, 3 and 5 for tangent vectors, bending and focusing.
 Follow 2, 3 and 4 for measurements in a surface chart. The workshops connect
 the two routes by checking where information is lost in projection.
 Continue from 1 to 6 for rolling curves or from 2 through 7–10 for
-planes, graph charts and the metrics of quadrics.
+planes, graph charts and the metrics of quadrics. Chapters 11 and 12
+compare curvature formulas, and 13 returns to level surfaces in Chapter 8.
 
 Conventions. Vectors belong to real inner product spaces. The norm is the
 square root of the inner product of a vector with itself. Perpendicular
@@ -752,7 +756,6 @@ noncomputable def cycloid (t : ℝ) : ℝ × ℝ := (t - Real.sin t, 1 - Real.co
 
 theorem cycloid_velocity (t : ℝ) :
     HasDerivAt cycloid (1 - Real.cos t, Real.sin t) t := by
-  unfold cycloid
   simpa using!
     ((hasDerivAt_id t).sub (Real.hasDerivAt_sin t)).prodMk
       ((hasDerivAt_const t (1 : ℝ)).sub (Real.hasDerivAt_cos t))
@@ -956,11 +959,12 @@ theorem plane_distance (v : E) (d : ℝ) (hv : v ≠ 0) :
   have hp : ⟪v, p⟫_ℝ + d = 0 := by
     rw [show p = (-d / ‖v‖ ^ 2) • v from rfl, real_inner_smul_right,
       real_inner_self_eq_norm_sq]
-    field_simp <;> ring
+    field_simp
+    ring
   have hd : ‖p‖ = |d| / ‖v‖ := by
     dsimp [p]
     rw [norm_smul, Real.norm_eq_abs, abs_div, abs_neg, abs_of_nonneg (sq_nonneg ‖v‖)]
-    field_simp <;> ring
+    field_simp
   refine ⟨p, hp, hd, fun q hq => ?_⟩
   rw [hd, div_le_iff₀ hn, mul_comm]
   have he : ⟪v, q⟫_ℝ = -d := by linarith
@@ -1146,14 +1150,14 @@ theorem squared_height_zero (p : Triple) : p 2 ^ 2 = 0 ↔ p 2 = 0 :=
 
 theorem squared_height_derivative_zero {z : ℝ} (hz : z ^ 2 = 0) :
     HasDerivAt (fun x : ℝ => x ^ 2) 0 z := by
-  have h := hasDerivAt_pow 2 z
+  have h := (hasDerivAt_id z).pow 2
   have hz' := sq_eq_zero_iff.mp hz
   simpa [hz'] using! h
 
 theorem critical_height {p : (ℝ × ℝ) × ℝ} (h : p.2 ^ 2 = 0) :
     HasFDerivAt (𝕜 := ℝ) (fun x : (ℝ × ℝ) × ℝ => x.2 ^ 2) 0 p := by
-  simpa [Function.comp_def] using! (squared_height_derivative_zero h).comp_hasFDerivAt
-    (f := @Prod.snd (ℝ × ℝ) ℝ) p (hasFDerivAt_snd (𝕜 := ℝ) (p := p))
+  simpa using! (squared_height_derivative_zero h).comp_hasFDerivAt p
+    (hasFDerivAt_snd (𝕜 := ℝ) (p := p))
 
 theorem flat_chart (p : ℝ × ℝ) :
     HasFDerivAt (fun x : ℝ × ℝ => (x, (0 : ℝ)))
@@ -1440,10 +1444,10 @@ theorem profile_metric (a b : ℝ) {r h C S : ℝ → ℝ} {u v R H σ : ℝ}
     · exact (hc.const_mul (r u)).const_mul a
     · exact (hs.const_mul (r u)).const_mul b
     · exact hasDerivAt_const v (h u)
-  · simp [firstE, Matrix.vec3_dotProduct]
-    <;> ring
-  · simp [firstF, Matrix.vec3_dotProduct]
-    <;> ring
+  · simp [firstE]
+    ring
+  · simp [firstF]
+    ring
   · simp only [firstG, Matrix.vec3_dotProduct, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
     linear_combination a ^ 2 * r u ^ 2 * S v ^ 2 * hσ
@@ -1472,7 +1476,7 @@ theorem elliptic_paraboloid_metric (a b u v : ℝ) :
       ((-1 * a ^ 2 + b ^ 2) * u * 1 * Real.cos v * Real.sin v)
       (u ^ 2 * (a ^ 2 * Real.sin v ^ 2 + b ^ 2 * Real.cos v ^ 2)) := by
   exact profile_metric a b (σ := -1) (H := 2 * u) (hasDerivAt_id u)
-    (by simpa using! hasDerivAt_pow 2 u)
+    (by simpa using! (hasDerivAt_id u).pow 2)
     (by simpa using Real.hasDerivAt_cos v) (Real.hasDerivAt_sin v) (by norm_num)
 
 theorem hyperbolic_paraboloid_metric (a b u v : ℝ) :
@@ -1481,7 +1485,7 @@ theorem hyperbolic_paraboloid_metric (a b u v : ℝ) :
       ((1 * a ^ 2 + b ^ 2) * u * 1 * Real.cosh v * Real.sinh v)
       (u ^ 2 * (a ^ 2 * Real.sinh v ^ 2 + b ^ 2 * Real.cosh v ^ 2)) := by
   exact profile_metric a b (σ := 1) (H := 2 * u) (hasDerivAt_id u)
-    (by simpa using! hasDerivAt_pow 2 u)
+    (by simpa using! (hasDerivAt_id u).pow 2)
     (by simpa using Real.hasDerivAt_cosh v) (Real.hasDerivAt_sinh v) (by norm_num)
 
 theorem hyperboloid_metric (a b c u v : ℝ) :
@@ -1521,6 +1525,480 @@ surface metric wherever the differential has rank two. The formulas
 also evaluate at collapsed parameters and then describe degenerate
 quadratic forms. A single hyperboloid chart with positive c reaches
 only the upper sheet.
+-/
+
+/-!
+## 11. Two measurements of curvature
+
+Read this chapter after 3 and 9. In a regular patch let I be the matrix
+with rows (E,F), (F,G). Choose a unit normal N. Pair it with the second
+derivatives of the patch in the order uu, uv, vv to obtain e,f,g.
+They give the second fundamental form II, with rows (e,f), (f,g).
+The shape operator S is the linear map satisfying I S = II.
+Indeed, differentiating the orthogonality of N to each coordinate
+vector, as in Chapter 3, gives the matrix of the negative normal
+derivative in this basis. We define Gaussian curvature K as the
+determinant of S and mean curvature H as half its trace.
+
+Theorem. Put D = EG − F². When D is nonzero, the shape matrix below
+solves I S = II. Its determinant is (eg − f²)/D, and half its trace is
+(Ge − 2Ff + Eg)/(2D).
+
+Proof. The inverse of I has diagonal entries G/D and E/D, and both
+off-diagonal entries are −F/D. Multiply by II. The products of diagonal
+entries of the resulting matrix minus the products of off-diagonal
+entries have numerator D(eg − f²) over D². For the trace simply add
+the diagonal numerators before dividing by twice D.
+-/
+
+noncomputable def shapeMatrix (E F G e f g : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![(G * e - F * f) / (E * G - F ^ 2), (G * f - F * g) / (E * G - F ^ 2);
+     (E * f - F * e) / (E * G - F ^ 2), (E * g - F * f) / (E * G - F ^ 2)]
+
+noncomputable def gaussian (E F G e f g : ℝ) : ℝ :=
+  (e * g - f ^ 2) / (E * G - F ^ 2)
+
+noncomputable def mean (E F G e f g : ℝ) : ℝ :=
+  (G * e - 2 * F * f + E * g) / (2 * (E * G - F ^ 2))
+
+theorem metric_mul_shape (E F G e f g : ℝ) (h : E * G - F ^ 2 ≠ 0) :
+    !![E, F; F, G] * shapeMatrix E F G e f g = !![e, f; f, g] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, shapeMatrix] <;>
+    rw [← mul_div_assoc, ← mul_div_assoc, ← add_div, div_eq_iff h] <;> ring
+
+theorem shape_determinant (E F G e f g : ℝ) (h : E * G - F ^ 2 ≠ 0) :
+    (shapeMatrix E F G e f g).det = gaussian E F G e f g := by
+  have hm := congrArg Matrix.det (metric_mul_shape E F G e f g h)
+  rw [Matrix.det_mul, Matrix.det_fin_two_of, Matrix.det_fin_two_of, ← pow_two, ← pow_two] at hm
+  rw [gaussian, eq_div_iff h, mul_comm]
+  exact hm
+
+theorem shape_trace (E F G e f g : ℝ) :
+    (shapeMatrix E F G e f g).trace / 2 = mean E F G e f g := by
+  simp only [shapeMatrix, mean, Matrix.trace_fin_two_of, ← add_div, div_div]
+  rw [mul_comm (E * G - F ^ 2) (2 : ℝ)]
+  congr 1
+  ring
+
+/-!
+Exercise. How do the two curvatures change when the normal is reversed?
+Simplify the mean curvature in equal-scale orthogonal coordinates.
+
+Hint. The first form makes no use of the normal.
+
+Solution. The three entries e,f,g change sign together. Their products
+in K keep their signs, whereas the numerator of H reverses. For E = G = λ
+and F = 0, the numerator of H is λ(e + g) and the denominator is 2λ².
+Since λ is positive, H = (e + g)/(2λ).
+-/
+
+theorem gaussian_orientation_reversal (E F G e f g : ℝ) :
+    gaussian E F G (-e) (-f) (-g) = gaussian E F G e f g := by
+  unfold gaussian
+  ring
+
+theorem mean_orientation_reversal (E F G e f g : ℝ) :
+    mean E F G (-e) (-f) (-g) = -mean E F G e f g := by
+  unfold mean
+  ring
+
+theorem isothermal_mean (l e f g : ℝ) :
+    mean l 0 l e f g = (e + g) / (2 * l) := by
+  by_cases h : l = 0
+  · simp [h, mean]
+  · unfold mean
+    field_simp
+    ring
+
+/-!
+Exercise. At the origin of the graph z = axy, compute both curvatures.
+
+Hint. Evaluate the slopes before attempting to normalize the graph normal.
+
+Solution. Both slopes vanish. The two coordinate vectors are horizontal
+unit vectors and we take the upward vertical normal. The pure second
+derivatives of axy vanish and the mixed derivative is a. Thus I is
+the identity and II has zero diagonal with off-diagonal entries a.
+The determinant is −a² and the trace vanishes.
+-/
+
+theorem saddle_slopes (a x y : ℝ) :
+    HasDerivAt (fun s => a * s * y) (a * y) x ∧
+    HasDerivAt (fun s => a * x * s) (a * x) y ∧
+    HasDerivAt (fun t => a * t) a y := by
+  refine ⟨?_, ?_, ?_⟩
+  · simpa using! ((hasDerivAt_id x).const_mul a).mul_const y
+  · simpa using! (hasDerivAt_id y).const_mul (a * x)
+  · simpa using! (hasDerivAt_id y).const_mul a
+
+theorem saddle_origin_curvatures (a : ℝ) :
+    gaussian 1 0 1 0 a 0 = -a ^ 2 ∧ mean 1 0 1 0 a 0 = 0 := by
+  norm_num [gaussian, mean]
+
+/-!
+Workshop. Average the normal curvature over a half turn, starting at an
+arbitrary angle α measured from the first principal direction. Show that
+the result is H. At a nonplanar point with H = 0, find perpendicular
+asymptotic directions, meaning nonzero directions of zero normal curvature.
+
+Hint. Each squared trigonometric factor has period π. For the second
+question work in the orthonormal basis of principal directions.
+
+Solution. Translate the integral to the interval from α to α + π.
+The endpoint terms involving the product of sine and cosine cancel
+because both factors change sign. Thus each square integrates to π/2.
+The average is (k₁ + k₂)/2. When this vanishes, the diagonal vectors
+(1,1) and (1,−1) both give second-form value k₁ + k₂ = 0, and their dot
+product vanishes.
+-/
+
+theorem mean_angular_average_shifted (k₁ k₂ α : ℝ) :
+    (∫ θ in (0 : ℝ)..Real.pi, bending k₁ k₂ (θ + α)) / Real.pi =
+      (k₁ + k₂) / 2 := by
+  rw [intervalIntegral.integral_comp_add_right]
+  unfold bending
+  rw [intervalIntegral.integral_add, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, integral_cos_sq, integral_sin_sq]
+  · simp only [zero_add, add_comm Real.pi α, Real.cos_add_pi, Real.sin_add_pi, neg_mul,
+      mul_neg, neg_neg]
+    field_simp [Real.pi_ne_zero]
+    ring
+  · exact (by fun_prop : Continuous (fun θ => k₁ * Real.cos θ ^ 2)).intervalIntegrable _ _
+  · exact (by fun_prop : Continuous (fun θ => k₂ * Real.sin θ ^ 2)).intervalIntegrable _ _
+
+theorem minimal_asymptotic_directions (k₁ k₂ : ℝ) (h : k₁ + k₂ = 0) :
+    k₁ * (1 : ℝ) ^ 2 + k₂ * (1 : ℝ) ^ 2 = 0 ∧
+    k₁ * (1 : ℝ) ^ 2 + k₂ * (-1 : ℝ) ^ 2 = 0 ∧
+    (![1, 1] : Fin 2 → ℝ) ⬝ᵥ ![1, -1] = 0 := by
+  constructor
+  · simpa using! h
+  · constructor
+    · simpa using! h
+    · norm_num [dotProduct, Fin.sum_univ_two]
+
+/-!
+Scope. The directional calculation assumes a principal orthonormal
+basis. The shape calculation starts with first and second form data
+of a regular chart. It gives no existence claim for arbitrary data.
+-/
+
+/-!
+## 12. The plane in moving coordinates
+
+The second derivatives of a chart generally have tangential and normal
+parts. For each of uu, uv and vv, call the two tangential coefficients
+the Christoffel symbols for that pair. To compute them, pair the second
+derivative with each coordinate vector. Denote the two pairings by p,q.
+
+Lemma. The coefficients x,y are uniquely determined by the two equations
+Ex + Fy = p and Fx + Gy = q whenever D = EG − F² is nonzero.
+
+Proof. Multiply the first equation by G and subtract F times the second
+to obtain Dx = Gp − Fq. Similarly Dy = Eq − Fp. Substitution verifies
+that these expressions give a solution.
+
+Differentiating E,F,G as dot products gives the required right sides.
+For uu they are Eᵤ/2 and Fᵤ − Eᵥ/2. For uv they are Eᵥ/2 and Gᵤ/2.
+For vv they are Fᵥ − Gᵤ/2 and Gᵥ/2. For instance, differentiating F in
+the first direction gives the second uu pairing plus the first uv pairing.
+-/
+
+noncomputable def christoffelPair (E F G p q : ℝ) : ℝ × ℝ :=
+  ((G * p - F * q) / (E * G - F ^ 2), (E * q - F * p) / (E * G - F ^ 2))
+
+noncomputable def christoffel11 (E F G Eu Ev Fu : ℝ) :=
+  christoffelPair E F G (Eu / 2) (Fu - Ev / 2)
+
+noncomputable def christoffel12 (E F G Ev Gu : ℝ) :=
+  christoffelPair E F G (Ev / 2) (Gu / 2)
+
+noncomputable def christoffel22 (E F G Gu Fv Gv : ℝ) :=
+  christoffelPair E F G (Fv - Gu / 2) (Gv / 2)
+
+theorem christoffel_metric_system (E F G p q : ℝ) (h : E * G - F ^ 2 ≠ 0) :
+    let c := christoffelPair E F G p q
+    E * c.1 + F * c.2 = p ∧ F * c.1 + G * c.2 = q := by
+  dsimp [christoffelPair]
+  constructor <;> rw [← mul_div_assoc, ← mul_div_assoc, ← add_div, div_eq_iff h] <;> ring
+
+theorem christoffel_unique (E F G p q x y : ℝ) (h : E * G - F ^ 2 ≠ 0)
+    (hx : E * x + F * y = p) (hy : F * x + G * y = q) :
+    christoffelPair E F G p q = (x, y) := by
+  apply Prod.ext
+  · change (G * p - F * q) / (E * G - F ^ 2) = x
+    apply (div_eq_iff h).mpr
+    rw [← hx, ← hy]
+    ring
+  · change (E * q - F * p) / (E * G - F ^ 2) = y
+    apply (div_eq_iff h).mpr
+    rw [← hx, ← hy]
+    ring
+
+/-!
+Example. For E = G = λ and F = 0, divide each right side by λ since
+the metric is a scalar matrix. The pairs, each over 2λ, have numerators
+(λᵤ,−λᵥ), (λᵥ,λᵤ) and (−λᵤ,λᵥ).
+-/
+
+theorem isothermal_christoffel (l lu lv : ℝ) (hl : l ≠ 0) :
+    christoffel11 l 0 l lu lv 0 = (lu / (2 * l), -lv / (2 * l)) ∧
+    christoffel12 l 0 l lv lu = (lv / (2 * l), lu / (2 * l)) ∧
+    christoffel22 l 0 l lu 0 lv = (-lu / (2 * l), lv / (2 * l)) := by
+  simp [christoffel11, christoffel12, christoffel22, christoffelPair]
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> field_simp <;> ring
+
+/-!
+Workshop. Compute the Christoffel symbols and the intrinsic curvature
+of the plane in Cartesian and polar coordinates.
+
+Hint. Chapter 10 gives the polar metric. Track both the derivative and
+the product of symbols when computing curvature.
+
+Solution. All Cartesian metric derivatives vanish. Thus all three pairs
+are (0,0). In polar coordinates G = r², E = 1 and F = 0. Only the radial
+derivative of G is nonzero. After dividing the second pairing by r² the
+three pairs are (0,0), (0,1/r), (−r,0).
+-/
+
+theorem cartesian_christoffel : christoffelPair 1 0 1 0 0 = (0, 0) := by
+  norm_num [christoffelPair]
+
+theorem polar_christoffel (r : ℝ) (hr : r ≠ 0) :
+    christoffelPair 1 0 (r ^ 2) 0 0 = (0, 0) ∧
+    christoffelPair 1 0 (r ^ 2) 0 r = (0, 1 / r) ∧
+    christoffelPair 1 0 (r ^ 2) (-r) 0 = (-r, 0) := by
+  refine ⟨by simp [christoffelPair], ?_, ?_⟩
+  · apply christoffel_unique _ _ _ _ _ _ _ (by simpa using! pow_ne_zero 2 hr)
+    · ring
+    · field_simp; ring
+  · apply christoffel_unique _ _ _ _ _ _ _ (by simpa using! pow_ne_zero 2 hr)
+    · ring
+    · ring
+
+/-!
+To finish the curvature computation, take a metric du² + r(u)²dv².
+The tangential derivative of the v vector along v has coefficients
+(−rr′,0). Its tangential covariant derivative along u has first
+coefficient −(r′² + rr″). In the reverse order, differentiating the v
+vector along u gives (0,r′/r). Taking its covariant derivative along v
+gives first coefficient (−rr′)(r′/r). Subtract the latter from the former
+and divide by the squared area r². This is the coordinate definition of
+sectional curvature for this metric. Cancellation leaves −r″/r.
+
+Both the constant scale one of Cartesian coordinates and the linear
+scale of polar coordinates have zero second derivative. Thus both
+curvatures vanish. The spherical scale sin u instead has second derivative
+−sin u, giving curvature one away from the poles.
+-/
+
+noncomputable def warpedCurvature (r dr ddr : ℝ) : ℝ :=
+  (-(dr ^ 2 + r * ddr) - (-r * dr) * (dr / r)) / r ^ 2
+
+theorem warped_curvature_formula (r dr ddr : ℝ) (hr : r ≠ 0) :
+    warpedCurvature r dr ddr = -ddr / r := by
+  unfold warpedCurvature
+  field_simp
+  ring
+
+theorem cartesian_plane_flat : warpedCurvature 1 0 0 = 0 := by
+  norm_num [warpedCurvature]
+
+theorem polar_plane_flat (r : ℝ) (hr : r ≠ 0) :
+    warpedCurvature r 1 0 = 0 := by simp [warped_curvature_formula r 1 0 hr]
+
+theorem sphere_warped_curvature (u : ℝ) (hu : Real.sin u ≠ 0) :
+    warpedCurvature (Real.sin u) (Real.cos u) (-Real.sin u) = 1 := by
+  rw [warped_curvature_formula _ _ _ hu, neg_neg, div_self hu]
+
+/-!
+Exercise. In geodesic polar coordinates the metric is dρ² + G dθ².
+Derive the two scalar equations for a geodesic, allowing G to depend on
+both coordinates.
+
+Hint. The mixed derivative occurs twice in the acceleration.
+
+Solution. A geodesic has zero tangential acceleration. Differentiate
+its coordinate velocity times the two basis vectors. This adds to
+(ρ″,θ″) the three tangential pairs weighted by ρ′², 2ρ′θ′ and θ′².
+The first pair is zero, the mixed pair is (0,Gρ/(2G)) and the last
+pair is (−Gρ/2,Gθ/(2G)). Thus ρ″ − Gρ θ′²/2 = 0 and
+θ″ + (Gρ/G)ρ′θ′ + Gθ θ′²/(2G) = 0.
+-/
+
+theorem polar_geodesic_equations (G Gr Gθ r' θ' r'' θ'' : ℝ) (hG : G ≠ 0) :
+    (r'' + (christoffelPair 1 0 G (-Gr / 2) (Gθ / 2)).1 * θ' ^ 2 = 0 ∧
+      θ'' + 2 * (christoffelPair 1 0 G 0 (Gr / 2)).2 * r' * θ' +
+        (christoffelPair 1 0 G (-Gr / 2) (Gθ / 2)).2 * θ' ^ 2 = 0) ↔
+    (r'' - Gr / 2 * θ' ^ 2 = 0 ∧ θ'' + Gr / G * r' * θ' + Gθ / (2 * G) * θ' ^ 2 = 0) := by
+  have h₁ : christoffelPair 1 0 G (-Gr / 2) (Gθ / 2) =
+      (-Gr / 2, Gθ / (2 * G)) := by
+    apply christoffel_unique _ _ _ _ _ _ _ (by simpa using! hG)
+    · ring
+    · field_simp; ring
+  have h₂ : christoffelPair 1 0 G 0 (Gr / 2) = (0, Gr / (2 * G)) := by
+    apply christoffel_unique _ _ _ _ _ _ _ (by simpa using! hG)
+    · ring
+    · field_simp; ring
+  rw [h₁, h₂]
+  simp only [neg_div]
+  have h₃ : 2 * (Gr / (2 * G)) = Gr / G := by ring
+  simp only [sub_eq_add_neg, neg_mul]
+  rw [h₃]
+
+/-!
+Scope. Each coordinate equation is pointwise and uses a nondegenerate
+metric. The polar origin requires another chart. Nonzero symbols by
+themselves do not detect curvature, as the two plane calculations show.
+-/
+
+/-!
+## 13. Turning every kernel vector into a velocity
+
+The level-set lemma in Chapter 8 gave one inclusion. For the reverse
+direction we need regularity of the defining equation, as the squared
+height example demonstrates. Let f be real-valued on a complete real
+normed space X, with strict derivative L at p. Strict differentiability
+means that the linear approximation for f(x) − f(y) has error small
+compared with ‖x − y‖ as both x and y approach p. Assume L is onto.
+Write K for the kernel, the vectors w with Lw = 0.
+
+Theorem. Near p there is a parametrization by K whose derivative at
+the parameter origin is inclusion. Its value at zero is p. Its values
+at small parameters lie on the level, and every sufficiently close
+point of that level is reached.
+
+Proof. The implicit function theorem supplies local coordinates whose
+first coordinate is f and whose second coordinate lies in K. The inverse,
+with first coordinate held fixed at f(p), is the desired parametrization.
+Substitution first into the coordinate map and then into its inverse
+gives the two local assertions below. The derivative of the inverse
+on a displacement (0,w) is w by the choice of kernel coordinates.
+-/
+
+section LevelCharts
+
+open Filter
+open scoped Topology
+
+variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+
+theorem level_chart_preserves_value [CompleteSpace X]
+    {f : X → ℝ} {L : X →L[ℝ] ℝ} {p : X}
+    (hf : HasStrictFDerivAt f L p) (hr : L.toLinearMap.range = ⊤) :
+    ∀ᶠ k : L.toLinearMap.ker in 𝓝 0,
+      f (hf.implicitFunction f L hr (f p) k) = f p := by
+  have h : Tendsto (fun k : L.toLinearMap.ker => (f p, k)) (𝓝 0) (𝓝 (f p, 0)) :=
+    tendsto_const_nhds.prodMk_nhds tendsto_id
+  exact h.eventually (hf.map_implicitFunction_eq hr)
+
+theorem level_chart_recovers_nearby_points [CompleteSpace X]
+    {f : X → ℝ} {L : X →L[ℝ] ℝ} {p : X}
+    (hf : HasStrictFDerivAt f L p) (hr : L.toLinearMap.range = ⊤) :
+    ∀ᶠ x in 𝓝 p, f x = f p →
+      hf.implicitFunction f L hr (f p) (hf.implicitToOpenPartialHomeomorph f L hr x).2 = x := by
+  filter_upwards [hf.eq_implicitFunction hr] with x hx he
+  rwa [he] at hx
+
+/-!
+Exercise. Characterize every possible velocity at p of a curve lying
+locally in this level. Express the resulting affine tangent plane in
+three dimensions.
+
+Hint. A straight line in K need not stay on the original level when
+translated by p. Use the inverse coordinates to bend it back.
+
+Solution. If γ(0) = p and γ stays on the level near zero, the derivative
+of f composed with γ is zero. The chain rule gives Lγ′(0) = 0. For
+the converse, start from w in K. The line t ↦ tw passes through zero in K
+with derivative w. Compose with the level parametrization. The resulting
+curve passes through p and has velocity w since the differential is
+inclusion. Continuity of the line keeps it inside the chart for small t.
+Therefore the affine tangent plane is precisely L(q − p) = 0. In three
+coordinates each partial derivative of f multiplies the corresponding
+coordinate difference.
+-/
+
+theorem regular_level_velocities [CompleteSpace X] {f : X → ℝ} {L : X →L[ℝ] ℝ} {p w : X}
+    (hf : HasStrictFDerivAt f L p) (hr : L.toLinearMap.range = ⊤) :
+    (∃ γ : ℝ → X, γ 0 = p ∧ HasDerivAt γ w 0 ∧
+      ∀ᶠ t in 𝓝 (0 : ℝ), f (γ t) = f p) ↔ L w = 0 := by
+  constructor
+  · rintro ⟨γ, h0, hγ, he⟩
+    have hc : f ∘ γ =ᶠ[𝓝 (0 : ℝ)] (fun _ => f p) := he
+    have hd := (hf.hasFDerivAt.comp_hasDerivAt_of_eq 0 hγ h0.symm).deriv
+    rw [hc.deriv_eq, deriv_const] at hd
+    exact hd.symm
+  · intro hw
+    let v : L.toLinearMap.ker := ⟨w, hw⟩
+    let line : ℝ → L.toLinearMap.ker := fun t => t • v
+    have h0 : line 0 = 0 := zero_smul ℝ v
+    have hl : HasDerivAt line v 0 := by
+      simpa using! (hasDerivAt_id (0 : ℝ)).smul_const v
+    refine ⟨hf.implicitFunction f L hr (f p) ∘ line, ?_, ?_, ?_⟩
+    · rw [Function.comp_apply, h0, hf.implicitFunction_apply_image hr]
+    · exact (hf.to_implicitFunction hr).hasFDerivAt.comp_hasDerivAt_of_eq 0 hl h0.symm
+    · have ht : Tendsto line (𝓝 0) (𝓝 0) := by
+        simpa only [h0] using hl.continuousAt.tendsto
+      exact ht.eventually (level_chart_preserves_value hf hr)
+
+
+
+/-!
+Workshop. Determine the tangent planes of the hyperboloid x² + y² − z² = 1
+at the points of height zero. Prove that each is parallel to the vertical
+axis.
+
+Hint. The derivative of the vertical term vanishes at those base points.
+
+Solution. At (a,b,0) the differential takes (h,k,l) to 2ah + 2bk.
+It sends (a/2,b/2,0) to 1 because a² + b² = 1, hence is onto. Apply
+the preceding tangent criterion and cancel two. At (x,y,z) we obtain
+ax + by = 1. The height is unrestricted, and the vertical direction is
+in the kernel.
+-/
+
+theorem waist_plane (a b x y : ℝ) (h : a ^ 2 + b ^ 2 = 1) :
+    (2 * a * (x - a) + 2 * b * (y - b) = 0 ↔ a * x + b * y = 1) ∧
+    2 * a * (a / 2) + 2 * b * (b / 2) = 1 ∧
+    2 * a * 0 + 2 * b * 0 = 0 := by
+  exact ⟨by constructor <;> intro he <;> nlinarith, by nlinarith, by ring⟩
+
+noncomputable def waistFunctional (a b : ℝ) : Triple →L[ℝ] ℝ :=
+  (2 * a) • (ContinuousLinearMap.proj 0 : Triple →L[ℝ] ℝ) +
+    (2 * b) • (ContinuousLinearMap.proj 1 : Triple →L[ℝ] ℝ)
+
+def waistQuadratic (q : Triple) : ℝ := q 0 ^ 2 + q 1 ^ 2 - q 2 ^ 2
+
+theorem waist_strict_derivative (a b : ℝ) :
+    HasStrictFDerivAt waistQuadratic (waistFunctional a b) ![a,b,0] := by
+  let p : Triple := ![a,b,0]
+  have h (i : Fin 3) := (hasStrictFDerivAt_apply (𝕜 := ℝ) i p).pow 2
+  simpa [p, waistFunctional, two_smul, two_mul] using! ((h 0).add (h 1)).sub (h 2)
+
+theorem waist_tangent (a b : ℝ) (q : Triple) (h : a ^ 2 + b ^ 2 = 1) :
+    (∃ γ : ℝ → Triple, γ 0 = ![a,b,0] ∧ HasDerivAt γ (q - ![a,b,0]) 0 ∧
+      ∀ᶠ t in 𝓝 (0 : ℝ), waistQuadratic (γ t) = 1) ↔ a * q 0 + b * q 1 = 1 := by
+  have hr : (waistFunctional a b).toLinearMap.range = ⊤ := by
+    apply LinearMap.range_eq_top.mpr
+    intro t
+    refine ⟨![t * (a / 2), t * (b / 2), 0], ?_⟩
+    change waistFunctional a b ![t * (a / 2), t * (b / 2), 0] = t
+    simp [waistFunctional]
+    linear_combination t * h
+  have he := regular_level_velocities (w := q - ![a,b,0]) (waist_strict_derivative a b) hr
+  have hp : waistQuadratic ![a,b,0] = 1 := by simp [waistQuadratic, h]
+  rw [hp] at he
+  rw [he]
+  exact (waist_plane a b (q 0) (q 1) h).1
+
+end LevelCharts
+
+/-!
+Scope. The kernel characterization uses strict differentiability and
+surjectivity at the point itself. The hyperboloid computation evaluates
+the affine equation after differentiating the quadratic polynomial.
 -/
 
 end MathBooks.Curves

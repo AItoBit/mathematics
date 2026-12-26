@@ -3,6 +3,7 @@
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic.FieldSimp
@@ -1398,8 +1399,9 @@ theorem quadraticRootTest {a : ℝ} (ha : a ≠ 0) (b c x : ℝ) :
   · intro h
     rw [h, mul_zero, add_zero]
   · intro h
-    exact (mul_eq_zero.mp (show 4*a*quadValue a b c x = 0 by linarith)).resolve_left
-      (mul_ne_zero (by norm_num) ha)
+    have h₀ : 4 * a * quadValue a b c x = 0 := by
+      exact add_left_cancel (h.trans (add_zero _).symm)
+    exact (mul_eq_zero.mp h₀).resolve_left (mul_ne_zero (by norm_num) ha)
 
 /-!
 Theorem. For nonzero a and zero D the sole root is −b/(2a).
@@ -1556,7 +1558,9 @@ theorem adjacentCell (d N a n : ℕ) :
     leftCell d N a (n + 1) = 2 * leftCell d N a n ∨
     leftCell d N a (n + 1) = 2 * leftCell d N a n + 1 := by
   rw [leftCell]
-  split <;> simp
+  split
+  · exact Or.inr rfl
+  · exact Or.inl rfl
 
 theorem integerBracket (d N a : ℕ) (hl : a ^ d ≤ N) (hr : N ≤ (a + 1) ^ d) (n : ℕ) :
     leftCell d N a n ^ d ≤ N * (2 ^ n) ^ d ∧
@@ -1788,5 +1792,427 @@ theorem averageIterations :
     1732045 / 1000000 < a 4 ∧ a 4 < 1732055 / 1000000 ∧
     a 4 ^ 2 - 3 = 1 / 10864 ^ 2 := by
   norm_num [iterateFrom]
+
+/-!
+## 10. A global convergence proof for square roots
+
+To compute a positive root r of A, replace an estimate x by
+the average of x and A/x. This is the Newton step for x² − A.
+Throughout the chapter the intended inputs are nonzero. We will
+prove that every such input remains admissible at every iteration.
+
+Lemma. The signed error of an update is the old error squared
+divided by twice the old estimate.
+
+Proof. Substitute A = r² and put the two terms of the average
+and the subtracted root over a common denominator 2x. The
+numerator is x² + r² − 2rx. This also identifies the average
+with the Newton correction from Chapter 1.
+-/
+
+open Filter Topology
+
+noncomputable def rootAverage (A x : ℝ) : ℝ := x / 2 + A / (2 * x)
+
+theorem averageIsNewton (A x : ℝ) (hx : x ≠ 0) :
+    rootAverage A x = newtonStep (fun t ↦ t ^ 2 - A) (fun t ↦ 2 * t) x := by
+  unfold rootAverage newtonStep
+  field_simp
+  ring
+
+theorem averageError {A r x : ℝ} (hr : r ^ 2 = A) (hx : x ≠ 0) :
+    rootAverage A x - r = (x - r) ^ 2 / (2 * x) := by
+  rw [averageIsNewton _ _ hx, ← hr]
+  exact newton_square_root_error hx
+
+/-!
+Lemma. From any positive input the next estimate lies at or above
+the positive root. It lies strictly above unless the input was
+exact. A root is unchanged, and an overestimate drops by at least
+half its error on the next step.
+
+Proof. The error identity has positive denominator. Its numerator
+vanishes precisely at equality. For x at least r, the error x−r
+is nonnegative and at most x. Thus the squared numerator is at
+most x times the error. Divide by 2x. When x exceeds r, half
+the error is strictly smaller than the full error, so the new
+estimate also lies strictly below the old estimate.
+-/
+
+theorem aboveRoot {A r x : ℝ} (hr : r ^ 2 = A) (hx : 0 < x) :
+    r ≤ rootAverage A x := by
+  rw [← sub_nonneg, averageError hr hx.ne']
+  exact div_nonneg (sq_nonneg _) (by linarith)
+
+theorem strictOvershoot {A r x : ℝ} (hr : r ^ 2 = A) (hx : 0 < x) (hne : x ≠ r) :
+    r < rootAverage A x := by
+  rw [← sub_pos, averageError hr hx.ne']
+  exact div_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr hne)) (by linarith)
+
+theorem averageFixed {A r : ℝ} (hr : r ^ 2 = A) (hp : 0 < r) :
+    rootAverage A r = r := by
+  apply sub_eq_zero.mp
+  rw [averageError hr hp.ne']
+  simp
+
+theorem halveExcess {A r x : ℝ} (hr : r ^ 2 = A) (hp : 0 < r) (hx : r ≤ x) :
+    rootAverage A x - r ≤ (x - r) / 2 := by
+  have hx' := hp.trans_le hx
+  rw [averageError hr hx'.ne', div_le_iff₀ (by linarith : 0 < 2 * x)]
+  nlinarith [mul_nonneg hp.le (sub_nonneg.mpr hx)]
+
+theorem improveOverestimate {A r x : ℝ} (hr : r ^ 2 = A) (hp : 0 < r) (hx : r < x) :
+    r < rootAverage A x ∧ rootAverage A x < x := by
+  refine ⟨strictOvershoot hr (hp.trans hx) hx.ne', ?_⟩
+  linarith [halveExcess hr hp hx.le]
+
+/-!
+Exercise. Start strictly above the positive square root of two.
+Show that all subsequent estimates stay above the root and
+strictly decrease. What happens when the initial value is that
+root?
+
+Hint. Identify the property that must be passed from an iterate to
+its successor before claiming monotonicity.
+
+Solution. The strict improvement lemma gives both assertions at
+once for a single step. Pass the lower bound forward by induction
+and then apply the upper bound at every index. At equality the
+fixed point calculation applies repeatedly. We first prove both
+arguments with an arbitrary positive root.
+-/
+
+theorem decreasingRootSequence {A r x : ℝ} (hr : r ^ 2 = A) (hp : 0 < r) (hx : r < x)
+    (n : ℕ) :
+    r < iterateFrom (rootAverage A) x n ∧
+      iterateFrom (rootAverage A) x (n + 1) < iterateFrom (rootAverage A) x n := by
+  have h : ∀ k, r < iterateFrom (rootAverage A) x k := by
+    intro k
+    induction k with
+    | zero => exact hx
+    | succ k ih => exact (improveOverestimate hr hp ih).1
+  exact ⟨h n, (improveOverestimate hr hp (h n)).2⟩
+
+theorem exactRootSequence {A r : ℝ} (hr : r ^ 2 = A) (hp : 0 < r) (n : ℕ) :
+    iterateFrom (rootAverage A) r n = r := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [iterateFrom, ih, averageFixed hr hp]
+
+theorem sqrtTwoDescent {x : ℝ} (hx : Real.sqrt 2 < x) (n : ℕ) :
+    Real.sqrt 2 < iterateFrom (rootAverage 2) x n ∧
+    iterateFrom (rootAverage 2) x (n + 1) < iterateFrom (rootAverage 2) x n :=
+  decreasingRootSequence (Real.sq_sqrt (by norm_num)) (Real.sqrt_pos.mpr (by norm_num)) hx n
+
+/-!
+Theorem. For x positive, after n additional updates beyond the
+first, the error is between zero and the first error times
+(1/2)ⁿ. Every positive initial value therefore converges to the
+positive root.
+
+Proof. The first update reaches the region at or above r, even
+if the initial estimate was tiny. There the half-error inequality
+applies at every step. Induction multiplies the bound by one half
+each time, while the nonnegative error keeps the iterates positive.
+The geometric multiplier tends to zero. Squeeze the estimates
+between r and r plus the resulting upper bound. Discarding the
+single initial term does not affect the limit.
+-/
+
+theorem rootErrorEnvelope {A r x : ℝ} (hr : r ^ 2 = A) (hp : 0 < r) (hx : 0 < x)
+    (n : ℕ) :
+    r ≤ iterateFrom (rootAverage A) x (n + 1) ∧
+    iterateFrom (rootAverage A) x (n + 1) - r ≤
+      (1 / 2 : ℝ) ^ n * (rootAverage A x - r) := by
+  induction n with
+  | zero =>
+    exact ⟨aboveRoot hr hx, by simp [iterateFrom]⟩
+  | succ n ih =>
+    have h := halveExcess hr hp ih.1
+    rw [iterateFrom, pow_succ]
+    exact ⟨aboveRoot hr (hp.trans_le ih.1), by linarith [ih.2]⟩
+
+theorem positiveRootLimit {A x : ℝ} (ha : 0 < A) (hx : 0 < x) :
+    Tendsto (iterateFrom (rootAverage A) x) atTop (𝓝 (Real.sqrt A)) := by
+  let r := Real.sqrt A
+  have h := rootErrorEnvelope (Real.sq_sqrt ha.le) (Real.sqrt_pos.mpr ha) hx
+  have hg := tendsto_pow_atTop_nhds_zero_of_lt_one
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
+  have ht : Tendsto (fun n : ℕ ↦ r + (1 / 2 : ℝ) ^ n * (rootAverage A x - r))
+      atTop (𝓝 r) := by
+    simpa using (hg.mul_const (rootAverage A x - r)).const_add r
+  apply (tendsto_add_atTop_iff_nat 1).mp
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht
+    (fun n ↦ (h n).1) ?_
+  intro n
+  exact sub_le_iff_le_add'.mp (h n).2
+
+/-!
+Example. For A = 2 the average is x/2 + 1/x. A start between
+zero and the root overshoots on the first step, then descends.
+The exact start is stationary, and a larger start descends
+immediately. All three converge to the same value.
+-/
+
+theorem averageTwo (x : ℝ) : rootAverage 2 x = x / 2 + 1 / x := by
+  by_cases hx : x = 0
+  · simp [hx, rootAverage]
+  · unfold rootAverage
+    field_simp
+
+theorem undershootTwo {x : ℝ} (hx : 0 < x) (hl : x < Real.sqrt 2) :
+    Real.sqrt 2 < rootAverage 2 x :=
+  strictOvershoot (Real.sq_sqrt (by norm_num)) hx hl.ne
+
+theorem sqrtTwoConvergence {x : ℝ} (hx : 0 < x) :
+    Tendsto (iterateFrom (fun y ↦ y / 2 + 1 / y) x) atTop (𝓝 (Real.sqrt 2)) := by
+  rw [show (fun y : ℝ ↦ y / 2 + 1 / y) = rootAverage 2 from
+    funext fun y ↦ (averageTwo y).symm]
+  exact positiveRootLimit (by norm_num) hx
+
+/-!
+Workshop. Determine the limit for any negative initial estimate
+when A is positive. Prove that no iterate is zero.
+
+Hint. Negate the input of the average before beginning a new
+convergence argument.
+
+Solution. Both summands in the update change sign under reflection.
+Induction shows that the entire sequence starting at −x is the
+negative of the sequence starting at x. The reflected start is
+positive, all its iterates are positive by the first-step bound,
+and its limit is the positive root. Negating the sequence recovers
+the original one and its limit is the negative root.
+
+Scope. Zero is excluded as an initial value because the mathematical
+update divides by its input. The limit proofs are for real arithmetic
+and do not assert identical behavior for rounded updates.
+-/
+
+theorem reflectAverage (A x : ℝ) : rootAverage A (-x) = -rootAverage A x := by
+  unfold rootAverage
+  rw [mul_neg, div_neg, neg_div]
+  ring
+
+theorem reflectSequence (A x : ℝ) (n : ℕ) :
+    iterateFrom (rootAverage A) (-x) n = -iterateFrom (rootAverage A) x n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [iterateFrom, iterateFrom, ih, reflectAverage]
+
+theorem positiveRootTerms {A x : ℝ} (ha : 0 < A) (hx : 0 < x) (n : ℕ) :
+    0 < iterateFrom (rootAverage A) x n := by
+  cases n with
+  | zero => exact hx
+  | succ n =>
+    exact (Real.sqrt_pos.mpr ha).trans_le
+      (rootErrorEnvelope (Real.sq_sqrt ha.le) (Real.sqrt_pos.mpr ha) hx n).1
+
+theorem negativeRootTerms {A x : ℝ} (ha : 0 < A) (hx : x < 0) (n : ℕ) :
+    iterateFrom (rootAverage A) x n < 0 := by
+  have h := positiveRootTerms ha (neg_pos.mpr hx) n
+  rwa [reflectSequence, neg_pos] at h
+
+theorem negativeRootLimit {A x : ℝ} (ha : 0 < A) (hx : x < 0) :
+    Tendsto (iterateFrom (rootAverage A) x) atTop (𝓝 (-Real.sqrt A)) := by
+  have h := (positiveRootLimit ha (neg_pos.mpr hx)).neg
+  simpa only [reflectSequence, neg_neg] using h
+
+/-!
+## 11. Error ratios and stopping indices
+
+If the error magnitude is eₙ, the ratio eₙ₊₁/eₙ describes the
+fraction of the error left after another step. A limiting ratio
+strictly between zero and one indicates linear convergence. A
+limit of one can occur even for a sequence converging to zero,
+so one should also inspect explicit stopping bounds.
+
+Exercise. For the errors 1/n and 1/n² with n positive, compute
+the limiting ratios and the first indices at which the error is
+strictly below 0.05. Distinguish this from allowing equality.
+
+Hint. Write n/(n+1) as one minus a term tending to zero.
+
+Solution. The two ratios are n/(n+1) and its square. Both tend
+to one, although the errors themselves tend to zero. The first
+strict inequality requires n greater than 20. Equality occurs
+at 20, so the first strict index is 21 and the first weak index
+is 20. The second strict inequality requires n² greater than 20,
+first true at 5. More generally the ratio for 1/nᵏ is the kth
+power of the first ratio, and a tolerance of ten to the negative
+m requires nᵏ greater than 10ᵐ.
+-/
+
+theorem reciprocalLimit {k : ℕ} (hk : k ≠ 0) :
+    Tendsto (fun n : ℕ ↦ (1 / (n : ℝ)) ^ k) atTop (𝓝 0) := by
+  simpa [zero_pow hk] using (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).pow k
+
+theorem reciprocalRatio (k n : ℕ) :
+    (1 / ((n : ℝ) + 1)) ^ k / (1 / (n : ℝ)) ^ k =
+      (1 - 1 / ((n : ℝ) + 1)) ^ k := by
+  rw [← div_pow]
+  congr 1
+  have hn : (n : ℝ) + 1 ≠ 0 := by positivity
+  rw [div_div_eq_mul_div, div_one]
+  field_simp
+  ring
+
+theorem reciprocalRatioLimit (k : ℕ) :
+    Tendsto (fun n : ℕ ↦ (1 / ((n : ℝ) + 1)) ^ k / (1 / (n : ℝ)) ^ k)
+      atTop (𝓝 1) := by
+  simp_rw [reciprocalRatio]
+  have h := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+  simpa using (h.const_sub 1).pow k
+
+theorem firstReciprocalIndex {n : ℕ} (hn : 0 < n) :
+    (1 / (n : ℝ) < 1 / 20 ↔ 20 < n) ∧ (1 / (n : ℝ) ≤ 1 / 20 ↔ 20 ≤ n) := by
+  have hp : (0 : ℝ) < n := by exact_mod_cast hn
+  rw [div_lt_div_iff₀ hp (by norm_num), div_le_div_iff₀ hp (by norm_num)]
+  simp only [one_mul]
+  norm_cast
+
+theorem firstSquaredIndex {n : ℕ} (hn : 0 < n) :
+    1 / (n : ℝ) ^ 2 < 1 / 20 ↔ 5 ≤ n := by
+  have hp : (0 : ℝ) < n := by exact_mod_cast hn
+  rw [div_lt_div_iff₀ (pow_pos hp _) (by norm_num), one_mul, one_mul]
+  have h : (20 : ℝ) < (n : ℝ) ^ 2 ↔ 20 < n ^ 2 := by norm_cast
+  rw [h]
+  constructor
+  · intro hn'
+    by_contra h₅
+    have hu := Nat.pow_le_pow_left (show n ≤ 4 by omega) 2
+    omega
+  · intro h₅
+    exact lt_of_lt_of_le (by decide : 20 < 5 ^ 2) (Nat.pow_le_pow_left h₅ 2)
+
+theorem powerIndex (k m : ℕ) {n : ℕ} (hn : 0 < n) :
+    1 / (n : ℝ) ^ k < 1 / 10 ^ m ↔ 10 ^ m < n ^ k := by
+  have hp : (0 : ℝ) < n := by exact_mod_cast hn
+  rw [div_lt_div_iff₀ (pow_pos hp _) (by positivity), one_mul, one_mul]
+  norm_cast
+
+/-!
+Exercise. Determine the asymptotic ratio of the bisection error
+bounds for a starting interval of positive length L.
+
+Hint. Cancel the common length before taking a limit.
+
+Solution. The ratio of L/2ⁿ⁺¹ to L/2ⁿ is exactly one half at every
+step. The constant sequence has that same limit. This calculation
+concerns the guaranteed bound. An actual midpoint may already
+equal the root.
+-/
+
+theorem halvingRatio {L : ℝ} (hl : 0 < L) (n : ℕ) :
+    (L / 2 ^ (n + 1)) / (L / 2 ^ n) = 1 / 2 := by
+  rw [pow_succ]
+  field_simp
+
+theorem halvingRatioLimit {L : ℝ} (hl : 0 < L) :
+    Tendsto (fun n : ℕ ↦ (L / 2 ^ (n + 1)) / (L / 2 ^ n)) atTop (𝓝 (1 / 2)) := by
+  simp_rw [halvingRatio hl]
+  exact tendsto_const_nhds
+
+/-!
+Example. Construct errors of cubic convergence, and then of
+arbitrary prescribed integer order k greater than one.
+
+Proof. Take the nth error to be the reciprocal of ten raised
+to kⁿ. Raising this error to k gives exactly the next term by
+the exponent law. The normalized ratio is consequently one.
+The errors tend to zero because kⁿ tends to infinity and powers
+of one tenth tend to zero.
+-/
+
+noncomputable def modelError (k n : ℕ) : ℝ := (1 / 10 : ℝ) ^ (k ^ n)
+
+theorem powerTowerStep (k n : ℕ) : modelError k (n + 1) = modelError k n ^ k := by
+  unfold modelError
+  rw [pow_succ, pow_mul]
+
+theorem powerTowerRatio (k n : ℕ) :
+    modelError k (n + 1) / modelError k n ^ k = 1 := by
+  rw [powerTowerStep]
+  exact div_self (by unfold modelError; positivity)
+
+theorem powerTowerLimit {k : ℕ} (hk : 1 < k) : Tendsto (modelError k) atTop (𝓝 0) :=
+  (tendsto_pow_atTop_nhds_zero_of_lt_one
+    (by norm_num : (0 : ℝ) ≤ 1 / 10) (by norm_num)).comp
+      (tendsto_pow_atTop_atTop_of_one_lt hk)
+
+theorem cubicExample : Tendsto (modelError 3) atTop (𝓝 0) ∧
+    ∀ n, modelError 3 (n + 1) / modelError 3 n ^ 3 = 1 :=
+  ⟨powerTowerLimit (by decide), powerTowerRatio 3⟩
+
+/-!
+Workshop. Suppose an error starts at one half and each new
+error equals three quarters of its predecessor cubed. Find the
+first index with error at most 10⁻⁸ and justify the bound for all
+later indices.
+
+Hint. Keep the coefficients and powers separate until substituting
+the index. Check monotonicity on the unit interval.
+
+Solution. The exponent on the initial error triples every step.
+The exponent on three quarters triples and increases by one, so
+after n steps it is the sum of the first n powers of three. Twice
+this sum plus one is 3ⁿ. This gives exact rational errors, with
+the first equal to 3/32 and the second equal to 81/131072.
+The second is larger than 10⁻⁸, and the third is smaller.
+An error between zero and one decreases on cubing and multiplying
+by three quarters. Induction keeps all subsequent errors below
+the required tolerance.
+
+Scope. The last recurrence is an equality. A limiting quotient
+alone would not determine the first successful step.
+-/
+
+def cubicWeight : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => 3 * cubicWeight n + 1
+
+noncomputable def errorTrace : ℕ → ℝ :=
+  iterateFrom (fun e ↦ 3 / 4 * e ^ 3) (1 / 2)
+
+theorem cubicWeightIdentity (n : ℕ) : 2 * cubicWeight n + 1 = 3 ^ n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [cubicWeight, pow_succ, ← ih]
+    ring
+
+theorem cubicTraceFormula (n : ℕ) :
+    errorTrace n = (3 / 4 : ℝ) ^ cubicWeight n * (1 / 2 : ℝ) ^ (3 ^ n) := by
+  induction n with
+  | zero => norm_num [errorTrace, iterateFrom, cubicWeight]
+  | succ n ih =>
+    change 3 / 4 * errorTrace n ^ 3 = _
+    rw [ih, cubicWeight, Nat.mul_comm 3 (cubicWeight n),
+      pow_succ (3 / 4 : ℝ) (cubicWeight n * 3), pow_mul, pow_succ (3 : ℕ) n, pow_mul]
+    ring
+
+theorem cubicTraceSamples :
+    errorTrace 1 = 3 / 32 ∧ errorTrace 2 = 81 / 131072 ∧
+    1 / 10 ^ 8 < errorTrace 2 ∧ errorTrace 3 < 1 / 10 ^ 8 := by
+  norm_num [errorTrace, iterateFrom]
+
+theorem cubicTraceDecrease : Antitone errorTrace := by
+  apply antitone_nat_of_succ_le
+  intro n
+  induction n with
+  | zero => norm_num [errorTrace, iterateFrom]
+  | succ n ih =>
+    change 3 / 4 * errorTrace (n + 1) ^ 3 ≤ 3 / 4 * errorTrace n ^ 3
+    have hp : 0 ≤ errorTrace (n + 1) := by rw [cubicTraceFormula]; positivity
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hp ih 3) (by norm_num)
+
+theorem cubicTraceThreshold (n : ℕ) : errorTrace n ≤ 1 / 10 ^ 8 ↔ 3 ≤ n := by
+  constructor
+  · intro h
+    by_contra hn
+    exact (not_le_of_gt cubicTraceSamples.2.2.1)
+      ((cubicTraceDecrease (show n ≤ 2 by omega)).trans h)
+  · intro h
+    exact (cubicTraceDecrease h).trans cubicTraceSamples.2.2.2.le
 
 end MathBooks.Numerical
