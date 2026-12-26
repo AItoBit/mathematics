@@ -1,0 +1,43 @@
+landing_page = "MathBooks"
+docstrings_as_text = true
+show_imports = false
+hide_commands = ["namespace", "end", "open", "set_option"]
+
+[metadata]
+title = "Math Books"
+description = "Worked mathematics in Lean 4, with full solutions."
+
+[order_children]
+"MathBooks" = [
+  "MathBooks.Manifolds",
+  "MathBooks.AbstractAlgebra",
+  "MathBooks.FiniteProbability",
+  "MathBooks.ComplexPlane",
+  "MathBooks.NumericalLinearAlgebra",
+  "MathBooks.LinearOptimization",
+  "MathBooks.Verification",
+]
+
+[modules."MathBooks"]
+title = "Second-year mathematics"
+
+[modules."MathBooks.Manifolds"]
+title = "Analysis on Manifolds"
+
+[modules."MathBooks.AbstractAlgebra"]
+title = "Abstract Algebra"
+
+[modules."MathBooks.FiniteProbability"]
+title = "Probability"
+
+[modules."MathBooks.ComplexPlane"]
+title = "Complex Analysis"
+
+[modules."MathBooks.NumericalLinearAlgebra"]
+title = "Numerical Linear Algebra"
+
+[modules."MathBooks.LinearOptimization"]
+title = "Linear Optimization"
+
+[modules."MathBooks.Verification"]
+title = "Year 2 verification"
