@@ -1,0 +1,622 @@
+@Atlas.openComposite : ∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3} [inst : TopologicalSpace X]
+  [inst_1 : TopologicalSpace Y] [inst_2 : TopologicalSpace Z] {f : X → Y} {g : Y → Z},
+  Continuous f → Continuous g → Continuous (g ∘ f)
+'Atlas.openComposite' does not depend on any axioms
+@Atlas.closedCriterion : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  {f : X → Y}, Continuous f ↔ ∀ (F : Set Y), IsClosed F → IsClosed (f ⁻¹' F)
+'Atlas.closedCriterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.openStrip : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  {U : Set X}, IsOpen U → IsOpen {p | p.1 ∈ U}
+'Atlas.openStrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.pairedContinuous : ∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3} [inst : TopologicalSpace X]
+  [inst_1 : TopologicalSpace Y] [inst_2 : TopologicalSpace Z] (f : X → Y) (g : X → Z),
+  (Continuous fun x => (f x, g x)) ↔ Continuous f ∧ Continuous g
+'Atlas.pairedContinuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.subspaceLift : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  {A : Set Y} {f : X → Y} (h : ∀ (x : X), f x ∈ A), (Continuous fun x => ⟨f x, ⋯⟩) ↔ Continuous f
+'Atlas.subspaceLift' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.discreteSource : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  [DiscreteTopology X] (f : X → Y), Continuous f
+'Atlas.discreteSource' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.fiberClosed : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  {f : X → Y}, Continuous f → ∀ {y : Y}, IsClosed {y} → IsClosed {x | f x = y}
+'Atlas.fiberClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.openBijection : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  (e : X ≃ Y), Continuous ⇑e → IsOpenMap ⇑e → ∃ k, ∀ (x : X), k x = e x
+'Atlas.openBijection' depends on axioms: [propext, Quot.sound]
+@Atlas.reverseEnds : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y : X} (p : Path x y),
+  p.symm 0 = y ∧ p.symm 1 = x ∧ p.symm.symm = p
+'Atlas.reverseEnds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.seamValue : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y z : X} (p : Path x y) (q : Path y z),
+  (p.trans q) ⟨1 / 2, ⋯⟩ = y
+'Atlas.seamValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.reachEquivalence : ∀ {X : Type u_1} [inst : TopologicalSpace X], Equivalence Joined
+'Atlas.reachEquivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.intervalRoute : Joined 0 1
+'Atlas.intervalRoute' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.commonStop : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y z : X},
+  z ∈ pathComponent x → z ∈ pathComponent y → pathComponent x = pathComponent y
+'Atlas.commonStop' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.mapComponent : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y] {x : X}
+  {f : X → Y}, Continuous f → f '' pathComponent x ⊆ pathComponent (f x)
+'Atlas.mapComponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.reverseAfterMap : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  {x y z : X} (p : Path x y) (q : Path y z) {f : X → Y} (hf : Continuous f),
+  (p.trans q).symm.map hf = ((p.map hf).trans (q.map hf)).symm
+'Atlas.reverseAfterMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.imageConnected : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  [PathConnectedSpace X] {f : X → Y}, Continuous f → Function.Surjective f → PathConnectedSpace Y
+'Atlas.imageConnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.glueRoutes : ∀ {X : Type u_1} [inst : TopologicalSpace X] {A B : Set X},
+  IsPathConnected A → IsPathConnected B → (A ∩ B).Nonempty → IsPathConnected (A ∪ B)
+'Atlas.glueRoutes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.homotopic_equivalence : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X]
+  [inst_1 : TopologicalSpace Y], Equivalence ContinuousMap.Homotopic
+'Atlas.homotopic_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.trackPoint : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  {f g : C(X, Y)}, f.Homotopic g → ∀ (x : X), Joined (f x) (g x)
+'Atlas.trackPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.moveConstants : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  {a b : Y} (p : Path a b), (ContinuousMap.const X a).Homotopic (ContinuousMap.const X b)
+'Atlas.moveConstants' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.interpolateReal : ∀ {X : Type u_1} [inst : TopologicalSpace X] (f g : C(X, ℝ)), f.Homotopic g
+'Atlas.interpolateReal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.twoDeformations : ∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3} [inst : TopologicalSpace X]
+  [inst_1 : TopologicalSpace Y] [inst_2 : TopologicalSpace Z] {f g : C(X, Y)} {u v : C(Y, Z)},
+  f.Homotopic g → u.Homotopic v → (u.comp f).Homotopic (v.comp g)
+'Atlas.twoDeformations' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.endpointEquivalence : ∀ {X : Type u_1} [inst : TopologicalSpace X] (x y : X),
+  Equivalence fun p q => p.Homotopic q
+'Atlas.endpointEquivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.pathsReversed : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y : X} {p q : Path x y},
+  p.Homotopic q → p.symm.Homotopic q.symm
+'Atlas.pathsReversed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.pathsMapped : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y] {x y : X}
+  {p q : Path x y}, p.Homotopic q → ∀ (f : C(X, Y)), (p.map ⋯).Homotopic (q.map ⋯)
+'Atlas.pathsMapped' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.gluePathClasses : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y z : X} {p p' : Path x y} {q q' : Path y z},
+  p.Homotopic p' → q.Homotopic q' → (p.trans q).Homotopic (p'.trans q')
+'Atlas.gluePathClasses' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.homeoWitness : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  (e : X ≃ₜ Y), ∃ k, ∀ (x : X), k.toFun x = e x
+'Atlas.homeoWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.swapCoordinates : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y],
+  ∃ k, ∀ (p : X × Y), k.toFun p = (p.2, p.1)
+'Atlas.swapCoordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.reverseWitness : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  (e : ContinuousMap.HomotopyEquiv X Y), ∃ k, k.toFun = e.invFun ∧ k.invFun = e.toFun
+'Atlas.reverseWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.composeWitness : ∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3} [inst : TopologicalSpace X]
+  [inst_1 : TopologicalSpace Y] [inst_2 : TopologicalSpace Z] (e : ContinuousMap.HomotopyEquiv X Y)
+  (d : ContinuousMap.HomotopyEquiv Y Z), ∃ k, k.toFun = d.toFun.comp e.toFun ∧ k.invFun = e.invFun.comp d.invFun
+'Atlas.composeWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.replaceByHomotopic : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  (e : ContinuousMap.HomotopyEquiv X Y) {f : C(X, Y)}, f.Homotopic e.toFun → ∃ k, k.toFun = f ∧ k.invFun = e.invFun
+'Atlas.replaceByHomotopic' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.returnsAgree : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  (f : C(X, Y)) (g h : C(Y, X)),
+  (f.comp g).Homotopic (ContinuousMap.id Y) → (h.comp f).Homotopic (ContinuousMap.id X) → g.Homotopic h
+'Atlas.returnsAgree' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.equivOfTwoInverses : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  (f : C(X, Y)) (g h : C(Y, X)),
+  (f.comp g).Homotopic (ContinuousMap.id Y) →
+    (h.comp f).Homotopic (ContinuousMap.id X) → ∃ e, e.toFun = f ∧ e.invFun = g
+'Atlas.equivOfTwoInverses' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.productWitness : ∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3} [inst : TopologicalSpace X]
+  [inst_1 : TopologicalSpace Y] [inst_2 : TopologicalSpace Z] (e : ContinuousMap.HomotopyEquiv X Y),
+  ∃ k, ∀ (p : X × Z), k.toFun p = (e.toFun p.1, p.2)
+'Atlas.productWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.equivOfEquivComposites : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X]
+  [inst_1 : TopologicalSpace Y] (f : C(X, Y)) (g h : C(Y, X)) (eR : ContinuousMap.HomotopyEquiv Y Y)
+  (eL : ContinuousMap.HomotopyEquiv X X),
+  eR.toFun = f.comp g → eL.toFun = h.comp f → ∃ e, e.toFun = f ∧ e.invFun = g.comp eR.invFun
+'Atlas.equivOfEquivComposites' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.constantNull : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y] (y : Y),
+  (ContinuousMap.const X y).Nullhomotopic
+'Atlas.constantNull' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.contractByIdentity : ∀ {X : Type u_1} [inst : TopologicalSpace X],
+  ContractibleSpace X ↔ (ContinuousMap.id X).Nullhomotopic
+'Atlas.contractByIdentity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.contractLine : ContractibleSpace ℝ
+'Atlas.contractLine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.retract_contractible : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  [ContractibleSpace X] (i : C(Y, X)) (r : C(X, Y)), r.comp i = ContinuousMap.id Y → ContractibleSpace Y
+'Atlas.retract_contractible' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.contractible_iff_outgoing_null : ∀ {X : Type u_1} [inst : TopologicalSpace X],
+  ContractibleSpace X ↔ ∀ (Z : Type u_1) [inst_1 : TopologicalSpace Z] (f : C(X, Z)), f.Nullhomotopic
+'Atlas.contractible_iff_outgoing_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.contractible_iff_incoming_null : ∀ {X : Type u_1} [inst : TopologicalSpace X],
+  ContractibleSpace X ↔ ∀ (Z : Type u_1) [inst_1 : TopologicalSpace Z] (f : C(Z, X)), f.Nullhomotopic
+'Atlas.contractible_iff_incoming_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.contractionGivesPaths : ∀ {X : Type u_1} [inst : TopologicalSpace X] [ContractibleSpace X] (x y : X), Joined x y
+'Atlas.contractionGivesPaths' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.contractPair : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  [ContractibleSpace X] [ContractibleSpace Y], ContractibleSpace (X × Y)
+'Atlas.contractPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.restrictMotion : ∀ {X : Type u_1} [inst : TopologicalSpace X] (A : Set X) {f : C(X, X)}
+  (H : (ContinuousMap.id X).Homotopy f) (hf : ∀ (x : X), f x ∈ A),
+  (∀ (t : ↑unitInterval) (a : ↑A), H (t, ↑a) ∈ A) →
+    (ContinuousMap.id ↑A).Homotopic
+      ({ toFun := fun x => ⟨f x, ⋯⟩, continuous_toFun := ⋯ }.comp { toFun := Subtype.val, continuous_toFun := ⋯ })
+'Atlas.restrictMotion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.weakDeformationEquiv : ∀ {X : Type u_1} [inst : TopologicalSpace X] (A : Set X) {f : C(X, X)}
+  (H : (ContinuousMap.id X).Homotopy f),
+  (∀ (x : X), f x ∈ A) →
+    (∀ (t : ↑unitInterval) (a : ↑A), H (t, ↑a) ∈ A) →
+      ∃ e, e.toFun = { toFun := Subtype.val, continuous_toFun := ⋯ } ∧ ∀ (x : X), ↑(e.invFun x) = f x
+'Atlas.weakDeformationEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.waitFirst : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y : X} (p : Path x y),
+  ((Path.refl x).trans p).Homotopic p
+'Atlas.waitFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.waitLast : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y : X} (p : Path x y),
+  (p.trans (Path.refl y)).Homotopic p
+'Atlas.waitLast' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.turnAround : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y : X} (p : Path x y),
+  (p.trans p.symm).Homotopic (Path.refl x)
+'Atlas.turnAround' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.threeLegs : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y z w : X} (p : Path x y) (q : Path y z)
+  (r : Path z w), ((p.trans q).trans r).Homotopic (p.trans (q.trans r))
+'Atlas.threeLegs' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.cancelTail : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y z : X} {p p' : Path x y} {q q' : Path y z},
+  (p.trans q).Homotopic (p'.trans q') → q.Homotopic q' → p.Homotopic p'
+'Atlas.cancelTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.cancelHead : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y z : X} {p p' : Path x y} {q q' : Path y z},
+  (p.trans q).Homotopic (p'.trans q') → p.Homotopic p' → q.Homotopic q'
+'Atlas.cancelHead' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.isolateMiddle : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y z w : X} (a : Path w x) (p p' : Path x y)
+  (b : Path y z), ((a.trans p).trans b).Homotopic ((a.trans p').trans b) → p.Homotopic p'
+'Atlas.isolateMiddle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.transportExists : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y : X} (p : Path x y),
+  Nonempty (FundamentalGroup X x ≃* FundamentalGroup X y)
+'Atlas.transportExists' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.transportPathClass : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y : X} {p q : Path x y},
+  p.Homotopic q → FundamentalGroup.fundamentalGroupMulEquivOfPath p = FundamentalGroup.fundamentalGroupMulEquivOfPath q
+'Atlas.transportPathClass' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.observerGroups : ∀ {X : Type u_1} [inst : TopologicalSpace X] [PathConnectedSpace X] (x y : X),
+  Nonempty (FundamentalGroup X x ≃* FundamentalGroup X y)
+'Atlas.observerGroups' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.imageProduct : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y] {x : X}
+  (f : C(X, Y)) (a b : FundamentalGroup X x),
+  (FundamentalGroup.map f x) (a * b) = (FundamentalGroup.map f x) a * (FundamentalGroup.map f x) b
+'Atlas.imageProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.imageWait : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  (f : C(X, Y)) (x : X), (FundamentalGroup.map f x) 1 = 1
+'Atlas.imageWait' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.imageReverse : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y] {x : X}
+  (f : C(X, Y)) (a : FundamentalGroup X x), (FundamentalGroup.map f x) a⁻¹ = ((FundamentalGroup.map f x) a)⁻¹
+'Atlas.imageReverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.namedTarget : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y] {x : X}
+  (f : C(X, Y)) {z : Y} (h : f x = z) (p : Path x x),
+  (FundamentalGroup.mapOfEq f h) (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk p)) =
+    FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk ((p.map ⋯).cast ⋯ ⋯))
+'Atlas.namedTarget' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.loopsCollapse : ∀ {X : Type u_1} [inst : TopologicalSpace X] [SimplyConnectedSpace X] {x : X} (p : Path x x),
+  p.Homotopic (Path.refl x)
+'Atlas.loopsCollapse' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.loopCriterion : ∀ {X : Type u_1} [inst : TopologicalSpace X] [PathConnectedSpace X],
+  (∀ (x : X) (p : Path x x), p.Homotopic (Path.refl x)) → SimplyConnectedSpace X
+'Atlas.loopCriterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.redundantLoop : ∀ {X : Type u_1} [inst : TopologicalSpace X] [SimplyConnectedSpace X] {x y : X} (p : Path x y)
+  (q : Path y y), (p.trans q).Homotopic p
+'Atlas.redundantLoop' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.oneObstruction : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x : X} (p : Path x x),
+  ¬p.Homotopic (Path.refl x) → ¬SimplyConnectedSpace X
+'Atlas.oneObstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.simpleInvariance : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y]
+  (e : ContinuousMap.HomotopyEquiv X Y), SimplyConnectedSpace X ↔ SimplyConnectedSpace Y
+'Atlas.simpleInvariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.insidePath : ∀ {X : Type u_1} [inst : TopologicalSpace X] {A : Set X}, IsSimplyConnected A → IsPathConnected A
+'Atlas.insidePath' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.surveyLoop : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x y : X} (p q : Path x y),
+  ¬p.Homotopic q → ¬(p.trans q.symm).Homotopic (Path.refl x)
+'Atlas.surveyLoop' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.joinSteps : ∀ (u v : List ℤ), (u ++ v).sum = u.sum + v.sum
+'Atlas.joinSteps' depends on axioms: [propext]
+Atlas.moveStart : ∀ (s m r : ℤ) (w : List ℤ), Atlas.finish (s + m * r) w = Atlas.finish s w + m * r
+'Atlas.moveStart' depends on axioms: [propext]
+Atlas.dialExample : Atlas.winds 5 [4, -1, 7] 2 ∧ Atlas.finish 2 [4, -1, 7] = 12 ∧ Atlas.finish 7 [4, -1, 7] = 17
+'Atlas.dialExample' depends on axioms: [propext]
+@Atlas.uniqueTurns : ∀ {m : ℤ}, 0 < m → ∀ (w : List ℤ), m ∣ w.sum → ∃! k, Atlas.winds m w k
+'Atlas.uniqueTurns' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.eraseSteps : ∀ (s a : ℤ) (u v : List ℤ), Atlas.finish s (u ++ a :: -a :: v) = Atlas.finish s (u ++ v)
+'Atlas.eraseSteps' depends on axioms: [propext]
+@Atlas.joinTurns : ∀ {m j k : ℤ} {u v : List ℤ}, Atlas.winds m u j → Atlas.winds m v k → Atlas.winds m (u ++ v) (j + k)
+'Atlas.joinTurns' depends on axioms: [propext]
+@Atlas.exactReturn : ∀ {m k : ℤ}, 0 < m → ∀ (s : ℤ) {w : List ℤ}, Atlas.winds m w k → (Atlas.finish s w = s ↔ k = 0)
+'Atlas.exactReturn' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.edgeReversal : ∀ (p : Atlas.TripleChain), Atlas.edgeBoundary (-p) = -Atlas.edgeBoundary p
+'Atlas.edgeReversal' depends on axioms: [propext, Quot.sound]
+Atlas.edgeTotal : ∀ (p : Atlas.TripleChain),
+  (Atlas.edgeBoundary p).1 + (Atlas.edgeBoundary p).2.1 + (Atlas.edgeBoundary p).2.2 = 0
+'Atlas.edgeTotal' depends on axioms: [propext]
+Atlas.twoRoads : Atlas.edgeBoundary (1, 0, 1) = Atlas.edgeBoundary (0, 1, 0) ∧ Atlas.edgeBoundary (0, 1, 0) = (-1, 0, 1)
+'Atlas.twoRoads' depends on axioms: [propext]
+Atlas.edgeImage : ∀ (u v w : ℤ), (u, v, w) ∈ Atlas.edgeBoundary.range ↔ u + v + w = 0
+'Atlas.edgeImage' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.triangleSquared : ∀ (n : ℤ), Atlas.edgeBoundary (Atlas.faceBoundary n) = 0
+'Atlas.triangleSquared' depends on axioms: [propext]
+Atlas.repairCost : ∀ (a b c n : ℤ), (a, b, c) + Atlas.faceBoundary n = (a + n, b - n, c + n)
+'Atlas.repairCost' depends on axioms: [propext]
+Atlas.allTriangleCycles : ∀ (p : Atlas.TripleChain), Atlas.edgeBoundary p = 0 ↔ p = Atlas.faceBoundary p.1
+'Atlas.allTriangleCycles' depends on axioms: [propext, Quot.sound]
+Atlas.roadCriterion : ∀ (p q : Atlas.TripleChain),
+  Atlas.edgeBoundary p = Atlas.edgeBoundary q ↔ ∃ n, p - q = Atlas.faceBoundary n
+'Atlas.roadCriterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.classZero : ∀ {A : Type u_1} {Z : Type u_2} [inst : AddCommGroup A] [inst_1 : AddCommGroup Z] (d : A →+ Z)
+  (z : Z), (Atlas.cycleClass d) z = 0 ↔ ∃ a, d a = z
+'Atlas.classZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.classDiff : ∀ {A : Type u_1} {Z : Type u_2} [inst : AddCommGroup A] [inst_1 : AddCommGroup Z] (d : A →+ Z)
+  (z w : Z), (Atlas.cycleClass d) z = (Atlas.cycleClass d) w ↔ ∃ a, d a = z - w
+'Atlas.classDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.allClassesZero : ∀ {A : Type u_1} {Z : Type u_2} [inst : AddCommGroup A] [inst_1 : AddCommGroup Z] (d : A →+ Z),
+  Subsingleton (Atlas.Classes d) ↔ Function.Surjective ⇑d
+'Atlas.allClassesZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.addABoundary : ∀ {A : Type u_1} {Z : Type u_2} [inst : AddCommGroup A] [inst_1 : AddCommGroup Z] (d : A →+ Z)
+  (z : Z) (a : A), (Atlas.cycleClass d) (z + d a) = (Atlas.cycleClass d) z
+'Atlas.addABoundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.freeClasses : ∀ (A : Type u_1) (Z : Type u_2) [inst : AddCommGroup A] [inst_1 : AddCommGroup Z],
+  Function.Bijective ⇑(Atlas.cycleClass 0)
+'Atlas.freeClasses' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.rimBijective : Function.Bijective ⇑Atlas.rim
+'Atlas.rimBijective' depends on axioms: [propext, Quot.sound]
+Atlas.diskHomology : Subsingleton (Atlas.Classes Atlas.rim)
+'Atlas.diskHomology' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.wireHomology : Nonempty (Atlas.Classes 0 ≃+ ℤ)
+'Atlas.wireHomology' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.parachute_boundary_injective : Function.Injective ⇑Atlas.faceBoundary
+'Atlas.parachute_boundary_injective' depends on axioms: [propext]
+Atlas.parKills : ∀ (n : ℤ), Atlas.parCode (Atlas.faceBoundary n) = 0
+'Atlas.parKills' depends on axioms: [propext]
+@Atlas.parachute_one_class : ∀ {p q : Atlas.TripleChain},
+  (∃ n, p - q = Atlas.faceBoundary n) ↔ Atlas.parCode p = Atlas.parCode q
+'Atlas.parachute_one_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.parachute_invariants_surjective : Function.Surjective ⇑Atlas.parCode
+'Atlas.parachute_invariants_surjective' depends on axioms: [propext]
+Atlas.parachuteTest : (Atlas.cycleClass Atlas.faceBoundary) (3, -2, 7) = (Atlas.cycleClass Atlas.faceBoundary) (0, 1, 4)
+'Atlas.parachuteTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.parachuteNormal : ∀ (a b c u v : ℤ),
+  (Atlas.cycleClass Atlas.faceBoundary) (a, b, c) = (Atlas.cycleClass Atlas.faceBoundary) (0, u, v) ↔
+    (a + b, c - a) = (u, v)
+'Atlas.parachuteNormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.parDescendInj : Function.Injective ⇑Atlas.parDescend
+'Atlas.parDescendInj' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.parachuteOneCoordinates : Nonempty (Atlas.Classes Atlas.faceBoundary ≃+ ℤ × ℤ)
+'Atlas.parachuteOneCoordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.exactComposite : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} [inst : AddGroup A] [inst_1 : AddGroup B]
+  [inst_2 : AddGroup C] (f : A →+ B) (g : B →+ C), Atlas.meetsExactly f g → ∀ (a : A), g (f a) = 0
+'Atlas.exactComposite' depends on axioms: [propext]
+@Atlas.exactFibres : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} [inst : AddGroup A] [inst_1 : AddGroup B]
+  [inst_2 : AddGroup C] (f : A →+ B) (g : B →+ C), Atlas.meetsExactly f g → ∀ (b c : B), g b = g c ↔ ∃ a, f a = b - c
+'Atlas.exactFibres' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.exactLeft : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} [inst : AddGroup A] [inst_1 : AddGroup B]
+  [inst_2 : AddGroup C] (f : A →+ B) (g : B →+ C), Atlas.meetsExactly f g → (Function.Injective ⇑g ↔ ∀ (a : A), f a = 0)
+'Atlas.exactLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.exactRight : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} [inst : AddGroup A] [inst_1 : AddGroup B]
+  [inst_2 : AddGroup C] (f : A →+ B) (g : B →+ C),
+  Atlas.meetsExactly f g → (Function.Surjective ⇑f ↔ ∀ (b : B), g b = 0)
+'Atlas.exactRight' depends on axioms: [propext]
+Atlas.productExact : ∀ (A : Type u_1) (C : Type u_2) [inst : AddGroup A] [inst_1 : AddGroup C],
+  Atlas.meetsExactly (Atlas.putFirst A C) (AddMonoidHom.snd A C)
+'Atlas.productExact' depends on axioms: [propext, Quot.sound]
+@Atlas.exactShort : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} [inst : AddGroup A] [inst_1 : AddGroup B]
+  [inst_2 : AddGroup C] (f : A →+ B) (g : B →+ C),
+  Atlas.meetsExactly f g → Function.Injective ⇑f → ∀ (b : B), g b = 0 → ∃! a, f a = b
+'Atlas.exactShort' depends on axioms: [propext]
+@Atlas.exact_five_middle_zero : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} {D : Type u_4} {E : Type u_5}
+  [inst : AddGroup A] [inst_1 : AddGroup B] [inst_2 : AddGroup C] [inst_3 : AddGroup D] [inst_4 : AddGroup E]
+  (f : A →+ B) (g : B →+ C) (h : C →+ D) (k : D →+ E),
+  Atlas.meetsExactly f g →
+    Atlas.meetsExactly g h → Atlas.meetsExactly h k → (Subsingleton C ↔ Function.Surjective ⇑f ∧ Function.Injective ⇑k)
+'Atlas.exact_five_middle_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.exactHomology : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} [inst : AddCommGroup A] [inst_1 : AddCommGroup B]
+  [inst_2 : AddCommGroup C] (f : A →+ B) (g : B →+ C) (e : ∀ (a : A), g (f a) = 0),
+  Atlas.meetsExactly f g ↔ Subsingleton (Atlas.Classes (f.codRestrict g.ker e))
+'Atlas.exactHomology' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.cycleTransport : ∀ {B : Type u_1} {C : Type u_2} {V : Type u_3} {W : Type u_4} [inst : AddCommGroup B]
+  [inst_1 : AddCommGroup C] [inst_2 : AddCommGroup V] [inst_3 : AddCommGroup W] (b : B →+ C) (v : V →+ W) (F : B →+ V)
+  (G : C →+ W), (∀ (x : B), v (F x) = G (b x)) → ∀ (z : B), b z = 0 → v (F z) = 0
+'Atlas.cycleTransport' depends on axioms: [propext]
+@Atlas.transportRep : ∀ {A : Type u_1} {B : Type u_2} {U : Type u_3} {V : Type u_4} [inst : AddCommGroup A]
+  [inst_1 : AddCommGroup B] [inst_2 : AddCommGroup U] [inst_3 : AddCommGroup V] (d : A →+ B) (e : U →+ V) (F : B →+ V)
+  (K : A →+ U) (h : ∀ (a : A), F (d a) = e (K a)) (z : B),
+  (Atlas.transportClass d e F K h) ((Atlas.cycleClass d) z) = (Atlas.cycleClass e) (F z)
+'Atlas.transportRep' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.classesExt : ∀ {A : Type u_1} {B : Type u_2} {V : Type u_3} [inst : AddCommGroup A] [inst_1 : AddCommGroup B]
+  [inst_2 : AddCommGroup V] (d : A →+ B) (f g : Atlas.Classes d →+ V),
+  (∀ (z : B), f ((Atlas.cycleClass d) z) = g ((Atlas.cycleClass d) z)) → f = g
+'Atlas.classesExt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.transportId : ∀ {A : Type u_1} {B : Type u_2} [inst : AddCommGroup A] [inst_1 : AddCommGroup B] (d : A →+ B),
+  Atlas.transportClass d d (AddMonoidHom.id B) (AddMonoidHom.id A) ⋯ = AddMonoidHom.id (Atlas.Classes d)
+'Atlas.transportId' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.reverseAction : ∀ {A : Type u_1} {B : Type u_2} [inst : AddCommGroup A] [inst_1 : AddCommGroup B] (d : A →+ B)
+  (z : B),
+  have T := Atlas.transportClass d d (-AddMonoidHom.id B) (-AddMonoidHom.id A) ⋯;
+  T ((Atlas.cycleClass d) z) = -(Atlas.cycleClass d) z
+'Atlas.reverseAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.transportComp : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} {U : Type u_4} {V : Type u_5} {W : Type u_6}
+  [inst : AddCommGroup A] [inst_1 : AddCommGroup B] [inst_2 : AddCommGroup C] [inst_3 : AddCommGroup U]
+  [inst_4 : AddCommGroup V] [inst_5 : AddCommGroup W] (d : A →+ B) (e : U →+ V) (f : C →+ W) (F : B →+ V) (K : A →+ U)
+  (G : V →+ W) (L : U →+ C) (h : ∀ (a : A), F (d a) = e (K a)) (j : ∀ (u : U), G (e u) = f (L u)),
+  (Atlas.transportClass e f G L j).comp (Atlas.transportClass d e F K h) =
+    Atlas.transportClass d f (G.comp F) (L.comp K) ⋯
+'Atlas.transportComp' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.cycleHomotopy : ∀ {B : Type u_1} {C : Type u_2} {U : Type u_3} {V : Type u_4} [inst : AddCommGroup B]
+  [inst_1 : AddCommGroup C] [inst_2 : AddCommGroup U] [inst_3 : AddCommGroup V] (b : B →+ C) (e : U →+ V) (F G : B →+ V)
+  (s : B →+ U) (t : C →+ V),
+  (∀ (x : B), F x - G x = e (s x) + t (b x)) →
+    ∀ (z : B), b z = 0 → (Atlas.cycleClass e) (F z) = (Atlas.cycleClass e) (G z)
+'Atlas.cycleHomotopy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.homotopyDescent : ∀ {A : Type u_1} {B : Type u_2} {U : Type u_3} {V : Type u_4} [inst : AddCommGroup A]
+  [inst_1 : AddCommGroup B] [inst_2 : AddCommGroup U] [inst_3 : AddCommGroup V] (d : A →+ B) (e : U →+ V) (F G : B →+ V)
+  (K L : A →+ U) (h : ∀ (a : A), F (d a) = e (K a)) (j : ∀ (a : A), G (d a) = e (L a)) (s : B →+ U),
+  (∀ (z : B), F z - G z = e (s z)) → Atlas.transportClass d e F K h = Atlas.transportClass d e G L j
+'Atlas.homotopyDescent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.swapAction : ∀ (u v : ℤ),
+  have T := Atlas.transportClass Atlas.faceBoundary Atlas.faceBoundary Atlas.sideSwap (AddMonoidHom.id ℤ) ⋯;
+  T ((Atlas.cycleClass Atlas.faceBoundary) (0, u, v)) = (Atlas.cycleClass Atlas.faceBoundary) (0, u + v, -v)
+'Atlas.swapAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.homotopyRelation : ∀ {V : Type u_1} [inst : CategoryTheory.Category.{u_3, u_1} V]
+  [inst_1 : CategoryTheory.Preadditive V] {ι : Type u_2} {c : ComplexShape ι} (K L : HomologicalComplex V c),
+  Equivalence fun f g => Nonempty (Homotopy f g)
+'Atlas.homotopyRelation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.equalOnHomology : ∀ {V : Type u_1} [inst : CategoryTheory.Category.{u_3, u_1} V]
+  [inst_1 : CategoryTheory.Preadditive V] {ι : Type u_2} {c : ComplexShape ι} {K L : HomologicalComplex V c}
+  {f g : K ⟶ L} (h : Homotopy f g) (i : ι) [inst_2 : K.HasHomology i] [inst_3 : L.HasHomology i],
+  HomologicalComplex.homologyMap f i = HomologicalComplex.homologyMap g i
+'Atlas.equalOnHomology' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.singularComposite : ∀ {V : Type u_1} [inst : CategoryTheory.Category.{u_2, u_1} V]
+  [inst_1 : CategoryTheory.Preadditive V] [inst_2 : CategoryTheory.Limits.HasCoproducts V]
+  [inst_3 : CategoryTheory.CategoryWithHomology V] (R : V) (n : ℕ) {A X Y : TopCat} (f : A ⟶ X) (g : X ⟶ Y),
+  have H := (AlgebraicTopology.singularHomologyFunctor V n).obj R;
+  H.map (CategoryTheory.CategoryStruct.comp f g) = CategoryTheory.CategoryStruct.comp (H.map f) (H.map g)
+'Atlas.singularComposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.singularSplit : ∀ {V : Type u_1} [inst : CategoryTheory.Category.{u_2, u_1} V]
+  [inst_1 : CategoryTheory.Preadditive V] [inst_2 : CategoryTheory.Limits.HasCoproducts V]
+  [inst_3 : CategoryTheory.CategoryWithHomology V] (R : V) (n : ℕ) {A X : TopCat} (i : A ⟶ X) (r : X ⟶ A),
+  CategoryTheory.CategoryStruct.comp i r = CategoryTheory.CategoryStruct.id A →
+    have H := (AlgebraicTopology.singularHomologyFunctor V n).obj R;
+    CategoryTheory.CategoryStruct.comp (H.map i) (H.map r) = CategoryTheory.CategoryStruct.id (H.obj A)
+'Atlas.singularSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.detectAfterInclusion : ∀ {V : Type u_1} [inst : CategoryTheory.Category.{u_2, u_1} V]
+  [inst_1 : CategoryTheory.Preadditive V] [inst_2 : CategoryTheory.Limits.HasCoproducts V]
+  [inst_3 : CategoryTheory.CategoryWithHomology V] (R : V) (n : ℕ) {A X : TopCat} (i : A ⟶ X) (r : X ⟶ A),
+  CategoryTheory.CategoryStruct.comp i r = CategoryTheory.CategoryStruct.id A →
+    ∀ {B : V},
+      have H := (AlgebraicTopology.singularHomologyFunctor V n).obj R;
+      ∀ (u v : B ⟶ H.obj A),
+        CategoryTheory.CategoryStruct.comp u (H.map i) = CategoryTheory.CategoryStruct.comp v (H.map i) → u = v
+'Atlas.detectAfterInclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.scatteredPositive : ∀ {V : Type u_1} [inst : CategoryTheory.Category.{u_2, u_1} V]
+  [inst_1 : CategoryTheory.Preadditive V] [inst_2 : CategoryTheory.Limits.HasCoproducts V]
+  [inst_3 : CategoryTheory.CategoryWithHomology V] (R : V) (n : ℕ) (X : TopCat) [TotallyDisconnectedSpace ↑X],
+  n ≠ 0 → CategoryTheory.Limits.IsZero (((AlgebraicTopology.singularHomologyFunctor V n).obj R).obj X)
+'Atlas.scatteredPositive' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.scatteredZero : ∀ {V : Type u_1} [inst : CategoryTheory.Category.{u_2, u_1} V]
+  [inst_1 : CategoryTheory.Preadditive V] [inst_2 : CategoryTheory.Limits.HasCoproducts V]
+  [inst_3 : CategoryTheory.CategoryWithHomology V] (R : V) (X : TopCat) [TotallyDisconnectedSpace ↑X],
+  Nonempty (((AlgebraicTopology.singularHomologyFunctor V 0).obj R).obj X ≅ ∐ fun x => R)
+'Atlas.scatteredZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.coboundary_add : ∀ {A : Type u_1} {B : Type u_2} {G : Type u_3} [inst : AddCommGroup A] [inst_1 : AddCommGroup B]
+  [inst_2 : AddCommGroup G] (d : B →+ A) (φ ψ : A →+ G),
+  Atlas.coboundary d (φ + ψ) = Atlas.coboundary d φ + Atlas.coboundary d ψ
+'Atlas.coboundary_add' depends on axioms: [propext, Quot.sound]
+@Atlas.coboundary_squared : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} {G : Type u_4} [inst : AddCommGroup A]
+  [inst_1 : AddCommGroup B] [inst_2 : AddCommGroup C] [inst_3 : AddCommGroup G] (d₁ : B →+ A) (d₂ : C →+ B),
+  d₁.comp d₂ = 0 → ∀ (φ : A →+ G), Atlas.coboundary d₂ (Atlas.coboundary d₁ φ) = 0
+'Atlas.coboundary_squared' depends on axioms: [propext, Quot.sound]
+Atlas.edgeDrop : (Atlas.coboundary Atlas.altitudeBoundary (3 • AddMonoidHom.fst ℤ ℤ + 8 • AddMonoidHom.snd ℤ ℤ)) 1 = 5
+'Atlas.edgeDrop' depends on axioms: [propext, Quot.sound]
+@Atlas.pullback_comp : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} {G : Type u_4} [inst : AddCommGroup A]
+  [inst_1 : AddCommGroup B] [inst_2 : AddCommGroup C] [inst_3 : AddCommGroup G] (f : A →+ B) (g : B →+ C) (φ : C →+ G),
+  φ.comp (g.comp f) = (φ.comp g).comp f
+'Atlas.pullback_comp' depends on axioms: [propext, Quot.sound]
+@Atlas.pullback_coboundary : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} {D : Type u_4} {G : Type u_5}
+  [inst : AddCommGroup A] [inst_1 : AddCommGroup B] [inst_2 : AddCommGroup C] [inst_3 : AddCommGroup D]
+  [inst_4 : AddCommGroup G] (dX : B →+ A) (dY : D →+ C) (f₀ : A →+ C) (f₁ : B →+ D),
+  f₀.comp dX = dY.comp f₁ → ∀ (φ : C →+ G), Atlas.coboundary dX (φ.comp f₀) = (Atlas.coboundary dY φ).comp f₁
+'Atlas.pullback_coboundary' depends on axioms: [propext, Quot.sound]
+@Atlas.coboundary_on_cycle : ∀ {A : Type u_1} {B : Type u_2} {G : Type u_3} [inst : AddCommGroup A]
+  [inst_1 : AddCommGroup B] [inst_2 : AddCommGroup G] (d : B →+ A) (φ : A →+ G) (z : B),
+  d z = 0 → (Atlas.coboundary d φ) z = 0
+'Atlas.coboundary_on_cycle' depends on axioms: [propext, Quot.sound]
+@Atlas.pullback_closed : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} {D : Type u_4} {G : Type u_5}
+  [inst : AddCommGroup A] [inst_1 : AddCommGroup B] [inst_2 : AddCommGroup C] [inst_3 : AddCommGroup D]
+  [inst_4 : AddCommGroup G] (dX : B →+ A) (dY : D →+ C) (f₀ : A →+ C) (f₁ : B →+ D),
+  f₀.comp dX = dY.comp f₁ → ∀ (φ : C →+ G), Atlas.coboundary dY φ = 0 → Atlas.coboundary dX (φ.comp f₀) = 0
+'Atlas.pullback_closed' depends on axioms: [propext, Quot.sound]
+@Atlas.pullback_class : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} {D : Type u_4} {G : Type u_5}
+  [inst : AddCommGroup A] [inst_1 : AddCommGroup B] [inst_2 : AddCommGroup C] [inst_3 : AddCommGroup D]
+  [inst_4 : AddCommGroup G] (dX : B →+ A) (dY : D →+ C) (f₀ : A →+ C) (f₁ : B →+ D),
+  f₀.comp dX = dY.comp f₁ →
+    ∀ (u v : D →+ G), (∃ φ, u - v = Atlas.coboundary dY φ) → ∃ ψ, u.comp f₁ - v.comp f₁ = Atlas.coboundary dX ψ
+'Atlas.pullback_class' depends on axioms: [propext, Quot.sound]
+@Atlas.pathDrop_add : ∀ {X : Type u_1} {G : Type u_2} [inst : TopologicalSpace X] [inst_1 : AddCommGroup G] (u : X → G)
+  {a b c : X} (p : Path a b) (q : Path b c), Atlas.pathDrop u (p.trans q) = Atlas.pathDrop u p + Atlas.pathDrop u q
+'Atlas.pathDrop_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.pathDrop_reverse : ∀ {X : Type u_1} {G : Type u_2} [inst : TopologicalSpace X] [inst_1 : AddCommGroup G]
+  (u : X → G) {a b : X} (p : Path a b), Atlas.pathDrop u p.symm = -Atlas.pathDrop u p
+'Atlas.pathDrop_reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.pathDrop_segment : ∀ (p : Path 2 5), Atlas.pathDrop (fun t => t ^ 2) p = 21
+'Atlas.pathDrop_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.pathDrop_shift : ∀ {X : Type u_1} {G : Type u_2} [inst : TopologicalSpace X] [inst_1 : AddCommGroup G]
+  (u : X → G) (c : G) {a b : X} (p : Path a b), Atlas.pathDrop (fun x => u x + c) p = Atlas.pathDrop u p
+'Atlas.pathDrop_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.endpoint_cochain_is_coboundary : ∀ {X : Type u_1} {G : Type u_2} [inst : TopologicalSpace X]
+  [inst_1 : AddCommGroup G] [PathConnectedSpace X] (base : X) (φ : {a b : X} → Path a b → G),
+  (∀ {a b c : X} (p : Path a b) (q : Path b c), φ (p.trans q) = φ p + φ q) →
+    (∀ {a b : X} (p q : Path a b), φ p = φ q) → ∃ u, ∀ {a b : X} (p : Path a b), φ p = u b - u a
+'Atlas.endpoint_cochain_is_coboundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.pathDrop_unique : ∀ {X : Type u_1} {G : Type u_2} [inst : TopologicalSpace X] [inst_1 : AddCommGroup G]
+  [PathConnectedSpace X] (base : X) (u v : X → G),
+  (∀ {a b : X} (p : Path a b), Atlas.pathDrop u p = Atlas.pathDrop v p) → ∀ (x : X), u x - v x = u base - v base
+'Atlas.pathDrop_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.pathDrop_zero_loop : ∀ {X : Type u_1} {G : Type u_2} [inst : TopologicalSpace X] [inst_1 : AddCommGroup G]
+  (u : X → G) {a : X} (p : Path a a), Atlas.pathDrop u p = 0
+'Atlas.pathDrop_zero_loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.loopPeriodCriterion : ∀ {X : Type u_1} {G : Type u_2} [inst : TopologicalSpace X] [inst_1 : AddCommGroup G]
+  [PathConnectedSpace X] (base : X) (φ : {a b : X} → Path a b → G),
+  (∀ {a b c : X} (p : Path a b) (q : Path b c), φ (p.trans q) = φ p + φ q) →
+    ((∀ {x : X} (p : Path x x), φ p = 0) ↔ ∃ u, ∀ {a b : X} (p : Path a b), φ p = u b - u a)
+'Atlas.loopPeriodCriterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.sectionPair : ∀ {A : Type u_1} {B : Type u_2} [inst : AddCommGroup A] [inst_1 : AddCommGroup B] (p : B →+ A)
+  (s : A →+ B), (∀ (a : A), p (s a) = a) → Function.Surjective ⇑p ∧ Function.Injective ⇑s
+'Atlas.sectionPair' does not depend on any axioms
+@Atlas.residual_kernel : ∀ {A : Type u_1} {B : Type u_2} [inst : AddCommGroup A] [inst_1 : AddCommGroup B] (p : B →+ A)
+  (s : A →+ B), (∀ (a : A), p (s a) = a) → ∀ (b : B), p (b - s (p b)) = 0
+'Atlas.residual_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.reassemble_first : ∀ {A : Type u_1} {B : Type u_2} [inst : AddCommGroup A] [inst_1 : AddCommGroup B] (p : B →+ A)
+  (s : A →+ B), (∀ (a : A), p (s a) = a) → ∀ (q : A × ↥p.ker), p ((Atlas.reassemble p s) q) = q.1
+'Atlas.reassemble_first' depends on axioms: [propext]
+@Atlas.reassemble_bijective : ∀ {A : Type u_1} {B : Type u_2} [inst : AddCommGroup A] [inst_1 : AddCommGroup B]
+  (p : B →+ A) (s : A →+ B), (∀ (a : A), p (s a) = a) → Function.Bijective ⇑(Atlas.reassemble p s)
+'Atlas.reassemble_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.splitting_formula : ∀ {A : Type u_1} {B : Type u_2} [inst : AddCommGroup A] [inst_1 : AddCommGroup B]
+  (p : B →+ A) (s : A →+ B) (hs : ∀ (a : A), p (s a) = a) (b : B), (Atlas.splitting p s hs) b = (p b, ⟨b - s (p b), ⋯⟩)
+'Atlas.splitting_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.splitGrid : let p := AddMonoidHom.fst ℤ ℤ;
+let s := AddMonoidHom.inl ℤ ℤ;
+have q := (Atlas.splitting p s ⋯) (3, 2);
+q.1 = 3 ∧ ↑q.2 = (0, 2)
+'Atlas.splitGrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.extendSection : ∀ {A : Type u_1} {B : Type u_2} {G : Type u_3} [inst : AddCommGroup A] [inst_1 : AddCommGroup B]
+  [inst_2 : AddCommGroup G] (p : B →+ A) (s : A →+ B), (∀ (a : A), p (s a) = a) → ∀ (φ : A →+ G), (φ.comp p).comp s = φ
+'Atlas.extendSection' depends on axioms: [propext, Quot.sound]
+@Atlas.sectionChange : ∀ {A : Type u_1} {B : Type u_2} [inst : AddCommGroup A] [inst_1 : AddCommGroup B] (p : B →+ A)
+  (s t : A →+ B), (∀ (a : A), p (s a) = a) → ((∀ (a : A), p (t a) = a) ↔ ∀ (a : A), t a - s a ∈ p.ker)
+'Atlas.sectionChange' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.factorProjection : ∀ {A : Type u_1} {B : Type u_2} {G : Type u_3} [inst : AddCommGroup A]
+  [inst_1 : AddCommGroup B] [inst_2 : AddCommGroup G] (p : B →+ A) (s : A →+ B),
+  (∀ (a : A), p (s a) = a) → ∀ (φ : B →+ G), (∀ (b : B), p b = 0 → φ b = 0) ↔ ∃ ψ, φ = ψ.comp p
+'Atlas.factorProjection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.timesTwo_formula : ∀ (x : ZMod 4), Atlas.timesTwo x = 2 * x
+'Atlas.timesTwo_formula' depends on axioms: [propext, Quot.sound]
+Atlas.timesTwo_square : Atlas.timesTwo.comp Atlas.timesTwo = 0
+'Atlas.timesTwo_square' depends on axioms: [propext, Quot.sound]
+Atlas.zmod_four_periodic_exact : ∀ (x : ZMod 4), 2 * x = 0 ↔ ∃ y, 2 * y = x
+'Atlas.zmod_four_periodic_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.augmentTwo : Function.Surjective ⇑Atlas.reduceTwo ∧
+  ∀ (x : ZMod 4), Atlas.reduceTwo x = 0 ↔ ∃ y, Atlas.timesTwo y = x
+'Atlas.augmentTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.twoPreimages : (∀ (y : ZMod 4), Atlas.timesTwo y = 2 ↔ y = 1 ∨ y = 3) ∧ ∀ (y : ZMod 4), Atlas.timesTwo y ≠ 1
+'Atlas.twoPreimages' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.zmod_four_resolution_dual_zero : ∀ (φ : ZMod 4 →+ ZMod 2) (x : ZMod 4), φ (2 * x) = 0
+'Atlas.zmod_four_resolution_dual_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.homFourTwo : ∀ (φ : ZMod 4 →+ ZMod 2), φ = 0 ∨ φ = Atlas.reduceTwo
+'Atlas.homFourTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.reduceTwo_nonexact : Atlas.coboundary Atlas.timesTwo Atlas.reduceTwo = 0 ∧
+  ¬∃ φ, Atlas.coboundary Atlas.timesTwo φ = Atlas.reduceTwo
+'Atlas.reduceTwo_nonexact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Atlas.reduction_unsplit : ¬∃ s, ∀ (a : ZMod 2), Atlas.reduceTwo (s a) = a
+'Atlas.reduction_unsplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.exactTriangle : ∀ {V : Type u_1} (f : V → ℤ) (i j k : V), Atlas.faceDiff (Atlas.edgeDiff f) i j k = 0
+'Atlas.exactTriangle' depends on axioms: [propext, Quot.sound]
+Atlas.orderedProduct : have a := fun i j => if i = 0 ∧ j = 1 then 2 else 0;
+have b := fun i j => if i = 1 ∧ j = 2 then -3 else 0;
+Atlas.cup11 a b 0 1 2 = -6 ∧ Atlas.cup11 b a 0 1 2 = 0
+'Atlas.orderedProduct' depends on axioms: [propext]
+@Atlas.cupThreeEdges : ∀ {V : Type u_1} (a b c : V → V → ℤ),
+  Atlas.cup21 (Atlas.cup11 a b) c = Atlas.cup12 a (Atlas.cup11 b c)
+'Atlas.cupThreeEdges' depends on axioms: [propext, Quot.sound]
+@Atlas.exactTetrahedron : ∀ {V : Type u_1} (a : V → V → ℤ) (i j k l : V), Atlas.tetraDiff (Atlas.faceDiff a) i j k l = 0
+'Atlas.exactTetrahedron' depends on axioms: [propext, Quot.sound]
+@Atlas.cupLeibniz : ∀ {V : Type u_1} (a b : V → V → ℤ) (i j k l : V),
+  Atlas.tetraDiff (Atlas.cup11 a b) i j k l =
+    Atlas.cup21 (Atlas.faceDiff a) b i j k l - Atlas.cup12 a (Atlas.faceDiff b) i j k l
+'Atlas.cupLeibniz' depends on axioms: [propext, Quot.sound]
+@Atlas.cupClosed : ∀ {V : Type u_1} (a b : V → V → ℤ) (i j k l : V),
+  Atlas.faceDiff a i j k = 0 → Atlas.faceDiff b j k l = 0 → Atlas.tetraDiff (Atlas.cup11 a b) i j k l = 0
+'Atlas.cupClosed' depends on axioms: [propext, Quot.sound]
+@Atlas.cupExactFirst : ∀ {V : Type u_1} (f : V → ℤ) (b : V → V → ℤ) (i j k : V),
+  Atlas.faceDiff b i j k = 0 → Atlas.cup11 (Atlas.edgeDiff f) b i j k = Atlas.faceDiff (Atlas.cup01 f b) i j k
+'Atlas.cupExactFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.cupExactLast : ∀ {V : Type u_1} (a : V → V → ℤ) (g : V → ℤ) (i j k : V),
+  Atlas.faceDiff a i j k = 0 → Atlas.cup11 a (Atlas.edgeDiff g) i j k = -Atlas.faceDiff (Atlas.cup10 a g) i j k
+'Atlas.cupExactLast' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.cupSkew : ∀ {V : Type u_1} (a b : V → V → ℤ) (i j k : V),
+  Atlas.faceDiff a i j k = 0 →
+    Atlas.faceDiff b i j k = 0 →
+      Atlas.cup11 a b i j k + Atlas.cup11 b a i j k = Atlas.faceDiff (fun r s => -(a r s * b r s)) i j k
+'Atlas.cupSkew' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.cupRepresentative : ∀ {V : Type u_1} (a b : V → V → ℤ) (f g : V → ℤ) (T : V → V → V → Prop),
+  (∀ (i j k : V), T i j k → Atlas.faceDiff a i j k = 0 ∧ Atlas.faceDiff b i j k = 0) →
+    ∃ c,
+      ∀ (i j k : V),
+        T i j k →
+          Atlas.cup11 (a + Atlas.edgeDiff f) (b + Atlas.edgeDiff g) i j k - Atlas.cup11 a b i j k =
+            Atlas.faceDiff c i j k
+'Atlas.cupRepresentative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.readFace : ∀ {N : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] {x : X} (p : ↑(GenLoop N X x))
+  (t : N → ↑unitInterval) (i : N), t i = 0 ∨ t i = 1 → p t = x
+'Atlas.readFace' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.silentCube : ∀ {N : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] {x : X} (t : N → ↑unitInterval),
+  GenLoop.const t = x
+'Atlas.silentCube' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.interiorDetermines : ∀ {N : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] {x : X}
+  (p q : ↑(GenLoop N X x)), (∀ t ∉ Cube.boundary N, p t = q t) → p = q
+'Atlas.interiorDetermines' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.rebuildSlices : ∀ {N : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] {x : X} [inst_1 : DecidableEq N]
+  (i : N) (p : ↑(GenLoop N X x)), GenLoop.fromLoop i (GenLoop.toLoop i p) = p
+'Atlas.rebuildSlices' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.sliceAgain : ∀ {N : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] {x : X} [inst_1 : DecidableEq N] (i : N)
+  (u : LoopSpace (↑(GenLoop { j // j ≠ i } X x)) GenLoop.const), GenLoop.toLoop i (GenLoop.fromLoop i u) = u
+'Atlas.sliceAgain' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.sliceCriterion : ∀ {N : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] {x : X} [inst_1 : DecidableEq N]
+  (i : N) (p q : ↑(GenLoop N X x)), GenLoop.Homotopic p q ↔ Path.Homotopic (GenLoop.toLoop i p) (GenLoop.toLoop i q)
+'Atlas.sliceCriterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.recordingFaithful : ∀ {N : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] {x : X} [inst_1 : DecidableEq N]
+  (i : N), Function.Injective fun p => GenLoop.toLoop i p
+'Atlas.recordingFaithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.distinctCuts : ∀ {N : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] {x : X} [inst_1 : DecidableEq N]
+  {i j : N},
+  i ≠ j →
+    ∀ (a b c d : ↑(GenLoop N X x)),
+      GenLoop.transAt j (GenLoop.transAt i a b) (GenLoop.transAt i c d) =
+        GenLoop.transAt i (GenLoop.transAt j a c) (GenLoop.transAt j b d)
+'Atlas.distinctCuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.diagonalGrid : ∀ {T : Type u_1} (H V : T → T → T) (e : T),
+  (∀ (a : T), H e a = a) →
+    (∀ (a : T), H a e = a) →
+      (∀ (a : T), V e a = a) →
+        (∀ (a : T), V a e = a) → (∀ (a b c d : T), V (H a b) (H c d) = H (V a c) (V b d)) → ∀ (a b : T), V a b = H a b
+'Atlas.diagonalGrid' does not depend on any axioms
+@Atlas.oppositeGrid : ∀ {T : Type u_1} (H V : T → T → T) (e : T),
+  (∀ (a : T), H e a = a) →
+    (∀ (a : T), H a e = a) →
+      (∀ (a : T), V e a = a) →
+        (∀ (a : T), V a e = a) → (∀ (a b c d : T), V (H a b) (H c d) = H (V a c) (V b d)) → ∀ (a b : T), H a b = H b a
+'Atlas.oppositeGrid' does not depend on any axioms
+Atlas.additiveGrid : ∀ (a b c d : ℤ), a + b + (c + d) = a + c + (b + d)
+'Atlas.additiveGrid' depends on axioms: [propext]
+@Atlas.sameProduct : ∀ {N : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] {x : X} [inst_1 : DecidableEq N]
+  (i j : N) (a b : ↑(GenLoop N X x)), GenLoop.Homotopic (GenLoop.transAt i a b) (GenLoop.transAt j a b)
+'Atlas.sameProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.sameReverse : ∀ {N : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] {x : X} [inst_1 : DecidableEq N]
+  (i j : N) (a : ↑(GenLoop N X x)), GenLoop.Homotopic (GenLoop.symmAt i a) (GenLoop.symmAt j a)
+'Atlas.sameReverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.higherCommutes : ∀ {X : Type u_1} [inst : TopologicalSpace X] {x : X} (n : ℕ)
+  (a b : HomotopyGroup.Pi (n + 2) X x), a * b = b * a
+'Atlas.higherCommutes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.paintBoundary : ∀ {N : Type u_1} {X : Type u_2} {Y : Type u_3} [inst : TopologicalSpace X]
+  [inst_1 : TopologicalSpace Y] {x : X} (f : C(X, Y)) (p : ↑(GenLoop N X x)),
+  ∀ t ∈ Cube.boundary N, (Atlas.paint f p) t = f x
+'Atlas.paintBoundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.paintRespects : ∀ {N : Type u_1} {X : Type u_2} {Y : Type u_3} [inst : TopologicalSpace X]
+  [inst_1 : TopologicalSpace Y] {x : X} (f : C(X, Y)) {p q : ↑(GenLoop N X x)},
+  GenLoop.Homotopic p q → GenLoop.Homotopic (Atlas.paint f p) (Atlas.paint f q)
+'Atlas.paintRespects' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.paintConstant : ∀ {N : Type u_1} {X : Type u_2} {Y : Type u_3} [inst : TopologicalSpace X]
+  [inst_1 : TopologicalSpace Y] {x : X} (f : C(X, Y)), Atlas.induced f ⟦GenLoop.const⟧ = ⟦GenLoop.const⟧
+'Atlas.paintConstant' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.inducedComp : ∀ {N : Type u_1} {X : Type u_2} {Y : Type u_3} {Z : Type u_4} [inst : TopologicalSpace X]
+  [inst_1 : TopologicalSpace Y] [inst_2 : TopologicalSpace Z] {x : X} (f : C(X, Y)) (g : C(Y, Z))
+  (p : HomotopyGroup N X x), Atlas.induced (g.comp f) p = Atlas.induced g (Atlas.induced f p)
+'Atlas.inducedComp' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.inducedIdentity : ∀ {N : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] {x : X} (p : HomotopyGroup N X x),
+  Atlas.induced (ContinuousMap.id X) p = p
+'Atlas.inducedIdentity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.componentsBijective : ∀ {X : Type u_1} [inst : TopologicalSpace X] (x : X),
+  Function.Bijective ⇑(Atlas.components x)
+'Atlas.componentsBijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Atlas.backToLoops : ∀ {X : Type u_1} [inst : TopologicalSpace X] (x : X),
+  Nonempty (HomotopyGroup.Pi 1 X x ≃ FundamentalGroup X x)
+'Atlas.backToLoops' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,365 @@
+Dynamics.steadyField : ∀ (F : ℝ → ℝ) (p : ℝ), (Dynamics.SolvesField F fun x => p) ↔ F p = 0
+'Dynamics.steadyField' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.fieldShift : ∀ {F x : ℝ → ℝ}, Dynamics.SolvesField F x → ∀ (s : ℝ), Dynamics.SolvesField F fun t => x (t + s)
+'Dynamics.fieldShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.uniformDrift : ∀ (a v : ℝ), Dynamics.SolvesField (fun x => v) fun t => a + v * t
+'Dynamics.uniformDrift' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.driftLaw : ∀ (v : ℝ), Dynamics.TimeLaw fun t a => a + v * t
+'Dynamics.driftLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.undoTime : ∀ {φ : ℝ → ℝ → ℝ}, Dynamics.TimeLaw φ → ∀ (t a : ℝ), φ (-t) (φ t a) = a
+'Dynamics.undoTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.noCollision : ∀ {φ : ℝ → ℝ → ℝ}, Dynamics.TimeLaw φ → ∀ {t a b : ℝ}, φ t a = φ t b → a = b
+'Dynamics.noCollision' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.recurrenceLaw : ∀ {φ : ℝ → ℝ → ℝ},
+  Dynamics.TimeLaw φ → ∀ {T a : ℝ}, φ T a = a → Function.Periodic (fun t => φ t a) T
+'Dynamics.recurrenceLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.transportField : ∀ {F G x u : ℝ → ℝ},
+  Dynamics.SolvesField F x →
+    ∀ (du : ℝ → ℝ),
+      (∀ (y : ℝ), HasDerivAt u (du y) y) → (∀ (y : ℝ), du y * F y = G (u y)) → Dynamics.SolvesField G (u ∘ x)
+'Dynamics.transportField' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.linSolution : ∀ (r a : ℝ),
+  Dynamics.SolvesField (fun x => r * x) (Dynamics.linOrbit r a) ∧ Dynamics.linOrbit r a 0 = a
+'Dynamics.linSolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.linUnique : ∀ {r : ℝ} {x : ℝ → ℝ},
+  Dynamics.SolvesField (fun y => r * y) x → ∀ (t : ℝ), x t = Dynamics.linOrbit r (x 0) t
+'Dynamics.linUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.linTimeLaw : ∀ (r : ℝ), Dynamics.TimeLaw fun t a => Dynamics.linOrbit r a t
+'Dynamics.linTimeLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.linDistance : ∀ (r a b t : ℝ), |Dynamics.linOrbit r a t - Dynamics.linOrbit r b t| = |a - b| * Real.exp (r * t)
+'Dynamics.linDistance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.linStable : ∀ {r : ℝ},
+  r ≤ 0 → ∀ {a b ε : ℝ}, |a - b| < ε → ∀ {t : ℝ}, 0 ≤ t → |Dynamics.linOrbit r a t - Dynamics.linOrbit r b t| < ε
+'Dynamics.linStable' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.linDecay : ∀ {r : ℝ}, r < 0 → ∀ (a : ℝ), Filter.Tendsto (Dynamics.linOrbit r a) Filter.atTop (nhds 0)
+'Dynamics.linDecay' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.linDouble : ∀ (a : ℝ), Dynamics.linOrbit (Real.log 2) a 1 = 2 * a
+'Dynamics.linDouble' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.linEscape : ∀ {r a : ℝ}, 0 < r → a ≠ 0 → ∀ (B : ℝ), ∃ t, 0 ≤ t ∧ B < |Dynamics.linOrbit r a t|
+'Dynamics.linEscape' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.crowdZeros : ∀ (x : ℝ), Dynamics.crowd x = 0 ↔ x = 0 ∨ x = 1
+'Dynamics.crowdZeros' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.crowdGrowth : ∀ {x : ℝ}, 0 < x → (0 < Dynamics.crowd x ↔ x < 1)
+'Dynamics.crowdGrowth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.crowdMaximum : ∀ (x : ℝ), Dynamics.crowd x ≤ 1 / 4 ∧ (Dynamics.crowd x = 1 / 4 ↔ x = 1 / 2)
+'Dynamics.crowdMaximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.sigmoidSolves : ∀ {c : ℝ}, 0 ≤ c → Dynamics.SolvesField Dynamics.crowd (Dynamics.sigmoid c)
+'Dynamics.sigmoidSolves' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.sigmoidHalf : Dynamics.sigmoid 1 0 = 1 / 2
+'Dynamics.sigmoidHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.sigmoidBand : ∀ {c : ℝ}, 0 < c → ∀ (t : ℝ), 0 < Dynamics.sigmoid c t ∧ Dynamics.sigmoid c t < 1
+'Dynamics.sigmoidBand' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.sigmoidLimit : ∀ (c : ℝ), Filter.Tendsto (Dynamics.sigmoid c) Filter.atTop (nhds 1)
+'Dynamics.sigmoidLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.sigmoidFit : ∀ {a : ℝ},
+  0 < a →
+    a < 1 →
+      ∃ x,
+        Dynamics.SolvesField Dynamics.crowd x ∧
+          x 0 = a ∧ (∀ (t : ℝ), 0 < x t ∧ x t < 1) ∧ Filter.Tendsto x Filter.atTop (nhds 1)
+'Dynamics.sigmoidFit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.foldNoRoots : ∀ {μ : ℝ}, μ < 0 → ∀ (x : ℝ), Dynamics.foldField μ x < 0
+'Dynamics.foldNoRoots' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.foldVertex : ∀ (x : ℝ), Dynamics.foldField 0 x = 0 ↔ x = 0
+'Dynamics.foldVertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.foldRoots : ∀ {μ : ℝ}, 0 ≤ μ → ∀ (x : ℝ), Dynamics.foldField μ x = 0 ↔ x = √μ ∨ x = -√μ
+'Dynamics.foldRoots' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.foldDerivative : ∀ (μ x : ℝ), HasDerivAt (Dynamics.foldField μ) (-2 * x) x
+'Dynamics.foldDerivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.foldSlopes : ∀ {μ : ℝ}, 0 < μ → deriv (Dynamics.foldField μ) √μ < 0 ∧ 0 < deriv (Dynamics.foldField μ) (-√μ)
+'Dynamics.foldSlopes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.foldArrows : ∀ (μ x : ℝ), 0 < Dynamics.foldField μ x ↔ |x| < √μ
+'Dynamics.foldArrows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.foldExample : ∀ (x : ℝ), Dynamics.foldField 4 x = 0 ↔ x = 2 ∨ x = -2
+'Dynamics.foldExample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.harvestThreshold : ∀ (h x : ℝ), Dynamics.crowd x - h = 0 ↔ Dynamics.foldField (1 / 4 - h) (x - 1 / 2) = 0
+'Dynamics.harvestThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.pitchOdd : ∀ (μ x : ℝ), Dynamics.pitch μ (-x) = -Dynamics.pitch μ x
+'Dynamics.pitchOdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.pitchRoots : ∀ (μ x : ℝ), Dynamics.pitch μ x = 0 ↔ x = 0 ∨ x ^ 2 = μ
+'Dynamics.pitchRoots' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.pitchBelow : ∀ {μ : ℝ}, μ ≤ 0 → ∀ (x : ℝ), Dynamics.pitch μ x = 0 ↔ x = 0
+'Dynamics.pitchBelow' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.pitchAbove : ∀ {μ : ℝ}, 0 < μ → ∀ (x : ℝ), Dynamics.pitch μ x = 0 ↔ x = 0 ∨ x = √μ ∨ x = -√μ
+'Dynamics.pitchAbove' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.pitchDerivative : ∀ (μ x : ℝ), HasDerivAt (Dynamics.pitch μ) (μ - 3 * x ^ 2) x
+'Dynamics.pitchDerivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.pitchBranchSlope : ∀ {μ x : ℝ}, x ≠ 0 → Dynamics.pitch μ x = 0 → deriv (Dynamics.pitch μ) x = -2 * μ
+'Dynamics.pitchBranchSlope' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.pitchCritical : ∀ (x : ℝ), x ≠ 0 → x * Dynamics.pitch 0 x < 0
+'Dynamics.pitchCritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.exchangeBranches : ∀ (μ x : ℝ),
+  (Dynamics.exchange μ x = 0 ↔ x = 0 ∨ x = μ) ∧ deriv (Dynamics.exchange μ) 0 = μ ∧ deriv (Dynamics.exchange μ) μ = -μ
+'Dynamics.exchangeBranches' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.torquePeriodic : ∀ (a θ : ℝ) (n : ℤ), Dynamics.torque a (θ + ↑n * (2 * Real.pi)) = Dynamics.torque a θ
+'Dynamics.torquePeriodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.torqueLock : ∀ (a : ℝ), (∃ θ, Dynamics.torque a θ = 0) ↔ -1 ≤ a ∧ a ≤ 1
+'Dynamics.torqueLock' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.torqueFast : ∀ {a : ℝ},
+  1 < a → ∀ (θ : ℝ), 0 < a - 1 ∧ a - 1 ≤ Dynamics.torque a θ ∧ Dynamics.torque a θ ≤ a + 1
+'Dynamics.torqueFast' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.torqueSlope : ∀ (a θ : ℝ), HasDerivAt (Dynamics.torque a) (-Real.cos θ) θ
+'Dynamics.torqueSlope' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.torqueCritical : Dynamics.torque 1 (Real.pi / 2) = 0 ∧ deriv (Dynamics.torque 1) (Real.pi / 2) = 0
+'Dynamics.torqueCritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.torquePair : ∀ {a : ℝ},
+  -1 < a →
+    a < 1 →
+      Dynamics.torque a (Real.arcsin a) = 0 ∧
+        Dynamics.torque a (Real.pi - Real.arcsin a) = 0 ∧
+          deriv (Dynamics.torque a) (Real.arcsin a) < 0 ∧ 0 < deriv (Dynamics.torque a) (Real.pi - Real.arcsin a)
+'Dynamics.torquePair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.torqueReflection : ∀ (a θ : ℝ), Dynamics.torque (-a) (-θ) = -Dynamics.torque a θ
+'Dynamics.torqueReflection' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.torqueDissipation : ∀ {a : ℝ} {x : ℝ → ℝ},
+  Dynamics.SolvesField (Dynamics.torque a) x →
+    ∀ (t : ℝ), HasDerivAt (fun s => -a * x s - Real.cos (x s)) (-Dynamics.torque a (x t) ^ 2) t
+'Dynamics.torqueDissipation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.charPlane : ∀ (a b c d z : ℝ), (z - a) * (z - d) - -b * -c = z ^ 2 - (a + d) * z + (a * d - b * c)
+'Dynamics.charPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.saddleRates : ∀ (z : ℝ), z * z - 1 = 0 ↔ z = 1 ∨ z = -1
+'Dynamics.saddleRates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.jordanLine : ∀ (a b x y : ℝ), b ≠ 0 → (a * x + b * y = a * x ∧ a * y = a * y ↔ y = 0)
+'Dynamics.jordanLine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.splitSaddle : ∀ {x y : ℝ → ℝ} {t : ℝ},
+  HasDerivAt x (-y t) t → HasDerivAt y (-x t) t → HasDerivAt (x + y) (-(x t + y t)) t ∧ HasDerivAt (x - y) (x t - y t) t
+'Dynamics.splitSaddle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.saddleModes : ∀ {x y : ℝ → ℝ},
+  (∀ (t : ℝ), HasDerivAt x (-y t) t) →
+    (∀ (t : ℝ), HasDerivAt y (-x t) t) →
+      ∀ (t : ℝ), x t + y t = Dynamics.linOrbit (-1) (x 0 + y 0) t ∧ x t - y t = Dynamics.linOrbit 1 (x 0 - y 0) t
+'Dynamics.saddleModes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.saddleProduct : ∀ {x y : ℝ → ℝ} {t : ℝ},
+  HasDerivAt x (-y t) t → HasDerivAt y (-x t) t → HasDerivAt (fun s => x s ^ 2 - y s ^ 2) 0 t
+'Dynamics.saddleProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.saddleStableLine : ∀ {x y : ℝ → ℝ},
+  (∀ (t : ℝ), HasDerivAt x (-y t) t) →
+    (∀ (t : ℝ), HasDerivAt y (-x t) t) → x 0 = y 0 → ∀ (t : ℝ), x t = x 0 * Real.exp (-t) ∧ y t = x t
+'Dynamics.saddleStableLine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.energyRate : ∀ {x v V : ℝ → ℝ} {t w : ℝ},
+  HasDerivAt x (v t) t → HasDerivAt v (-w) t → HasDerivAt V w (x t) → HasDerivAt (fun s => v s ^ 2 / 2 + V (x s)) 0 t
+'Dynamics.energyRate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.mechEnergy : ∀ {x v V W : ℝ → ℝ},
+  (∀ (t : ℝ), HasDerivAt x (v t) t) →
+    (∀ (t : ℝ), HasDerivAt v (-W (x t)) t) →
+      (∀ (q : ℝ), HasDerivAt V (W q) q) → ∀ (t u : ℝ), v t ^ 2 / 2 + V (x t) = v u ^ 2 / 2 + V (x u)
+'Dynamics.mechEnergy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.oscillator_energy_constant : ∀ {x v : ℝ → ℝ} (ω : ℝ),
+  (∀ (t : ℝ), HasDerivAt x (v t) t) →
+    (∀ (t : ℝ), HasDerivAt v (-ω ^ 2 * x t) t) → ∀ (t s : ℝ), ω ^ 2 * x t ^ 2 + v t ^ 2 = ω ^ 2 * x s ^ 2 + v s ^ 2
+'Dynamics.oscillator_energy_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.cubicRest : ∀ (q v : ℝ), v = 0 ∧ q ^ 3 - q = 0 ↔ v = 0 ∧ (q = -1 ∨ q = 0 ∨ q = 1)
+'Dynamics.cubicRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.cubicEnergy : ∀ {x v : ℝ → ℝ},
+  (∀ (t : ℝ), HasDerivAt x (v t) t) →
+    (∀ (t : ℝ), HasDerivAt v (x t ^ 3 - x t) t) →
+      ∀ (t u : ℝ), v t ^ 2 / 2 + (x t ^ 2 / 2 - x t ^ 4 / 4) = v u ^ 2 / 2 + (x u ^ 2 / 2 - x u ^ 4 / 4)
+'Dynamics.cubicEnergy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.expEnergy : ∀ (a : ℝ) {x v : ℝ → ℝ},
+  (∀ (t : ℝ), HasDerivAt x (v t) t) →
+    (∀ (t : ℝ), HasDerivAt v (a - Real.exp (x t)) t) →
+      ∀ (t u : ℝ), v t ^ 2 / 2 + (Real.exp (x t) - a * x t) = v u ^ 2 / 2 + (Real.exp (x u) - a * x u)
+'Dynamics.expEnergy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.lossyPendulum : ∀ (b : ℝ) {q v : ℝ → ℝ} {t : ℝ},
+  HasDerivAt q (v t) t →
+    HasDerivAt v (-Real.sin (q t) - b * v t) t → HasDerivAt (fun s => v s ^ 2 / 2 - Real.cos (q s)) (-b * v t ^ 2) t
+'Dynamics.lossyPendulum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.derivative_zero_of_periodic_of_nonpos : ∀ {E D : ℝ → ℝ} {T : ℝ},
+  0 < T → Function.Periodic E T → (∀ (t : ℝ), HasDerivAt E (D t) t) → (∀ (t : ℝ), D t ≤ 0) → ∀ (t : ℝ), D t = 0
+'Dynamics.derivative_zero_of_periodic_of_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.dampingRadius : ∀ {x y : ℝ → ℝ} {t : ℝ},
+  HasDerivAt x (y t - x t ^ 3) t →
+    HasDerivAt y (-x t - y t ^ 3) t → HasDerivAt (fun s => x s ^ 2 + y s ^ 2) (-(2 * (x t ^ 4 + y t ^ 4))) t
+'Dynamics.dampingRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.cubicNoCycle : ∀ {x y : ℝ → ℝ} {T : ℝ},
+  0 < T →
+    Function.Periodic x T →
+      Function.Periodic y T →
+        (∀ (t : ℝ), HasDerivAt x (y t - x t ^ 3) t) →
+          (∀ (t : ℝ), HasDerivAt y (-x t - y t ^ 3) t) → ∀ (t : ℝ), x t = 0 ∧ y t = 0
+'Dynamics.cubicNoCycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.unitMotion : Function.Periodic Real.cos (2 * Real.pi) ∧
+  Function.Periodic (fun t => -Real.sin t) (2 * Real.pi) ∧ Real.cos 0 ≠ Real.cos Real.pi
+'Dynamics.unitMotion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.circleOscillator : ∀ (a t : ℝ),
+  HasDerivAt Real.cos (-Real.sin t) t ∧
+    HasDerivAt (fun u => -Real.sin u) (-Real.cos t - a * -Real.sin t * (Real.cos t ^ 2 + (-Real.sin t) ^ 2 - 1)) t
+'Dynamics.circleOscillator' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.radiusFeedback : ∀ (a : ℝ) {x v : ℝ → ℝ} {t : ℝ},
+  HasDerivAt x (v t) t →
+    HasDerivAt v (-x t - a * v t * (x t ^ 2 + v t ^ 2 - 1)) t →
+      HasDerivAt (fun s => x s ^ 2 + v s ^ 2) (-2 * a * v t ^ 2 * (x t ^ 2 + v t ^ 2 - 1)) t
+'Dynamics.radiusFeedback' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.van_der_pol_lienard : ∀ (μ : ℝ) {x v : ℝ → ℝ} {t : ℝ},
+  HasDerivAt x (v t) t →
+    HasDerivAt v (-x t - μ * (x t ^ 2 - 1) * v t) t → HasDerivAt (fun u => v u + μ * (x u ^ 3 / 3 - x u)) (-x t) t
+'Dynamics.van_der_pol_lienard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.hopf_squared_radius : ∀ (μ ω : ℝ) {x y : ℝ → ℝ} {t : ℝ},
+  HasDerivAt x ((μ - (x t ^ 2 + y t ^ 2)) * x t - ω * y t) t →
+    HasDerivAt y (ω * x t + (μ - (x t ^ 2 + y t ^ 2)) * y t) t →
+      HasDerivAt (fun s => x s ^ 2 + y s ^ 2) (2 * (μ - (x t ^ 2 + y t ^ 2)) * (x t ^ 2 + y t ^ 2)) t
+'Dynamics.hopf_squared_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.hopfSign : ∀ {μ ρ : ℝ}, 0 < ρ → (0 < 2 * (μ - ρ) * ρ ↔ ρ < μ) ∧ (2 * (μ - ρ) * ρ < 0 ↔ μ < ρ)
+'Dynamics.hopfSign' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.hopfRest : ∀ {ω : ℝ},
+  ω ≠ 0 → ∀ (μ x y : ℝ), (μ - (x ^ 2 + y ^ 2)) * x - ω * y = 0 → ω * x + (μ - (x ^ 2 + y ^ 2)) * y = 0 → x = 0 ∧ y = 0
+'Dynamics.hopfRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.hopfCircle : ∀ (a t : ℝ), (a * Real.cos t) ^ 2 + (a * Real.sin t) ^ 2 = a ^ 2
+'Dynamics.hopfCircle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.hopfMotion : ∀ (a t : ℝ),
+  HasDerivAt (fun s => a * Real.cos s)
+      ((a ^ 2 - ((a * Real.cos t) ^ 2 + (a * Real.sin t) ^ 2)) * (a * Real.cos t) - a * Real.sin t) t ∧
+    HasDerivAt (fun s => a * Real.sin s)
+      (a * Real.cos t + (a ^ 2 - ((a * Real.cos t) ^ 2 + (a * Real.sin t) ^ 2)) * (a * Real.sin t)) t
+'Dynamics.hopfMotion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.hopfReturns : ∀ {a : ℝ},
+  a ≠ 0 →
+    Function.Periodic (fun t => a * Real.cos t) (2 * Real.pi) ∧
+      Function.Periodic (fun t => a * Real.sin t) (2 * Real.pi) ∧ a * Real.cos 0 ≠ a * Real.cos Real.pi
+'Dynamics.hopfReturns' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.radialError : ∀ {ρ : ℝ → ℝ} {μ t : ℝ},
+  HasDerivAt ρ (2 * (μ - ρ t) * ρ t) t → HasDerivAt (fun s => (ρ s - μ) ^ 2) (-4 * ρ t * (ρ t - μ) ^ 2) t
+'Dynamics.radialError' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.hopfIsolation : ∀ {ρ : ℝ → ℝ} {T μ : ℝ},
+  0 < T →
+    Function.Periodic ρ T →
+      (∀ (t : ℝ), 0 < ρ t) → (∀ (t : ℝ), HasDerivAt ρ (2 * (μ - ρ t) * ρ t) t) → ∀ (t : ℝ), ρ t = μ
+'Dynamics.hopfIsolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.lorenz_symmetry : ∀ (σ b r x y z : ℝ),
+  Dynamics.lorenz σ b r (-x, -y, z) =
+    (-(Dynamics.lorenz σ b r (x, y, z)).1, -(Dynamics.lorenz σ b r (x, y, z)).2.1,
+      (Dynamics.lorenz σ b r (x, y, z)).2.2)
+'Dynamics.lorenz_symmetry' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.lorenz_equilibria : ∀ {σ b : ℝ},
+  σ ≠ 0 →
+    b ≠ 0 →
+      ∀ (r x y z : ℝ),
+        Dynamics.lorenz σ b r (x, y, z) = (0, 0, 0) ↔ x = 0 ∧ y = 0 ∧ z = 0 ∨ y = x ∧ z = r - 1 ∧ x ^ 2 = b * (r - 1)
+'Dynamics.lorenz_equilibria' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.lorenzUnit : ∀ {σ b : ℝ},
+  σ ≠ 0 → 0 < b → ∀ {r : ℝ}, r ≤ 1 → ∀ (x y z : ℝ), Dynamics.lorenz σ b r (x, y, z) = (0, 0, 0) → x = 0 ∧ y = 0 ∧ z = 0
+'Dynamics.lorenzUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.lorenzSample : ∀ (x y z : ℝ),
+  Dynamics.lorenz 10 (8 / 3) 28 (x, y, z) = (0, 0, 0) ↔ x = 0 ∧ y = 0 ∧ z = 0 ∨ y = x ∧ z = 27 ∧ x ^ 2 = 72
+'Dynamics.lorenzSample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.lorenzAxis : ∀ (σ b r a t : ℝ),
+  have z := Dynamics.linOrbit (-b) a;
+  Dynamics.lorenz σ b r (0, 0, z t) = (0, 0, -b * z t) ∧ HasDerivAt z (-b * z t) t
+'Dynamics.lorenzAxis' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.spherical_energy_derivative : ∀ (σ b r : ℝ) {x y z : ℝ → ℝ} {t : ℝ},
+  HasDerivAt x (σ * (y t - x t)) t →
+    HasDerivAt y (r * x t - y t - x t * z t) t →
+      HasDerivAt z (x t * y t - b * z t) t →
+        HasDerivAt (fun s => x s ^ 2 + y s ^ 2 + (z s - (r + σ)) ^ 2)
+          (-2 * σ * x t ^ 2 - 2 * y t ^ 2 - 2 * b * z t * (z t - (r + σ))) t
+'Dynamics.spherical_energy_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.spherical_energy_bound : ∀ {σ b k r x y z : ℝ},
+  k ≤ 2 * σ →
+    k ≤ 2 →
+      k ≤ b →
+        0 ≤ b →
+          -2 * σ * x ^ 2 - 2 * y ^ 2 - 2 * b * z * (z - (r + σ)) ≤
+            b * (r + σ) ^ 2 - k * (x ^ 2 + y ^ 2 + (z - (r + σ)) ^ 2)
+'Dynamics.spherical_energy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.lorenzOutside : ∀ {σ b k r x y z : ℝ},
+  k ≤ 2 * σ →
+    k ≤ 2 →
+      k ≤ b →
+        0 < k →
+          b * (r + σ) ^ 2 / k < x ^ 2 + y ^ 2 + (z - (r + σ)) ^ 2 →
+            -2 * σ * x ^ 2 - 2 * y ^ 2 - 2 * b * z * (z - (r + σ)) < 0
+'Dynamics.lorenzOutside' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.logistic_maps_interval : ∀ {r : ℝ},
+  r ∈ Set.Icc 0 4 → Set.MapsTo (Dynamics.logistic r) (Set.Icc 0 1) (Set.Icc 0 1)
+'Dynamics.logistic_maps_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.logistic_fixed_iff : ∀ {r : ℝ}, r ≠ 0 → ∀ (x : ℝ), Dynamics.logistic r x = x ↔ x = 0 ∨ x = 1 - 1 / r
+'Dynamics.logistic_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.logistic_derivative : ∀ (r x : ℝ), HasDerivAt (Dynamics.logistic r) (r * (1 - 2 * x)) x
+'Dynamics.logistic_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.logistic_nonzero_branch_multiplier : ∀ {r : ℝ},
+  r ≠ 0 → (|deriv (Dynamics.logistic r) (1 - 1 / r)| < 1 ↔ 1 < r ∧ r < 3)
+'Dynamics.logistic_nonzero_branch_multiplier' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.logistic_superstable_fixed : ∀ (r x : ℝ),
+  Dynamics.logistic r x = x ∧ deriv (Dynamics.logistic r) x = 0 ↔ r = 2 ∧ x = 1 / 2 ∨ r = 0 ∧ x = 0
+'Dynamics.logistic_superstable_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.superstable_two_cycle_critical : ∀ {r p q : ℝ},
+  Dynamics.logistic r p = q →
+    Dynamics.logistic r q = p →
+      p ≠ q → deriv (Dynamics.logistic r) p * deriv (Dynamics.logistic r) q = 0 → p = 1 / 2 ∨ q = 1 / 2
+'Dynamics.superstable_two_cycle_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.logistic_quadratic_change : ∀ (r x : ℝ),
+  r * (1 / 2 - Dynamics.logistic r x) = (r * (1 / 2 - x)) ^ 2 + r * (2 - r) / 4
+'Dynamics.logistic_quadratic_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.logisticDouble : ∀ (θ : ℝ), Dynamics.logistic 4 (Real.sin θ ^ 2) = Real.sin (2 * θ) ^ 2
+'Dynamics.logisticDouble' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.logistic_four_orbit : ∀ (θ : ℝ) (n : ℕ), (Dynamics.logistic 4)^[n] (Real.sin θ ^ 2) = Real.sin (2 ^ n * θ) ^ 2
+'Dynamics.logistic_four_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.window : ∀ (u : Dynamics.Tape) (n i : ℕ), Dynamics.slide^[n] u i = u (i + n)
+'Dynamics.window' depends on axioms: [propext, Quot.sound]
+@Dynamics.windowContinuity : ∀ {m : ℕ} {u v : Dynamics.Tape},
+  Dynamics.agrees (m + 1) u v → Dynamics.agrees m (Dynamics.slide u) (Dynamics.slide v)
+'Dynamics.windowContinuity' depends on axioms: [propext, Quot.sound]
+Dynamics.lostBit : ∃ u v, u ≠ v ∧ Dynamics.slide u = Dynamics.slide v
+'Dynamics.lostBit' depends on axioms: [propext, Quot.sound]
+Dynamics.spliceFuture : ∀ (u v : Dynamics.Tape) (n : ℕ), ∃ w, Dynamics.agrees n u w ∧ Dynamics.slide^[n] w = v
+'Dynamics.spliceFuture' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.cylinderMix : ∀ (u v : Dynamics.Tape) (m k n : ℕ),
+  m ≤ n → ∃ w, Dynamics.agrees m u w ∧ Dynamics.agrees k v (Dynamics.slide^[n] w)
+'Dynamics.cylinderMix' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.periodicWindow : ∀ (u : Dynamics.Tape) (m : ℕ), ∃ w, Dynamics.agrees m u w ∧ Dynamics.slide^[m + 1] w = w
+'Dynamics.periodicWindow' depends on axioms: [propext, Quot.sound]
+Dynamics.unpredictable : ∀ (u : Dynamics.Tape) (m : ℕ),
+  ∃ w, Dynamics.agrees m u w ∧ Dynamics.slide^[m] w 0 ≠ Dynamics.slide^[m] u 0
+'Dynamics.unpredictable' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.middleEndpoints : ∀ (c : ℝ), 0 ∈ Dynamics.middleSet c ∧ 1 ∈ Dynamics.middleSet c
+'Dynamics.middleEndpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.volume_scale : ∀ {c : ℝ},
+  0 < c → ∀ (s : Set ℝ), MeasureTheory.volume ((fun x => c * x) '' s) = ENNReal.ofReal c * MeasureTheory.volume s
+'Dynamics.volume_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.volume_translate : ∀ (a : ℝ) (s : Set ℝ), MeasureTheory.volume ((fun x => a + x) '' s) = MeasureTheory.volume s
+'Dynamics.volume_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.middleStage_volume_le : ∀ {c : ℝ},
+  0 < c → ∀ (n : ℕ), MeasureTheory.volume (Dynamics.middleStage c n) ≤ ENNReal.ofReal (2 * c) ^ n
+'Dynamics.middleStage_volume_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.middleSet_null : ∀ {c : ℝ}, 0 < c → c < 1 / 2 → MeasureTheory.volume (Dynamics.middleSet c) = 0
+'Dynamics.middleSet_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.cantorThirds : MeasureTheory.volume (Dynamics.middleSet (1 / 3)) = 0 ∧
+  ∀ (a b : ℝ), a < b → ¬Set.Ioo a b ⊆ Dynamics.middleSet (1 / 3)
+'Dynamics.cantorThirds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.similarity_exponent : ∀ {M N : ℝ}, 1 < M → 0 < N → ∀ (d : ℝ), M ^ d = N ↔ d = Real.log N / Real.log M
+'Dynamics.similarity_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.generalized_cantor_similarity : ∀ {a : ℝ},
+  0 < a → a < 1 → ∀ (d : ℝ), (2 / (1 - a)) ^ d = 2 ↔ d = Real.log 2 / Real.log (2 / (1 - a))
+'Dynamics.generalized_cantor_similarity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.middle_halves : MeasureTheory.volume (Dynamics.middleSet (1 / 4)) = 0 ∧ ∀ (d : ℝ), 4 ^ d = 2 ↔ d = 1 / 2
+'Dynamics.middle_halves' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.henonHorizontal : ∀ (a b x y : ℝ),
+  b ^ 2 * ((Dynamics.henon a b (x, y)).1 - (y + 1)) = -a * (Dynamics.henon a b (x, y)).2 ^ 2
+'Dynamics.henonHorizontal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.henonInverse : ∀ (a b : ℝ),
+  b ≠ 0 →
+    ∀ (p : ℝ × ℝ), Dynamics.hReverse a b (Dynamics.henon a b p) = p ∧ Dynamics.henon a b (Dynamics.hReverse a b p) = p
+'Dynamics.henonInverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.henonCollapse : ∀ (a x y : ℝ),
+  Dynamics.henon a 0 (x, y) = Dynamics.henon a 0 (-x, y) ∧ (Dynamics.henon a 0 (x, y)).2 = 0
+'Dynamics.henonCollapse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.henon_fixed_iff : ∀ (a b x y : ℝ), Dynamics.henon a b (x, y) = (x, y) ↔ y = b * x ∧ a * x ^ 2 + (1 - b) * x = 1
+'Dynamics.henon_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.henonSquare : ∀ (a b x : ℝ),
+  (2 * a * x + (1 - b)) ^ 2 - ((1 - b) ^ 2 + 4 * a) = 4 * a * (a * x ^ 2 + (1 - b) * x - 1)
+'Dynamics.henonSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Dynamics.henonRoots : ∀ {a b : ℝ}, a ≠ 0 → ((∃ p, Dynamics.henon a b p = p) ↔ 0 ≤ (1 - b) ^ 2 + 4 * a)
+'Dynamics.henonRoots' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.henonSample : Dynamics.henon (3 / 2) (1 / 2) (0, 1 / 2) = (3 / 2, 0) ∧
+  Dynamics.henon (3 / 2) (1 / 2) (3 / 2, 0) = (-19 / 8, 3 / 4)
+'Dynamics.henonSample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.henonDelay : ∀ (a b x y : ℝ),
+  have p := Dynamics.henon a b (x, y);
+  (Dynamics.henon a b p).1 = 1 - a * p.1 ^ 2 + b * x
+'Dynamics.henonDelay' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dynamics.henonTwoCycle : ∀ (b : ℝ),
+  b ≠ 1 →
+    have a := (1 - b) ^ 2;
+    have u := (1 - b)⁻¹;
+    Dynamics.henon a b (0, b * u) = (u, 0) ∧ Dynamics.henon a b (u, 0) = (0, b * u) ∧ (0, b * u) ≠ (u, 0)
+'Dynamics.henonTwoCycle' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,316 @@
+@Survey.meanConstant : ∀ {Ω : Type u_1} [inst : Fintype Ω] (p : Ω → ℝ),
+  ∑ s, p s = 1 → ∀ (c : ℝ), (Survey.designMean p fun x => c) = c
+'Survey.meanConstant' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.designScale : ∀ {Ω : Type u_1} [inst : Fintype Ω] (p t : Ω → ℝ) (a : ℝ),
+  (Survey.designMean p fun s => a * t s) = a * Survey.designMean p t
+'Survey.designScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.designAdd : ∀ {Ω : Type u_1} [inst : Fintype Ω] (p t u : Ω → ℝ),
+  (Survey.designMean p fun s => t s + u s) = Survey.designMean p t + Survey.designMean p u
+'Survey.designAdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.meanAcrossUnits : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] (p : Ω → ℝ)
+  (x : U → Ω → ℝ), (Survey.designMean p fun s => ∑ i, x i s) = ∑ i, Survey.designMean p (x i)
+'Survey.meanAcrossUnits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.threeOutcomes : ∀ (t : Fin 3 → ℝ), Survey.designMean Survey.equiprobableThree t = (t 0 + t 1 + t 2) / 3
+'Survey.threeOutcomes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.zeroMeanError : ∀ {Ω : Type u_1} [inst : Fintype Ω] (p t : Ω → ℝ),
+  ∑ s, p s = 1 → ∀ (θ : ℝ), Survey.designUnbiased p t θ ↔ (Survey.designMean p fun s => t s - θ) = 0
+'Survey.zeroMeanError' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.blendEstimates : ∀ {Ω : Type u_1} [inst : Fintype Ω] (p t u : Ω → ℝ) (θ a : ℝ),
+  Survey.designUnbiased p t θ →
+    Survey.designUnbiased p u θ → Survey.designUnbiased p (fun s => a * t s + (1 - a) * u s) θ
+'Survey.blendEstimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.inclusionMass : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] (p : Ω → ℝ)
+  (I : U → Ω → ℝ), ∑ s, p s = 1 → ∀ (n : ℝ), (∀ (s : Ω), ∑ i, I i s = n) → ∑ i, Survey.designMean p (I i) = n
+'Survey.inclusionMass' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.commonInclusion : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] (p : Ω → ℝ)
+  (I : U → Ω → ℝ),
+  ∑ s, p s = 1 →
+    ∀ (n a : ℝ),
+      (∀ (s : Ω), ∑ i, I i s = n) →
+        (∀ (i : U), Survey.designMean p (I i) = a) → ↑(Fintype.card U) ≠ 0 → a = n / ↑(Fintype.card U)
+'Survey.commonInclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.expectedDraw : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] (p : Ω → ℝ)
+  (I : U → Ω → ℝ) (y : U → ℝ), Survey.designMean p (Survey.drawnTotal I y) = ∑ i, y i * Survey.designMean p (I i)
+'Survey.expectedDraw' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.expandedDraw : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] (p : Ω → ℝ)
+  (I : U → Ω → ℝ) (y : U → ℝ) (a : ℝ),
+  a ≠ 0 →
+    (∀ (i : U), Survey.designMean p (I i) = a) →
+      Survey.designUnbiased p (fun s => a⁻¹ * Survey.drawnTotal I y s) (∑ i, y i)
+'Survey.expandedDraw' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.threePairs : (∀ (s : Fin 3), ∑ i, Survey.omitOne i s = 2) ∧
+  ∀ (i : Fin 3), Survey.designMean Survey.equiprobableThree (Survey.omitOne i) = 2 / 3
+'Survey.threePairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.pairEstimate : ∀ (y : Fin 3 → ℝ),
+  Survey.designUnbiased Survey.equiprobableThree (fun s => 3 / 2 * Survey.drawnTotal Survey.omitOne y s) (∑ i, y i)
+'Survey.pairEstimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.inverseWeighted : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] (p : Ω → ℝ)
+  (I : U → Ω → ℝ) (y : U → ℝ),
+  (∀ (i : U), Survey.designMean p (I i) ≠ 0) →
+    Survey.designUnbiased p (Survey.drawnTotal I fun i => y i / Survey.designMean p (I i)) (∑ i, y i)
+'Survey.inverseWeighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.indicatorSquare : ∀ {Ω : Type u_1} [inst : Fintype Ω] (p t : Ω → ℝ),
+  (∀ (s : Ω), t s = 0 ∨ t s = 1) → (Survey.designMean p fun s => t s * t s) = Survey.designMean p t
+'Survey.indicatorSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.pairMoment : ∀ (i j : Fin 3),
+  (Survey.designMean Survey.equiprobableThree fun s => Survey.omitOne i s * Survey.omitOne j s) =
+    1 / 3 + if i = j then 2 / 3 - 1 / 3 else 0
+'Survey.pairMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.totalProduct : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] (p t : Ω → ℝ)
+  (I : U → Ω → ℝ) (z : U → ℝ),
+  (Survey.designMean p fun s => Survey.drawnTotal I z s * t s) = ∑ i, z i * Survey.designMean p fun s => I i s * t s
+'Survey.totalProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.centredRow : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] [inst_2 : DecidableEq U]
+  (p : Ω → ℝ) (I : U → Ω → ℝ) (z : U → ℝ),
+  ∑ i, z i = 0 →
+    ∀ (a b : ℝ),
+      (∀ (i j : U), (Survey.designMean p fun s => I i s * I j s) = b + if i = j then a - b else 0) →
+        ∀ (j : U), (Survey.designMean p fun s => Survey.drawnTotal I z s * I j s) = z j * (a - b)
+'Survey.centredRow' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.centredSecond : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] [inst_2 : DecidableEq U]
+  (p : Ω → ℝ) (I : U → Ω → ℝ) (z : U → ℝ),
+  ∑ i, z i = 0 →
+    ∀ (a b : ℝ),
+      (∀ (i j : U), (Survey.designMean p fun s => I i s * I j s) = b + if i = j then a - b else 0) →
+        (Survey.designMean p fun s => Survey.drawnTotal I z s ^ 2) = (∑ i, z i ^ 2) * (a - b)
+'Survey.centredSecond' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.correctionIdentity : ∀ (N n Q : ℝ),
+  1 < N → 0 < n → (1 / n) ^ 2 * (Q * (n / N - n * (n - 1) / (N * (N - 1)))) = (1 - n / N) * (Q / (N - 1)) / n
+'Survey.correctionIdentity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.correctedMean : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] [inst_2 : DecidableEq U]
+  (p : Ω → ℝ) (I : U → Ω → ℝ) (z : U → ℝ),
+  ∑ i, z i = 0 →
+    ∀ (N n : ℝ),
+      1 < N →
+        0 < n →
+          (∀ (i j : U),
+              (Survey.designMean p fun s => I i s * I j s) =
+                n * (n - 1) / (N * (N - 1)) + if i = j then n / N - n * (n - 1) / (N * (N - 1)) else 0) →
+            (Survey.designMean p fun s => (Survey.drawnTotal I z s / n) ^ 2) =
+              (1 - n / N) * ((∑ i, z i ^ 2) / (N - 1)) / n
+'Survey.correctedMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.checkThreeVariance : ∀ (z : Fin 3 → ℝ),
+  ∑ i, z i = 0 →
+    (Survey.designMean Survey.equiprobableThree fun s => (Survey.drawnTotal Survey.omitOne z s / 2) ^ 2) =
+      (∑ i, z i ^ 2) / 12
+'Survey.checkThreeVariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.binarySpread : ∀ {U : Type u_1} [inst : Fintype U] (y : U → ℝ),
+  (∀ (i : U), y i = 0 ∨ y i = 1) →
+    ∀ (P : ℝ), ∑ i, y i = ↑(Fintype.card U) * P → ∑ i, (y i - P) ^ 2 = ↑(Fintype.card U) * P * (1 - P)
+'Survey.binarySpread' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.binaryMaximum : ∀ (P : ℝ), P * (1 - P) ≤ 1 / 4
+'Survey.binaryMaximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.binaryCorrection : ∀ (N n P : ℝ),
+  1 < N → 0 < n → (1 - n / N) * (N * P * (1 - P) / (N - 1)) / n = Survey.propRisk N n P
+'Survey.binaryCorrection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.worstCaseRisk : ∀ (N n P : ℝ), 1 < N → 0 < n → n ≤ N → Survey.propRisk N n P ≤ Survey.propRisk N n (1 / 2)
+'Survey.worstCaseRisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.riskThreshold : ∀ (N n e : ℝ),
+  1 < N → 0 < n → (Survey.propRisk N n (1 / 2) ≤ e ^ 2 ↔ N / (1 + 4 * (N - 1) * e ^ 2) ≤ n)
+'Survey.riskThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.hundredPlan : Survey.propRisk 100 50 (1 / 2) > (1 / 20) ^ 2 ∧ Survey.propRisk 100 51 (1 / 2) ≤ (1 / 20) ^ 2
+'Survey.hundredPlan' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.conservativePlan : ∀ (N n e : ℝ),
+  1 < N →
+    0 < n → n ≤ N → ((∀ (P : ℝ), 0 ≤ P → P ≤ 1 → Survey.propRisk N n P ≤ e ^ 2) ↔ N / (1 + 4 * (N - 1) * e ^ 2) ≤ n)
+'Survey.conservativePlan' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.stratifiedUnbiased : ∀ {Ω : Type u_1} {H : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype H] (p : Ω → ℝ)
+  (w m : H → ℝ) (t : H → Ω → ℝ),
+  (∀ (i : H), Survey.designUnbiased p (t i) (m i)) →
+    Survey.designUnbiased p (fun s => ∑ i, w i * t i s) (∑ i, w i * m i)
+'Survey.stratifiedUnbiased' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.combineTotals : ∀ {H : Type u_1} [inst : Fintype H] (N m : H → ℝ) (T : ℝ),
+  ∑ i, N i / T * m i = (∑ i, N i * m i) / T
+'Survey.combineTotals' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.uncoupledRisk : ∀ {Ω : Type u_1} [inst : Fintype Ω] (p x y : Ω → ℝ) (a b : ℝ),
+  (Survey.designMean p fun s => x s * y s) = 0 →
+    (Survey.designMean p fun s => (a * x s + b * y s) ^ 2) =
+      (a ^ 2 * Survey.designMean p fun s => x s ^ 2) + b ^ 2 * Survey.designMean p fun s => y s ^ 2
+'Survey.uncoupledRisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.allocationGap : ∀ (A B m n : ℝ),
+  0 < m → 0 < n → A ^ 2 / m + B ^ 2 / n - (A + B) ^ 2 / (m + n) = (A * n - B * m) ^ 2 / (m * n * (m + n))
+'Survey.allocationGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.allocationMinimum : ∀ (A B m n : ℝ), 0 < m → 0 < n → (A + B) ^ 2 / (m + n) ≤ A ^ 2 / m + B ^ 2 / n
+'Survey.allocationMinimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.allocationExample : 2 ^ 2 / 20 + 1 ^ 2 / 10 < 2 ^ 2 / 15 + 1 ^ 2 / 15
+'Survey.allocationExample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.neymanAllocation : ∀ (A B m n : ℝ),
+  0 < m →
+    0 < n → A * n = B * m → ∀ (u v : ℝ), 0 < u → 0 < v → u + v = m + n → A ^ 2 / m + B ^ 2 / n ≤ A ^ 2 / u + B ^ 2 / v
+'Survey.neymanAllocation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.ratioError : ∀ (X Y x y : ℝ), X ≠ 0 → x ≠ 0 → Survey.ratioFit X x y - Y = X / x * (y - Y / X * x)
+'Survey.ratioError' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.ratioThroughOrigin : ∀ {ι : Type u_1} (s : Finset ι) (x y : ι → ℝ) (X b : ℝ),
+  (∀ i ∈ s, y i = b * x i) → ∑ i ∈ s, x i ≠ 0 → Survey.ratioFit X (∑ i ∈ s, x i) (∑ i ∈ s, y i) = b * X
+'Survey.ratioThroughOrigin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.ratioUnitChange : ∀ (X x y c : ℝ), c ≠ 0 → x ≠ 0 → Survey.ratioFit (c * X) (c * x) y = Survey.ratioFit X x y
+'Survey.ratioUnitChange' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.unequalRatioBias : (Survey.ratioFit 4 1 1 + Survey.ratioFit 4 3 6) / 2 - 7 = -1
+'Survey.unequalRatioBias' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.twoRatioBias : ∀ (u v a b : ℝ),
+  u ≠ 0 →
+    v ≠ 0 →
+      (Survey.ratioFit (u + v) u (a * u) + Survey.ratioFit (u + v) v (b * v)) / 2 - (a * u + b * v) =
+        (v - u) * (a - b) / 2
+'Survey.twoRatioBias' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.ratioIntercept : ∀ (X x a b n N : ℝ),
+  x ≠ 0 → Survey.ratioFit X x (n * a + b * x) - (N * a + b * X) = a * (n * X / x - N)
+'Survey.ratioIntercept' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.ratioCalibration : ∀ (X x y : ℝ), x ≠ 0 → Survey.ratioFit X x y = y + y / x * (X - x)
+'Survey.ratioCalibration' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.ratioBiasIdentity : ∀ {ι : Type u_1} (s : Finset ι) (w x y : ι → ℝ) (X Y : ℝ),
+  ∑ i ∈ s, w i * y i = Y →
+    (∀ i ∈ s, x i ≠ 0) → ∑ i ∈ s, w i * Survey.ratioFit X (x i) (y i) - Y = -∑ i ∈ s, w i * ((x i - X) * (y i / x i))
+'Survey.ratioBiasIdentity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.regResidual : ∀ (X Y x y b : ℝ), Survey.regFit X x y b - Y = y - Y - b * (x - X)
+'Survey.regResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.fixedSlopeUnbiased : ∀ {ι : Type u_1} (s : Finset ι) (w x y : ι → ℝ) (X Y b : ℝ),
+  ∑ i ∈ s, w i = 1 → ∑ i ∈ s, w i * x i = X → ∑ i ∈ s, w i * y i = Y → ∑ i ∈ s, w i * Survey.regFit X (x i) (y i) b = Y
+'Survey.fixedSlopeUnbiased' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.knownDifference : Survey.regFit 120 135 183 1 = 168 ∧ Survey.regFit 120 135 183 2 = 153
+'Survey.knownDifference' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.commonIntercept : ∀ (X x a b : ℝ), Survey.regFit X x (a + b * x) b = a + b * X
+'Survey.commonIntercept' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.randomSlopeBias : (Survey.regFit 2 1 4 1 + Survey.regFit 2 3 4 3) / 2 - 4 = -1
+'Survey.randomSlopeBias' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.regRisk : ∀ {ι : Type u_1} (s : Finset ι) (w u v : ι → ℝ) (b : ℝ),
+  ∑ i ∈ s, w i * (v i - b * u i) ^ 2 =
+    ∑ i ∈ s, w i * v i ^ 2 - 2 * b * ∑ i ∈ s, w i * u i * v i + b ^ 2 * ∑ i ∈ s, w i * u i ^ 2
+'Survey.regRisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.regGap : ∀ (V C U b : ℝ), U ≠ 0 → Survey.regLoss V C U b - Survey.regLoss V C U (C / U) = U * (b - C / U) ^ 2
+'Survey.regGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.regOptimal : ∀ (V C U b : ℝ), 0 < U → (Survey.regLoss V C U b ≤ Survey.regLoss V C U (C / U) ↔ b = C / U)
+'Survey.regOptimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.randomStartTotal : ∀ {ι : Type u_1} {κ : Type u_2} (r : Finset ι) (s : Finset κ) (y : ι → κ → ℝ) (k : ℝ),
+  k ≠ 0 → (∑ i ∈ r, Survey.sysTotal k s y i) / k = ∑ i ∈ r, ∑ j ∈ s, y i j
+'Survey.randomStartTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.systematicSpread : ∀ {ι : Type u_1} {κ : Type u_2} (r : Finset ι) (s : Finset κ) (y : ι → κ → ℝ) (k T : ℝ),
+  k ≠ 0 → (∑ i ∈ r, (Survey.sysTotal k s y i - T) ^ 2) / k = k * ∑ i ∈ r, (∑ j ∈ s, y i j - T / k) ^ 2
+'Survey.systematicSpread' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.phaseEffect : ∀ {ι : Type u_1} {κ : Type u_2} (s : Finset κ) (a : ι → ℝ) (i : ι) (k : ℝ),
+  Survey.sysTotal k s (fun p x => a p) i = k * ↑s.card * a i
+'Survey.phaseEffect' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.threeStarts : have a := fun i => if i = 0 then 0 else if i = 1 then 3 else 6;
+have T := Survey.sysTotal 3 Finset.univ fun p x => a p;
+T 0 = 0 ∧ T 1 = 36 ∧ T 2 = 72 ∧ ((T 0 - 36) ^ 2 + (T 1 - 36) ^ 2 + (T 2 - 36) ^ 2) / 3 = 864
+'Survey.threeStarts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.balancedStarts : ∀ {ι : Type u_1} {κ : Type u_2} (s : Finset κ) (y : ι → κ → ℝ) (k T : ℝ),
+  k ≠ 0 → (∀ (i : ι), ∑ j ∈ s, y i j = T / k) → ∀ (i : ι), Survey.sysTotal k s y i = T
+'Survey.balancedStarts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.affineRows : ∀ {ι : Type u_1} {κ : Type u_2} (s : Finset κ) (a : ι → ℝ) (b : κ → ℝ) (i l : ι) (k : ℝ),
+  Survey.sysTotal k s (fun p j => a p + b j) i - Survey.sysTotal k s (fun p j => a p + b j) l =
+    k * ↑s.card * (a i - a l)
+'Survey.affineRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.parallelStarts : ∀ {ι : Type u_1} {κ : Type u_2} (s : Finset κ) (y : ι → κ → ℝ) (i l : ι) (k T : ℝ),
+  ∑ j ∈ s, (y i j + y l j) = 2 * T / k → k ≠ 0 → (Survey.sysTotal k s y i + Survey.sysTotal k s y l) / 2 = T
+'Survey.parallelStarts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.twoPhaseMSE : ∀ (u v : ℝ), ((2 * u - (u + v)) ^ 2 + (2 * v - (u + v)) ^ 2) / 2 = (u - v) ^ 2
+'Survey.twoPhaseMSE' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.clusterTotal : ∀ {ι : Type u_1} (s : Finset ι) (m u : ι → ℝ) (M : ℝ),
+  M ≠ 0 → (∑ i ∈ s, m i * u i) / M = ∑ i ∈ s, m i / M * u i
+'Survey.clusterTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.clusterBias : ∀ (m n a b : ℝ),
+  m + n ≠ 0 → (a + b) / 2 - (m * a + n * b) / (m + n) = (n - m) * (a - b) / (2 * (m + n))
+'Survey.clusterBias' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.unevenGroups : (2 + 10) / 2 = 6 ∧ (1 * 2 + 3 * 10) / (1 + 3) = 8
+'Survey.unevenGroups' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.inverseProbability : ∀ {ι : Type u_1} (s : Finset ι) (p t : ι → ℝ),
+  (∀ i ∈ s, p i ≠ 0) → ∑ i ∈ s, p i * (t i / p i) = ∑ i ∈ s, t i
+'Survey.inverseProbability' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.sizeSelection : ∀ {ι : Type u_1} (s : Finset ι) (m : ι → ℝ) (M : ℝ),
+  ∑ i ∈ s, m i = M → M ≠ 0 → ∑ i ∈ s, m i / M = 1
+'Survey.sizeSelection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.sizeMean : ∀ (m u M : ℝ), m ≠ 0 → M ≠ 0 → m * u / (m / M) / M = u
+'Survey.sizeMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.clusterRisk : ∀ {ι : Type u_1} (s : Finset ι) (p t : ι → ℝ) (T : ℝ),
+  (∀ i ∈ s, p i ≠ 0) → ∑ i ∈ s, p i * (t i / p i - T) ^ 2 = ∑ i ∈ s, (t i - p i * T) ^ 2 / p i
+'Survey.clusterRisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.exactPps : ∀ {ι : Type u_1} (s : Finset ι) (p t : ι → ℝ) (T : ℝ),
+  (∀ i ∈ s, 0 < p i) → (∑ i ∈ s, p i * (t i / p i - T) ^ 2 = 0 ↔ ∀ i ∈ s, t i = p i * T)
+'Survey.exactPps' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.jointMass : ∀ {ι : Type u_1} {κ : Type u_2} (s : Finset ι) (r : ι → Finset κ) (p : ι → ℝ) (q : ι → κ → ℝ),
+  ∑ i ∈ s, p i = 1 → (∀ i ∈ s, ∑ j ∈ r i, q i j = 1) → ∑ i ∈ s, ∑ j ∈ r i, p i * q i j = 1
+'Survey.jointMass' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.nestedMean : ∀ {ι : Type u_1} {κ : Type u_2} (s : Finset ι) (r : ι → Finset κ) (p : ι → ℝ) (q z : ι → κ → ℝ),
+  ∑ i ∈ s, ∑ j ∈ r i, p i * q i j * z i j = ∑ i ∈ s, p i * ∑ j ∈ r i, q i j * z i j
+'Survey.nestedMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.twoStageTotal : ∀ {ι : Type u_1} {κ : Type u_2} (s : Finset ι) (r : ι → Finset κ) (p : ι → ℝ) (q y : ι → κ → ℝ),
+  (∀ i ∈ s, p i ≠ 0) →
+    (∀ i ∈ s, ∀ j ∈ r i, q i j ≠ 0) →
+      ∑ i ∈ s, ∑ j ∈ r i, p i * q i j * (y i j / (p i * q i j)) = ∑ i ∈ s, ∑ j ∈ r i, y i j
+'Survey.twoStageTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.equalLeaf : ∀ (m M y : ℝ), m ≠ 0 → M ≠ 0 → m / M * (1 / m) = 1 / M ∧ y / (m / M * (1 / m)) = M * y
+'Survey.equalLeaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.leafExample : 3 / 4 * (1 / 3) = 1 / 4 ∧ 10 / (3 / 4 * (1 / 3)) = 40
+'Survey.leafExample' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.stageResidual : ∀ {κ : Type u_1} (r : Finset κ) (q z : κ → ℝ) (a : ℝ),
+  ∑ j ∈ r, q j = 1 → ∑ j ∈ r, q j * z j = a → ∑ j ∈ r, q j * (z j - a) = 0
+'Survey.stageResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.stageShift : ∀ {κ : Type u_1} (r : Finset κ) (q z : κ → ℝ) (a t : ℝ),
+  ∑ j ∈ r, q j = 1 → ∑ j ∈ r, q j * z j = a → ∑ j ∈ r, q j * (z j - t) ^ 2 = ∑ j ∈ r, q j * (z j - a) ^ 2 + (a - t) ^ 2
+'Survey.stageShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.twoStageRisk : ∀ {ι : Type u_1} {κ : Type u_2} (s : Finset ι) (r : ι → Finset κ) (t : ℝ) (p a : ι → ℝ)
+  (q z : ι → κ → ℝ),
+  (∀ i ∈ s, ∑ j ∈ r i, q i j = 1) →
+    (∀ i ∈ s, ∑ j ∈ r i, q i j * z i j = a i) →
+      ∑ i ∈ s, ∑ j ∈ r i, p i * q i j * (z i j - t) ^ 2 =
+        ∑ i ∈ s, p i * ∑ j ∈ r i, q i j * (z i j - a i) ^ 2 + ∑ i ∈ s, p i * (a i - t) ^ 2
+'Survey.twoStageRisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.responseGap : ∀ (r a b : ℝ), a - Survey.responseMixture r a b = (1 - r) * (a - b)
+'Survey.responseGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.responseExact : ∀ (r a b : ℝ), a = Survey.responseMixture r a b ↔ r = 1 ∨ a = b
+'Survey.responseExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.responseExample : Survey.responseMixture (4 / 5) 60 40 = 56 ∧ 60 - Survey.responseMixture (4 / 5) 60 40 = 4
+'Survey.responseExample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.missingRange : ∀ (r a b L U : ℝ),
+  r ≤ 1 →
+    L ≤ b →
+      b ≤ U →
+        Survey.responseMixture r a L ≤ Survey.responseMixture r a b ∧
+          Survey.responseMixture r a b ≤ Survey.responseMixture r a U
+'Survey.missingRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.sensitivityWidth : ∀ (r a L U : ℝ),
+  Survey.responseMixture r a U - Survey.responseMixture r a L = (1 - r) * (U - L)
+'Survey.sensitivityWidth' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.missingTotal : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] (p : Ω → ℝ)
+  (R : U → Ω → ℝ) (y : U → ℝ),
+  Survey.designMean p (Survey.drawnTotal R y) - ∑ i, y i = ∑ i, y i * (Survey.designMean p (R i) - 1)
+'Survey.missingTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.followUp : ∀ {Ω : Type u_1} [inst : Fintype Ω] (p t : Ω → ℝ) (r a b : ℝ),
+  ∑ s, p s = 1 →
+    Survey.designUnbiased p t b →
+      Survey.designUnbiased p (fun s => Survey.responseMixture r a (t s)) (Survey.responseMixture r a b)
+'Survey.followUp' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.weightBias : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] (p : Ω → ℝ) (I : U → Ω → ℝ)
+  (w y : U → ℝ),
+  Survey.designMean p (Survey.drawnTotal I fun i => w i * y i) - ∑ i, y i =
+    ∑ i, (w i * Survey.designMean p (I i) - 1) * y i
+'Survey.weightBias' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.universalWeights : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] [DecidableEq U]
+  (p : Ω → ℝ) (I : U → Ω → ℝ) (w : U → ℝ),
+  (∀ (y : U → ℝ), Survey.designUnbiased p (Survey.drawnTotal I fun i => w i * y i) (∑ i, y i)) ↔
+    ∀ (i : U), w i * Survey.designMean p (I i) = 1
+'Survey.universalWeights' depends on axioms: [propext, Classical.choice, Quot.sound]
+Survey.unequalDraw : ∀ (a b : ℝ),
+  Survey.designUnbiased Survey.unequalTwo (fun s => if s = 0 then 4 * a else 4 * b / 3) (a + b)
+'Survey.unequalDraw' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.auxiliaryExact : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype U] (I : U → Ω → ℝ) (w x : U → ℝ) (s : Ω),
+  Survey.adjustedTotal I w x x 1 s = ∑ i, x i
+'Survey.auxiliaryExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.residualIdentity : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype U] (I : U → Ω → ℝ) (w x y : U → ℝ) (c : ℝ)
+  (s : Ω), Survey.adjustedTotal I w x y c s = c * ∑ i, x i + Survey.drawnTotal I (fun i => w i * (y i - c * x i)) s
+'Survey.residualIdentity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.adjustedUnbiased : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] (p : Ω → ℝ)
+  (I : U → Ω → ℝ),
+  ∑ s, p s = 1 →
+    ∀ (w x y : U → ℝ) (c : ℝ),
+      (∀ (i : U), w i * Survey.designMean p (I i) = 1) →
+        Survey.designUnbiased p (Survey.adjustedTotal I w x y c) (∑ i, y i)
+'Survey.adjustedUnbiased' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Survey.responseWeights : ∀ {Ω : Type u_1} {U : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype U] (p : Ω → ℝ)
+  (J : U → Ω → ℝ) (π r y : U → ℝ),
+  (∀ (i : U), π i ≠ 0) →
+    (∀ (i : U), r i ≠ 0) →
+      (∀ (i : U), Survey.designMean p (J i) = π i * r i) →
+        Survey.designUnbiased p (Survey.drawnTotal J fun i => y i / (π i * r i)) (∑ i, y i)
+'Survey.responseWeights' depends on axioms: [propext, Classical.choice, Quot.sound]

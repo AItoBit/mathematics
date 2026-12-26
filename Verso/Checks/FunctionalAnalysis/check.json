@@ -1,0 +1,756 @@
+{
+  "status": "named-check-passed",
+  "exit_code": 0,
+  "version": "Lean (version 4.28.0, x86_64-unknown-linux-gnu, commit 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b, Release)",
+  "file": "FunctionalAnalysis.lean",
+  "sha256": "c5a997cd8239f62eba611dc747bc72ef0e6fcc72ebced1d280abda4a35ec8029",
+  "scope": "Every numbered entry in this volume",
+  "targets": [
+    "Operators.distanceChange",
+    "Operators.innerBall",
+    "Operators.ballOpenness",
+    "Operators.intervalBall",
+    "Operators.ballDiameter",
+    "Operators.separateBalls",
+    "Operators.twoSensorError",
+    "Operators.oneLimit",
+    "Operators.limitTail",
+    "Operators.reciprocalTail",
+    "Operators.oneAnchor",
+    "Operators.recoverLimit",
+    "Operators.closedTail",
+    "Operators.geometricUpdates",
+    "Operators.iteratedShrink",
+    "Operators.fixedResidual",
+    "Operators.fixedAgreement",
+    "Operators.picardLimit",
+    "Operators.halfShiftLimit",
+    "Operators.perturbedFixed",
+    "Operators.stopAtHalf",
+    "Operators.normMetricShift",
+    "Operators.normMetricScale",
+    "Operators.squareBall",
+    "Operators.normPerturbation",
+    "Operators.unitDirection",
+    "Operators.normMixture",
+    "Operators.safeBlend",
+    "Operators.boundedLinearContinuous",
+    "Operators.operatorCriterion",
+    "Operators.operatorDistance",
+    "Operators.tripleNorm",
+    "Operators.operatorProduct",
+    "Operators.testVector",
+    "Operators.twoSourceError",
+    "Operators.functionalReading",
+    "Operators.extendReading",
+    "Operators.normingReading",
+    "Operators.normingReal",
+    "Operators.separateVectors",
+    "Operators.recoverNorm",
+    "Operators.supportEstimate",
+    "Operators.closedCoverBall",
+    "Operators.commonClosed",
+    "Operators.commonCover",
+    "Operators.centerBounds",
+    "Operators.uniformOperators",
+    "Operators.shrinkingFamily",
+    "Operators.badInput",
+    "Operators.strongBound",
+    "Operators.limitStability",
+    "Operators.halfResidual",
+    "Operators.controlledLift",
+    "Operators.openBanach",
+    "Operators.inverseBanach",
+    "Operators.graphTest",
+    "Operators.tripleLift",
+    "Operators.stableInverse",
+    "Operators.densePreimage",
+    "Operators.implicitSolution",
+    "Operators.squareSum",
+    "Operators.recoverInner",
+    "Operators.diagonalSquares",
+    "Operators.innerBound",
+    "Operators.readDiagonals",
+    "Operators.rightAngle",
+    "Operators.rhombusTest",
+    "Operators.twoReadings",
+    "Operators.perpendicularFoot",
+    "Operators.errorDecomposition",
+    "Operators.uniqueFit",
+    "Operators.errorFive",
+    "Operators.secondFit",
+    "Operators.stableFit",
+    "Operators.shiftFit",
+    "Operators.nestedFit",
+    "Operators.rieszValue",
+    "Operators.rieszUnique",
+    "Operators.rieszNorm",
+    "Operators.tripleFunctional",
+    "Operators.adjointValue",
+    "Operators.twiceAdjoint",
+    "Operators.reverseAdjoints",
+    "Operators.gramSquare",
+    "Operators.normalResidual",
+    "Operators.swapAction",
+    "Operators.orthogonalModes",
+    "Operators.invariantPlane",
+    "Operators.reflectedMode",
+    "Operators.energyReading",
+    "Operators.positiveMode",
+    "Operators.spectralFrame",
+    "Operators.shiftedMode",
+    "Operators.zeroTest",
+    "Operators.scalarSpectrum",
+    "Operators.openResolvent",
+    "Operators.closedSpectrum",
+    "Operators.outsideSpectrum",
+    "Operators.compactSpectrum",
+    "Operators.rejectShift",
+    "Operators.zeroCompact",
+    "Operators.compactContinuous",
+    "Operators.compactPairSum",
+    "Operators.compactAfter",
+    "Operators.compactBefore",
+    "Operators.distantVector",
+    "Operators.approximationLimit",
+    "Operators.diagLinear",
+    "Operators.diagDomainLinear",
+    "Operators.cutDomain",
+    "Operators.denseDiagonal",
+    "Operators.reciprocalOutside",
+    "Operators.spikeDomain",
+    "Operators.diagonalUnbounded",
+    "Operators.diagonalGraph",
+    "Operators.symmetricAxes",
+    "Operators.incompatibleAxes",
+    "Operators.meanCircle",
+    "Operators.varianceReading",
+    "Operators.axisState",
+    "Operators.totalUncertainty",
+    "Operators.varianceThreshold",
+    "Operators.covarianceBound"
+  ],
+  "axioms": {
+    "Operators.distanceChange": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.innerBall": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.ballOpenness": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.intervalBall": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.ballDiameter": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.separateBalls": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.twoSensorError": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.oneLimit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.limitTail": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.reciprocalTail": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.oneAnchor": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.recoverLimit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.closedTail": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.geometricUpdates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.iteratedShrink": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.fixedResidual": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.fixedAgreement": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.picardLimit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.halfShiftLimit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.perturbedFixed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.stopAtHalf": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.normMetricShift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.normMetricScale": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.squareBall": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.normPerturbation": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.unitDirection": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.normMixture": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.safeBlend": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.boundedLinearContinuous": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.operatorCriterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.operatorDistance": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.tripleNorm": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.operatorProduct": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.testVector": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.twoSourceError": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.functionalReading": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.extendReading": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.normingReading": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.normingReal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.separateVectors": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.recoverNorm": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.supportEstimate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.closedCoverBall": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.commonClosed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.commonCover": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.centerBounds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.uniformOperators": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.shrinkingFamily": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.badInput": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.strongBound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.limitStability": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.halfResidual": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.controlledLift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.openBanach": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.inverseBanach": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.graphTest": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.tripleLift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.stableInverse": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.densePreimage": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.implicitSolution": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.squareSum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.recoverInner": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.diagonalSquares": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.innerBound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.readDiagonals": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.rightAngle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.rhombusTest": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.twoReadings": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.perpendicularFoot": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.errorDecomposition": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.uniqueFit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.errorFive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.secondFit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.stableFit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.shiftFit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.nestedFit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.rieszValue": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.rieszUnique": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.rieszNorm": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.tripleFunctional": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.adjointValue": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.twiceAdjoint": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.reverseAdjoints": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.gramSquare": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.normalResidual": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.swapAction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.orthogonalModes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.invariantPlane": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.reflectedMode": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.energyReading": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.positiveMode": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.spectralFrame": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.shiftedMode": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.zeroTest": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.scalarSpectrum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.openResolvent": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.closedSpectrum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.outsideSpectrum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.compactSpectrum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.rejectShift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.zeroCompact": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.compactContinuous": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.compactPairSum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.compactAfter": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.compactBefore": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.distantVector": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.approximationLimit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.diagLinear": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.diagDomainLinear": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.cutDomain": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.denseDiagonal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.reciprocalOutside": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.spikeDomain": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.diagonalUnbounded": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.diagonalGraph": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.symmetricAxes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.incompatibleAxes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.meanCircle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.varianceReading": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.axisState": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.totalUncertainty": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.varianceThreshold": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Operators.covarianceBound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "unexpected": {},
+  "commands": [
+    "lean -j3 -o FunctionalAnalysis.olean FunctionalAnalysis.lean",
+    "lean -j3 Audit.lean"
+  ],
+  "transcript_sha256": "a1bd4c52b48c3f17c579ef7321bd0444013c41da15c07c7db2d19dc5c0daf6eb"
+}

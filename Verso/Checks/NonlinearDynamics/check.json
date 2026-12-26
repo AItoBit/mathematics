@@ -1,0 +1,728 @@
+{
+  "status": "named-check-passed",
+  "exit_code": 0,
+  "version": "Lean (version 4.28.0, x86_64-unknown-linux-gnu, commit 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b, Release)",
+  "file": "NonlinearDynamics.lean",
+  "sha256": "573e2e10b6b88b0aa20acdceffb8527ba808fcdf99a27550a89287304541434e",
+  "scope": "Every numbered entry in this volume",
+  "targets": [
+    "Dynamics.steadyField",
+    "Dynamics.fieldShift",
+    "Dynamics.uniformDrift",
+    "Dynamics.driftLaw",
+    "Dynamics.undoTime",
+    "Dynamics.noCollision",
+    "Dynamics.recurrenceLaw",
+    "Dynamics.transportField",
+    "Dynamics.linSolution",
+    "Dynamics.linUnique",
+    "Dynamics.linTimeLaw",
+    "Dynamics.linDistance",
+    "Dynamics.linStable",
+    "Dynamics.linDecay",
+    "Dynamics.linDouble",
+    "Dynamics.linEscape",
+    "Dynamics.crowdZeros",
+    "Dynamics.crowdGrowth",
+    "Dynamics.crowdMaximum",
+    "Dynamics.sigmoidSolves",
+    "Dynamics.sigmoidHalf",
+    "Dynamics.sigmoidBand",
+    "Dynamics.sigmoidLimit",
+    "Dynamics.sigmoidFit",
+    "Dynamics.foldNoRoots",
+    "Dynamics.foldVertex",
+    "Dynamics.foldRoots",
+    "Dynamics.foldDerivative",
+    "Dynamics.foldSlopes",
+    "Dynamics.foldArrows",
+    "Dynamics.foldExample",
+    "Dynamics.harvestThreshold",
+    "Dynamics.pitchOdd",
+    "Dynamics.pitchRoots",
+    "Dynamics.pitchBelow",
+    "Dynamics.pitchAbove",
+    "Dynamics.pitchDerivative",
+    "Dynamics.pitchBranchSlope",
+    "Dynamics.pitchCritical",
+    "Dynamics.exchangeBranches",
+    "Dynamics.torquePeriodic",
+    "Dynamics.torqueLock",
+    "Dynamics.torqueFast",
+    "Dynamics.torqueSlope",
+    "Dynamics.torqueCritical",
+    "Dynamics.torquePair",
+    "Dynamics.torqueReflection",
+    "Dynamics.torqueDissipation",
+    "Dynamics.charPlane",
+    "Dynamics.saddleRates",
+    "Dynamics.jordanLine",
+    "Dynamics.splitSaddle",
+    "Dynamics.saddleModes",
+    "Dynamics.saddleProduct",
+    "Dynamics.saddleStableLine",
+    "Dynamics.energyRate",
+    "Dynamics.mechEnergy",
+    "Dynamics.oscillator_energy_constant",
+    "Dynamics.cubicRest",
+    "Dynamics.cubicEnergy",
+    "Dynamics.expEnergy",
+    "Dynamics.lossyPendulum",
+    "Dynamics.derivative_zero_of_periodic_of_nonpos",
+    "Dynamics.dampingRadius",
+    "Dynamics.cubicNoCycle",
+    "Dynamics.unitMotion",
+    "Dynamics.circleOscillator",
+    "Dynamics.radiusFeedback",
+    "Dynamics.van_der_pol_lienard",
+    "Dynamics.hopf_squared_radius",
+    "Dynamics.hopfSign",
+    "Dynamics.hopfRest",
+    "Dynamics.hopfCircle",
+    "Dynamics.hopfMotion",
+    "Dynamics.hopfReturns",
+    "Dynamics.radialError",
+    "Dynamics.hopfIsolation",
+    "Dynamics.lorenz_symmetry",
+    "Dynamics.lorenz_equilibria",
+    "Dynamics.lorenzUnit",
+    "Dynamics.lorenzSample",
+    "Dynamics.lorenzAxis",
+    "Dynamics.spherical_energy_derivative",
+    "Dynamics.spherical_energy_bound",
+    "Dynamics.lorenzOutside",
+    "Dynamics.logistic_maps_interval",
+    "Dynamics.logistic_fixed_iff",
+    "Dynamics.logistic_derivative",
+    "Dynamics.logistic_nonzero_branch_multiplier",
+    "Dynamics.logistic_superstable_fixed",
+    "Dynamics.superstable_two_cycle_critical",
+    "Dynamics.logistic_quadratic_change",
+    "Dynamics.logisticDouble",
+    "Dynamics.logistic_four_orbit",
+    "Dynamics.window",
+    "Dynamics.windowContinuity",
+    "Dynamics.lostBit",
+    "Dynamics.spliceFuture",
+    "Dynamics.cylinderMix",
+    "Dynamics.periodicWindow",
+    "Dynamics.unpredictable",
+    "Dynamics.middleEndpoints",
+    "Dynamics.volume_scale",
+    "Dynamics.volume_translate",
+    "Dynamics.middleStage_volume_le",
+    "Dynamics.middleSet_null",
+    "Dynamics.cantorThirds",
+    "Dynamics.similarity_exponent",
+    "Dynamics.generalized_cantor_similarity",
+    "Dynamics.middle_halves",
+    "Dynamics.henonHorizontal",
+    "Dynamics.henonInverse",
+    "Dynamics.henonCollapse",
+    "Dynamics.henon_fixed_iff",
+    "Dynamics.henonSquare",
+    "Dynamics.henonRoots",
+    "Dynamics.henonSample",
+    "Dynamics.henonDelay",
+    "Dynamics.henonTwoCycle"
+  ],
+  "axioms": {
+    "Dynamics.steadyField": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.fieldShift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.uniformDrift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.driftLaw": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.undoTime": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.noCollision": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.recurrenceLaw": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.transportField": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.linSolution": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.linUnique": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.linTimeLaw": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.linDistance": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.linStable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.linDecay": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.linDouble": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.linEscape": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.crowdZeros": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.crowdGrowth": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.crowdMaximum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.sigmoidSolves": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.sigmoidHalf": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.sigmoidBand": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.sigmoidLimit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.sigmoidFit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.foldNoRoots": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.foldVertex": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.foldRoots": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.foldDerivative": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.foldSlopes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.foldArrows": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.foldExample": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.harvestThreshold": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.pitchOdd": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.pitchRoots": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.pitchBelow": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.pitchAbove": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.pitchDerivative": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.pitchBranchSlope": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.pitchCritical": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.exchangeBranches": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.torquePeriodic": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.torqueLock": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.torqueFast": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.torqueSlope": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.torqueCritical": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.torquePair": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.torqueReflection": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.torqueDissipation": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.charPlane": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.saddleRates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.jordanLine": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.splitSaddle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.saddleModes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.saddleProduct": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.saddleStableLine": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.energyRate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.mechEnergy": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.oscillator_energy_constant": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.cubicRest": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.cubicEnergy": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.expEnergy": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.lossyPendulum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.derivative_zero_of_periodic_of_nonpos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.dampingRadius": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.cubicNoCycle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.unitMotion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.circleOscillator": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.radiusFeedback": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.van_der_pol_lienard": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.hopf_squared_radius": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.hopfSign": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.hopfRest": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.hopfCircle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.hopfMotion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.hopfReturns": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.radialError": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.hopfIsolation": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.lorenz_symmetry": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.lorenz_equilibria": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.lorenzUnit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.lorenzSample": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.lorenzAxis": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.spherical_energy_derivative": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.spherical_energy_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.lorenzOutside": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.logistic_maps_interval": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.logistic_fixed_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.logistic_derivative": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.logistic_nonzero_branch_multiplier": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.logistic_superstable_fixed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.superstable_two_cycle_critical": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.logistic_quadratic_change": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.logisticDouble": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.logistic_four_orbit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.window": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.windowContinuity": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.lostBit": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.spliceFuture": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.cylinderMix": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.periodicWindow": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.unpredictable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.middleEndpoints": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.volume_scale": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.volume_translate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.middleStage_volume_le": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.middleSet_null": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.cantorThirds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.similarity_exponent": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.generalized_cantor_similarity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.middle_halves": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.henonHorizontal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.henonInverse": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.henonCollapse": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.henon_fixed_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.henonSquare": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.henonRoots": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.henonSample": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.henonDelay": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Dynamics.henonTwoCycle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "unexpected": {},
+  "commands": [
+    "lean -j3 -o NonlinearDynamics.olean NonlinearDynamics.lean",
+    "lean -j3 Audit.lean"
+  ],
+  "transcript_sha256": "1e3ff03399b9e0e8db2e2113e3a5b6a3cdf0934858ab46bd94c21ccee983062c"
+}

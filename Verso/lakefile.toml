@@ -1,6 +1,6 @@
 name = "mathematicsBooks"
 version = "1.0.0"
-defaultTargets = ["Collection", "Probability"]
+defaultTargets = ["Collection", "Probability", "AlgebraicTopology", "FunctionalAnalysis", "NonlinearDynamics", "SamplingTechniques"]
 
 [[require]]
 name = "mathlib"
@@ -22,3 +22,15 @@ name = "Probability"
 [[lean_lib]]
 name = "Legacy"
 globs = ["Legacy.+"]
+
+[[lean_lib]]
+name = "AlgebraicTopology"
+
+[[lean_lib]]
+name = "FunctionalAnalysis"
+
+[[lean_lib]]
+name = "NonlinearDynamics"
+
+[[lean_lib]]
+name = "SamplingTechniques"

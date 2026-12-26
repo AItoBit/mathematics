@@ -1,0 +1,406 @@
+@Operators.distanceChange : ∀ {X : Type u_1} [inst : MetricSpace X] (x y z : X), |dist x z - dist y z| ≤ dist x y
+'Operators.distanceChange' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.innerBall : ∀ {X : Type u_1} [inst : MetricSpace X] {x y : X} {r : ℝ},
+  y ∈ Metric.ball x r → 0 < r - dist y x ∧ Metric.ball y (r - dist y x) ⊆ Metric.ball x r
+'Operators.innerBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.ballOpenness : ∀ {X : Type u_1} [inst : MetricSpace X] (x : X) (r : ℝ), IsOpen (Metric.ball x r)
+'Operators.ballOpenness' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.intervalBall : ∀ (x r y : ℝ), y ∈ Metric.ball x r ↔ x - r < y ∧ y < x + r
+'Operators.intervalBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.ballDiameter : ∀ {X : Type u_1} [inst : MetricSpace X] {x y z : X} {r : ℝ},
+  y ∈ Metric.ball x r → z ∈ Metric.ball x r → dist y z < 2 * r
+'Operators.ballDiameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.separateBalls : ∀ {X : Type u_1} [inst : MetricSpace X] (x y : X) (r s : ℝ),
+  r + s ≤ dist x y → Disjoint (Metric.ball x r) (Metric.ball y s)
+'Operators.separateBalls' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.twoSensorError : ∀ {X : Type u_1} [inst : MetricSpace X] (x y a b : X),
+  |dist x y - dist a b| ≤ dist x a + dist y b
+'Operators.twoSensorError' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.oneLimit : ∀ {X : Type u_1} [inst : MetricSpace X] {u : ℕ → X} {x y : X},
+  Filter.Tendsto u Filter.atTop (nhds x) → Filter.Tendsto u Filter.atTop (nhds y) → x = y
+'Operators.oneLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.limitTail : ∀ {X : Type u_1} [inst : MetricSpace X] {u : ℕ → X} {x : X},
+  Filter.Tendsto u Filter.atTop (nhds x) → CauchySeq u
+'Operators.limitTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.reciprocalTail : CauchySeq fun n => 1 / (↑n + 1)
+'Operators.reciprocalTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.oneAnchor : ∀ {X : Type u_1} [inst : MetricSpace X] {u : ℕ → X},
+  (∀ (ε : ℝ), 0 < ε → ∃ N, ∀ n ≥ N, dist (u n) (u N) < ε) → CauchySeq u
+'Operators.oneAnchor' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.recoverLimit : ∀ {X : Type u_1} [inst : MetricSpace X] {u : ℕ → X} {x : X},
+  CauchySeq u →
+    ∀ {k : ℕ → ℕ}, StrictMono k → Filter.Tendsto (u ∘ k) Filter.atTop (nhds x) → Filter.Tendsto u Filter.atTop (nhds x)
+'Operators.recoverLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.closedTail : ∀ {X : Type u_1} [inst : MetricSpace X] {u : ℕ → X} [CompleteSpace X],
+  CauchySeq u → ∀ {s : Set X}, IsClosed s → (∀ (n : ℕ), u n ∈ s) → ∃ x ∈ s, Filter.Tendsto u Filter.atTop (nhds x)
+'Operators.closedTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.geometricUpdates : ∀ {X : Type u_1} [inst : MetricSpace X] {u : ℕ → X} [CompleteSpace X] (C q : ℝ),
+  q < 1 → (∀ (n : ℕ), dist (u n) (u (n + 1)) ≤ C * q ^ n) → ∃! a, Filter.Tendsto u Filter.atTop (nhds a)
+'Operators.geometricUpdates' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.iteratedShrink : ∀ {X : Type u_1} [inst : MetricSpace X] {T : X → X} {q : NNReal},
+  ContractingWith q T → ∀ (x y : X) (n : ℕ), dist (T^[n] x) (T^[n] y) ≤ ↑q ^ n * dist x y
+'Operators.iteratedShrink' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.fixedResidual : ∀ {X : Type u_1} [inst : MetricSpace X] {T : X → X} {q : NNReal},
+  ContractingWith q T → ∀ (x p : X), T p = p → dist x p ≤ dist x (T x) / (1 - ↑q)
+'Operators.fixedResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.fixedAgreement : ∀ {X : Type u_1} [inst : MetricSpace X] {T : X → X} {q : NNReal},
+  ContractingWith q T → ∀ (x y : X), T x = x → T y = y → x = y
+'Operators.fixedAgreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.picardLimit : ∀ {X : Type u_1} [inst : MetricSpace X] {T : X → X} {q : NNReal} [CompleteSpace X],
+  ContractingWith q T →
+    ∀ (x : X), ∃ p, T p = p ∧ Filter.Tendsto (fun n => T^[n] x) Filter.atTop (nhds p) ∧ ∀ (y : X), T y = y → y = p
+'Operators.picardLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.halfShiftLimit : ∀ (x : ℝ), Filter.Tendsto (fun n => Operators.halfShift^[n] x) Filter.atTop (nhds 2)
+'Operators.halfShiftLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.perturbedFixed : ∀ {X : Type u_1} [inst : MetricSpace X] {T : X → X} {q : NNReal},
+  ContractingWith q T →
+    ∀ (S : X → X) (p r : X), T p = p → S r = r → ∀ (δ : ℝ), dist (S r) (T r) ≤ δ → dist r p ≤ δ / (1 - ↑q)
+'Operators.perturbedFixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.stopAtHalf : ∀ {X : Type u_1} [inst : MetricSpace X] {T : X → X},
+  ContractingWith (1 / 2) T → ∀ (x p : X), T p = p → ∀ (ε : ℝ), dist x (T x) ≤ ε / 2 → dist x p ≤ ε
+'Operators.stopAtHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.normMetricShift : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] (x y z : E), dist (x + z) (y + z) = ‖x - y‖
+'Operators.normMetricShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.normMetricScale : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] (a : ℝ)
+  (x y : E), dist (a • x) (a • y) = |a| * dist x y
+'Operators.normMetricScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.squareBall : ∀ (x y : ℝ), (x, y) ∈ Metric.closedBall 0 1 ↔ |x| ≤ 1 ∧ |y| ≤ 1
+'Operators.squareBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.normPerturbation : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] (x e : E), |‖x + e‖ - ‖x‖| ≤ ‖e‖
+'Operators.normPerturbation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.unitDirection : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] (x : E),
+  x ≠ 0 → ‖‖x‖⁻¹ • x‖ = 1
+'Operators.unitDirection' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.normMixture : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] (x y : E) (a : ℝ),
+  0 ≤ a → a ≤ 1 → ‖a • x + (1 - a) • y‖ ≤ a * ‖x‖ + (1 - a) * ‖y‖
+'Operators.normMixture' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.safeBlend : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] (x y : E) (a r : ℝ),
+  0 ≤ a → a ≤ 1 → ‖x‖ ≤ r → ‖y‖ ≤ r → ‖a • x + (1 - a) • y‖ ≤ r
+'Operators.safeBlend' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.boundedLinearContinuous : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] (T : E →ₗ[ℝ] F) (C : ℝ),
+  (∀ (x : E), ‖T x‖ ≤ C * ‖x‖) → Continuous ⇑T
+'Operators.boundedLinearContinuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.operatorCriterion : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] (T : E →L[ℝ] F) (C : ℝ),
+  0 ≤ C → (‖T‖ ≤ C ↔ ∀ (x : E), ‖T x‖ ≤ C * ‖x‖)
+'Operators.operatorCriterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.operatorDistance : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] (T : E →L[ℝ] F) (x y : E),
+  dist (T x) (T y) ≤ ‖T‖ * dist x y
+'Operators.operatorDistance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.tripleNorm : ‖3 • ContinuousLinearMap.id ℝ ℝ‖ = 3
+'Operators.tripleNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.operatorProduct : ∀ {E : Type u_1} {F : Type u_2} {G : Type u_3} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [inst_4 : NormedAddCommGroup G]
+  [inst_5 : NormedSpace ℝ G] (S : F →L[ℝ] G) (T : E →L[ℝ] F), ‖S.comp T‖ ≤ ‖S‖ * ‖T‖
+'Operators.operatorProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.testVector : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] (T : E →L[ℝ] F) (x : E), ‖x‖ = 1 → ‖T x‖ ≤ ‖T‖
+'Operators.testVector' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.twoSourceError : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] (S T : E →L[ℝ] F) (x y : E),
+  ‖S x - T y‖ ≤ ‖S‖ * ‖x - y‖ + ‖S - T‖ * ‖y‖
+'Operators.twoSourceError' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.functionalReading : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  (f : E →L[ℝ] ℝ), ‖f‖ ≤ 1 → ∀ (x : E), |f x| ≤ ‖x‖
+'Operators.functionalReading' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.extendReading : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] (M : Submodule ℝ E)
+  (f : ↥M →L[ℝ] ℝ), ∃ g, (∀ (x : ↥M), g ↑x = f x) ∧ ‖g‖ = ‖f‖
+'Operators.extendReading' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.normingReading : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] (x : E),
+  x ≠ 0 → ∃ f, ‖f‖ = 1 ∧ f x = ‖x‖
+'Operators.normingReading' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.normingReal : ∀ x < 0,
+  have f := -ContinuousLinearMap.id ℝ ℝ;
+  ‖f‖ = 1 ∧ f x = ‖x‖
+'Operators.normingReal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.separateVectors : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] (x y : E),
+  x ≠ y → ∃ f, ‖f‖ = 1 ∧ f y < f x
+'Operators.separateVectors' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.recoverNorm : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] (x : E) (r : ℝ),
+  0 ≤ r → (‖x‖ ≤ r ↔ ∀ (f : E →L[ℝ] ℝ), ‖f‖ ≤ 1 → |f x| ≤ r)
+'Operators.recoverNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.supportEstimate : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] (x y : E),
+  x ≠ 0 → ∃ f, ‖f‖ = 1 ∧ f x = ‖x‖ ∧ ‖x‖ + f y ≤ ‖x + y‖
+'Operators.supportEstimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.closedCoverBall : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [CompleteSpace E] (S : ℕ → Set E),
+  (∀ (n : ℕ), IsClosed (S n)) → ⋃ n, S n = Set.univ → ∃ n a r, 0 < r ∧ Metric.ball a r ⊆ S n
+'Operators.closedCoverBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.commonClosed : ∀ {E : Type u_1} {F : Type u_2} {ι : Type u_3} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] (T : ι → E →L[ℝ] F) (n : ℕ),
+  IsClosed (Operators.commonLevel T n)
+'Operators.commonClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.commonCover : ∀ {E : Type u_1} {F : Type u_2} {ι : Type u_3} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] (T : ι → E →L[ℝ] F),
+  (∀ (x : E), ∃ M, ∀ (i : ι), ‖(T i) x‖ ≤ M) → ⋃ n, Operators.commonLevel T n = Set.univ
+'Operators.commonCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.centerBounds : ∀ {E : Type u_1} {F : Type u_2} {ι : Type u_3} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] (T : ι → E →L[ℝ] F) {n : ℕ}
+  {a : E} {r : ℝ}, Metric.ball a r ⊆ Operators.commonLevel T n → ∀ (z : E), ‖z‖ < r → ∀ (i : ι), ‖(T i) z‖ ≤ 2 * ↑n
+'Operators.centerBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.uniformOperators : ∀ {E : Type u_1} {F : Type u_2} {ι : Type u_3} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace E]
+  (T : ι → E →L[ℝ] F), (∀ (x : E), ∃ M, ∀ (i : ι), ‖(T i) x‖ ≤ M) → ∃ C, ∀ (i : ι), ‖T i‖ ≤ C
+'Operators.uniformOperators' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.shrinkingFamily : ∀ (x : ℝ) (n : ℕ), ‖x / (↑n + 1)‖ ≤ ‖x‖
+'Operators.shrinkingFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.badInput : ∀ {E : Type u_1} {F : Type u_2} {ι : Type u_3} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace E]
+  (T : ι → E →L[ℝ] F), (∀ (C : ℝ), ∃ i, C < ‖T i‖) → ∃ x, ∀ (M : ℝ), ∃ i, M < ‖(T i) x‖
+'Operators.badInput' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.strongBound : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace E] (T : ℕ → E →L[ℝ] F) (f : E → F),
+  (∀ (x : E), Filter.Tendsto (fun n => (T n) x) Filter.atTop (nhds (f x))) → ∃ C, ∀ (n : ℕ), ‖T n‖ ≤ C
+'Operators.strongBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.limitStability : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace E] (T : ℕ → E →L[ℝ] F) (f : E → F),
+  (∀ (x : E), Filter.Tendsto (fun n => (T n) x) Filter.atTop (nhds (f x))) → ∃ C, ∀ (x y : E), ‖f x - f y‖ ≤ C * ‖x - y‖
+'Operators.limitStability' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.halfResidual : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace F] (T : E →L[ℝ] F),
+  Function.Surjective ⇑T → ∃ C ≥ 0, ∀ (y : F), ∃ x, dist (T x) y ≤ 1 / 2 * ‖y‖ ∧ ‖x‖ ≤ C * ‖y‖
+'Operators.halfResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.controlledLift : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace E] [CompleteSpace F] (T : E →L[ℝ] F),
+  Function.Surjective ⇑T → ∃ C > 0, ∀ (y : F), ∃ x, T x = y ∧ ‖x‖ ≤ C * ‖y‖
+'Operators.controlledLift' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.openBanach : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace E] [CompleteSpace F] (T : E →L[ℝ] F),
+  Function.Surjective ⇑T → ∀ {U : Set E}, IsOpen U → IsOpen (⇑T '' U)
+'Operators.openBanach' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.inverseBanach : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace E] [CompleteSpace F] (T : E ≃ₗ[ℝ] F),
+  Continuous ⇑T → Continuous ⇑T.symm
+'Operators.inverseBanach' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.graphTest : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace E] [CompleteSpace F] (T : E →ₗ[ℝ] F),
+  Continuous ⇑T ↔ IsClosed ↑T.graph
+'Operators.graphTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.tripleLift : ∀ (y : ℝ), ∃ x, 3 * x = y ∧ ‖x‖ = ‖y‖ / 3
+'Operators.tripleLift' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.stableInverse : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace E] [CompleteSpace F] (T : E →L[ℝ] F),
+  Function.Bijective ⇑T → ∃ C > 0, ∀ (x z : E), ‖x - z‖ ≤ C * ‖T x - T z‖
+'Operators.stableInverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.densePreimage : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace E] [CompleteSpace F] (T : E →L[ℝ] F),
+  Function.Surjective ⇑T → ∀ {S : Set F}, Dense S → Dense (⇑T ⁻¹' S)
+'Operators.densePreimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.implicitSolution : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace E] [CompleteSpace F] (A : F →L[ℝ] E),
+  Function.Injective ⇑A → ∀ (B : E →L[ℝ] E) (T : E →ₗ[ℝ] F), (∀ (x : E), A (T x) = B x) → Continuous ⇑T
+'Operators.implicitSolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.squareSum : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] (x y : H),
+  ‖x + y‖ ^ 2 = ‖x‖ ^ 2 + 2 * inner ℝ x y + ‖y‖ ^ 2
+'Operators.squareSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.recoverInner : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] (x y : H),
+  inner ℝ x y = (‖x + y‖ ^ 2 - ‖x - y‖ ^ 2) / 4
+'Operators.recoverInner' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.diagonalSquares : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [InnerProductSpace ℝ H] (x y : H),
+  ‖x + y‖ ^ 2 + ‖x - y‖ ^ 2 = 2 * (‖x‖ ^ 2 + ‖y‖ ^ 2)
+'Operators.diagonalSquares' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.innerBound : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] (x y : H),
+  inner ℝ x y ^ 2 ≤ ‖x‖ ^ 2 * ‖y‖ ^ 2
+'Operators.innerBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.readDiagonals : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] (x y : H),
+  ‖x + y‖ = 5 → ‖x - y‖ = 3 → inner ℝ x y = 4
+'Operators.readDiagonals' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.rightAngle : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] (x y : H),
+  ‖x - y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 ↔ inner ℝ x y = 0
+'Operators.rightAngle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.rhombusTest : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] (x y : H),
+  inner ℝ (x + y) (x - y) = 0 ↔ ‖x‖ = ‖y‖
+'Operators.rhombusTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.twoReadings : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] (x u v : H),
+  ‖u‖ = 1 → ‖v‖ = 1 → inner ℝ u v = 0 → inner ℝ x u ^ 2 + inner ℝ x v ^ 2 ≤ ‖x‖ ^ 2
+'Operators.twoReadings' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.perpendicularFoot : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (M : Submodule ℝ H) [inst_2 : CompleteSpace ↥M] (x : H),
+  M.starProjection x ∈ M ∧ ∀ z ∈ M, inner ℝ (x - M.starProjection x) z = 0
+'Operators.perpendicularFoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.errorDecomposition : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (M : Submodule ℝ H) [inst_2 : CompleteSpace ↥M] (x y : H),
+  y ∈ M → ‖x - y‖ ^ 2 = ‖x - M.starProjection x‖ ^ 2 + ‖M.starProjection x - y‖ ^ 2
+'Operators.errorDecomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.uniqueFit : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (M : Submodule ℝ H) [inst_2 : CompleteSpace ↥M] (x y : H),
+  y ∈ M → (‖x - y‖ ≤ ‖x - M.starProjection x‖ ↔ y = M.starProjection x)
+'Operators.uniqueFit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.errorFive : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (M : Submodule ℝ H) [inst_2 : CompleteSpace ↥M] (x y : H),
+  y ∈ M → ‖x - M.starProjection x‖ = 3 → ‖M.starProjection x - y‖ = 4 → ‖x - y‖ = 5
+'Operators.errorFive' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.secondFit : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (M : Submodule ℝ H) [inst_2 : CompleteSpace ↥M] (x : H), M.starProjection (M.starProjection x) = M.starProjection x
+'Operators.secondFit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.stableFit : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (M : Submodule ℝ H) [inst_2 : CompleteSpace ↥M] (x y : H), ‖M.starProjection x - M.starProjection y‖ ≤ ‖x - y‖
+'Operators.stableFit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.shiftFit : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (M : Submodule ℝ H) [inst_2 : CompleteSpace ↥M] (x y : H), y ∈ M → M.starProjection (x + y) = M.starProjection x + y
+'Operators.shiftFit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.nestedFit : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (M : Submodule ℝ H) [inst_2 : CompleteSpace ↥M] (N : Submodule ℝ H) [inst_3 : CompleteSpace ↥N],
+  M ≤ N → ∀ (x : H), M.starProjection (N.starProjection x) = M.starProjection x
+'Operators.nestedFit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.rieszValue : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  [inst_2 : CompleteSpace H] (f : H →L[ℝ] ℝ) (x : H), inner ℝ (Operators.represent f) x = f x
+'Operators.rieszValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.rieszUnique : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  [inst_2 : CompleteSpace H] (f : H →L[ℝ] ℝ) (z : H), (∀ (x : H), inner ℝ z x = f x) → z = Operators.represent f
+'Operators.rieszUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.rieszNorm : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  [inst_2 : CompleteSpace H] (f : H →L[ℝ] ℝ), ‖Operators.represent f‖ = ‖f‖
+'Operators.rieszNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.tripleFunctional : Operators.represent (3 • ContinuousLinearMap.id ℝ ℝ) = 3
+'Operators.tripleFunctional' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.adjointValue : ∀ {H : Type u_1} {K : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  [inst_2 : CompleteSpace H] [inst_3 : NormedAddCommGroup K] [inst_4 : InnerProductSpace ℝ K] [inst_5 : CompleteSpace K]
+  (A : H →L[ℝ] K) (x : H) (y : K), inner ℝ (A x) y = inner ℝ x ((ContinuousLinearMap.adjoint A) y)
+'Operators.adjointValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.twiceAdjoint : ∀ {H : Type u_1} {K : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  [inst_2 : CompleteSpace H] [inst_3 : NormedAddCommGroup K] [inst_4 : InnerProductSpace ℝ K] [inst_5 : CompleteSpace K]
+  (A : H →L[ℝ] K), ContinuousLinearMap.adjoint (ContinuousLinearMap.adjoint A) = A
+'Operators.twiceAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.reverseAdjoints : ∀ {H : Type u_1} {K : Type u_2} [inst : NormedAddCommGroup H]
+  [inst_1 : InnerProductSpace ℝ H] [inst_2 : CompleteSpace H] [inst_3 : NormedAddCommGroup K]
+  [inst_4 : InnerProductSpace ℝ K] [inst_5 : CompleteSpace K] (A : H →L[ℝ] K) (B : K →L[ℝ] H),
+  ContinuousLinearMap.adjoint (B.comp A) = (ContinuousLinearMap.adjoint A).comp (ContinuousLinearMap.adjoint B)
+'Operators.reverseAdjoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.gramSquare : ∀ {H : Type u_1} {K : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  [inst_2 : CompleteSpace H] [inst_3 : NormedAddCommGroup K] [inst_4 : InnerProductSpace ℝ K] [inst_5 : CompleteSpace K]
+  (A : H →L[ℝ] K) (x : H), inner ℝ x ((ContinuousLinearMap.adjoint A) (A x)) = ‖A x‖ ^ 2
+'Operators.gramSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.normalResidual : ∀ {H : Type u_1} {K : Type u_2} [inst : NormedAddCommGroup H]
+  [inst_1 : InnerProductSpace ℝ H] [inst_2 : CompleteSpace H] [inst_3 : NormedAddCommGroup K]
+  [inst_4 : InnerProductSpace ℝ K] [inst_5 : CompleteSpace K] (A : H →L[ℝ] K) (b : K) (x : H),
+  (ContinuousLinearMap.adjoint A) (b - A x) = 0 → ∀ (z : H), ‖b - A z‖ ^ 2 = ‖b - A x‖ ^ 2 + ‖A (x - z)‖ ^ 2
+'Operators.normalResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.swapAction : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  [inst_2 : CompleteSpace H] (A : H →L[ℝ] H), IsSelfAdjoint A → ∀ (x y : H), inner ℝ (A x) y = inner ℝ x (A y)
+'Operators.swapAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.orthogonalModes : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  [inst_2 : CompleteSpace H] (A : H →L[ℝ] H),
+  IsSelfAdjoint A → ∀ {x y : H} {a b : ℝ}, A x = a • x → A y = b • y → a ≠ b → inner ℝ x y = 0
+'Operators.orthogonalModes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.invariantPlane : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  [inst_2 : CompleteSpace H] (A : H →L[ℝ] H),
+  IsSelfAdjoint A → ∀ {x : H} {a : ℝ}, A x = a • x → ∀ {y : H}, inner ℝ x y = 0 → inner ℝ x (A y) = 0
+'Operators.invariantPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.reflectedMode : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (A : H →L[ℝ] H) {x : H}, A x = -2 • x → A (A x) = 4 • x
+'Operators.reflectedMode' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.energyReading : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (A : H →L[ℝ] H) {x : H} {a : ℝ}, A x = a • x → ‖x‖ = 1 → inner ℝ (A x) x = a
+'Operators.energyReading' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.positiveMode : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (A : H →L[ℝ] H) {x : H} {a : ℝ}, A x = a • x → ‖x‖ = 1 → (∀ (z : H), 0 ≤ inner ℝ (A z) z) → 0 ≤ a
+'Operators.positiveMode' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.spectralFrame : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  [inst_2 : CompleteSpace H] (A : H →L[ℝ] H) [FiniteDimensional ℝ H],
+  IsSelfAdjoint A → ∀ {n : ℕ}, Module.finrank ℝ H = n → ∃ e d, ∀ (i : Fin n), A (e i) = d i • e i
+'Operators.spectralFrame' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.shiftedMode : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] (A : H →L[ℝ] H)
+  {x : H} {a t : ℝ},
+  A x = a • x →
+    a ≠ t →
+      have z := (a - t)⁻¹ • x;
+      A z - t • z = x
+'Operators.shiftedMode' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.zeroTest : ∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] (a : A),
+  0 ∈ spectrum ℝ a ↔ ¬IsUnit a
+'Operators.zeroTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.scalarSpectrum : ∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] [Nontrivial A] (s : ℝ),
+  spectrum ℝ ((algebraMap ℝ A) s) = {s}
+'Operators.scalarSpectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.openResolvent : ∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] [CompleteSpace A]
+  (a : A), IsOpen (resolventSet ℝ a)
+'Operators.openResolvent' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.closedSpectrum : ∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] [CompleteSpace A]
+  (a : A), IsClosed (spectrum ℝ a)
+'Operators.closedSpectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.outsideSpectrum : ∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] [CompleteSpace A]
+  [NormOneClass A] (a : A) {t : ℝ}, ‖a‖ < ‖t‖ → t ∈ resolventSet ℝ a
+'Operators.outsideSpectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.compactSpectrum : ∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] [CompleteSpace A]
+  (a : A), IsCompact (spectrum ℝ a)
+'Operators.compactSpectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.rejectShift : ∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] [CompleteSpace A]
+  [NormOneClass A] (a : A), ‖a‖ ≤ 3 → ∀ (t : ℝ), 4 ≤ ‖t‖ → t ∉ spectrum ℝ a
+'Operators.rejectShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.zeroCompact : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedAddCommGroup F],
+  IsCompactOperator 0
+'Operators.zeroCompact' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.compactContinuous : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] (T : E →ₗ[ℝ] F), IsCompactOperator ⇑T → Continuous ⇑T
+'Operators.compactContinuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.compactPairSum : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] (S T : E →L[ℝ] F),
+  IsCompactOperator ⇑S → IsCompactOperator ⇑T → IsCompactOperator fun x => S x + T x
+'Operators.compactPairSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.compactAfter : ∀ {E : Type u_1} {F : Type u_2} {G : Type u_3} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [inst_4 : NormedAddCommGroup G]
+  [inst_5 : NormedSpace ℝ G] (S : E →L[ℝ] F) (T : F →L[ℝ] G), IsCompactOperator ⇑T → IsCompactOperator (⇑T ∘ ⇑S)
+'Operators.compactAfter' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.compactBefore : ∀ {E : Type u_1} {F : Type u_2} {G : Type u_3} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [inst_4 : NormedAddCommGroup G]
+  [inst_5 : NormedSpace ℝ G] (S : E →L[ℝ] F) (T : F →L[ℝ] G), IsCompactOperator ⇑S → IsCompactOperator (⇑T ∘ ⇑S)
+'Operators.compactBefore' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.distantVector : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  (M : Submodule ℝ E), IsClosed ↑M → (∃ z, z ∉ M) → ∀ {r : ℝ}, r < 1 → ∃ x ∉ M, ‖x‖ = 1 ∧ ∀ y ∈ M, r ≤ ‖x - y‖
+'Operators.distantVector' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Operators.approximationLimit : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [CompleteSpace F] (T : E →L[ℝ] F) (U : ℕ → E →L[ℝ] F),
+  (∀ (n : ℕ), IsCompactOperator ⇑(U n)) → Filter.Tendsto U Filter.atTop (nhds T) → IsCompactOperator ⇑T
+'Operators.approximationLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.diagLinear : ∀ (x y : ℕ → ℝ) (a : ℝ),
+  Operators.diagScale (a • x + y) = a • Operators.diagScale x + Operators.diagScale y
+'Operators.diagLinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.diagDomainLinear : ∀ (x y : ℕ → ℝ) (a : ℝ),
+  Operators.inDomain x → Operators.inDomain y → Operators.inDomain (a • x + y)
+'Operators.diagDomainLinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.cutDomain : ∀ (x : ℕ → ℝ) (k : ℕ), Operators.inDomain (Operators.cutTail x k)
+'Operators.cutDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.denseDiagonal : ∀ (x : ℕ → ℝ),
+  Filter.Tendsto x Filter.atTop (nhds 0) → ∀ {ε : ℝ}, 0 < ε → ∃ z, Operators.inDomain z ∧ ∀ (n : ℕ), |x n - z n| ≤ ε / 2
+'Operators.denseDiagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.reciprocalOutside : have x := fun n => 1 / (↑n + 1);
+Filter.Tendsto x Filter.atTop (nhds 0) ∧ ¬Operators.inDomain x
+'Operators.reciprocalOutside' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.spikeDomain : ∀ (k : ℕ), Operators.inDomain (Operators.spikeAt k)
+'Operators.spikeDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.diagonalUnbounded : ∀ (C : ℝ),
+  ∃ x, Operators.inDomain x ∧ (∀ (n : ℕ), |x n| ≤ 1) ∧ ∃ k, C < |Operators.diagScale x k|
+'Operators.diagonalUnbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.diagonalGraph : ∀ (u : ℕ → ℕ → ℝ) (x y : ℕ → ℝ),
+  Filter.Tendsto x Filter.atTop (nhds 0) →
+    Filter.Tendsto y Filter.atTop (nhds 0) →
+      (∀ (n : ℕ), Filter.Tendsto (fun j => u j n) Filter.atTop (nhds (x n))) →
+        (∀ (n : ℕ), Filter.Tendsto (fun j => Operators.diagScale (u j) n) Filter.atTop (nhds (y n))) →
+          Operators.inDomain x ∧ Operators.diagScale x = y
+'Operators.diagonalGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.symmetricAxes : ∀ (u v : ℝ × ℝ),
+  Operators.planeDot (Operators.axisZ u) v = Operators.planeDot u (Operators.axisZ v) ∧
+    Operators.planeDot (Operators.axisX u) v = Operators.planeDot u (Operators.axisX v)
+'Operators.symmetricAxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.incompatibleAxes : ∀ (u : ℝ × ℝ), Operators.axisZ (Operators.axisX u) = -Operators.axisX (Operators.axisZ u)
+'Operators.incompatibleAxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.meanCircle : ∀ (u : ℝ × ℝ),
+  Operators.planeDot u u = 1 → Operators.obsMean Operators.axisZ u ^ 2 + Operators.obsMean Operators.axisX u ^ 2 = 1
+'Operators.meanCircle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.varianceReading : ∀ (A : ℝ × ℝ → ℝ × ℝ) (u : ℝ × ℝ),
+  Operators.planeDot u u = 1 → Operators.planeDot (A u) (A u) = 1 → Operators.obsVar A u = 1 - Operators.obsMean A u ^ 2
+'Operators.varianceReading' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.axisState : Operators.obsVar Operators.axisZ (1, 0) = 0 ∧ Operators.obsVar Operators.axisX (1, 0) = 1
+'Operators.axisState' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.totalUncertainty : ∀ (u : ℝ × ℝ),
+  Operators.planeDot u u = 1 → Operators.obsVar Operators.axisZ u + Operators.obsVar Operators.axisX u = 1
+'Operators.totalUncertainty' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.varianceThreshold : ∀ (u : ℝ × ℝ),
+  Operators.planeDot u u = 1 → 1 / 2 ≤ Operators.obsVar Operators.axisZ u ∨ 1 / 2 ≤ Operators.obsVar Operators.axisX u
+'Operators.varianceThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Operators.covarianceBound : ∀ (A B : ℝ × ℝ → ℝ × ℝ) (u : ℝ × ℝ),
+  Operators.planeDot (Operators.fluctuation A u) (Operators.fluctuation B u) ^ 2 ≤
+    Operators.obsVar A u * Operators.obsVar B u
+'Operators.covarianceBound' depends on axioms: [propext, Classical.choice, Quot.sound]
