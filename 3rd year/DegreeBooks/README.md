@@ -15,6 +15,8 @@ This collection covers seven courses in eight volumes. General topology leads to
 
 ## Reading and checking the books
 
+[Open the index of all 319 formal results](Verification.md) for links to the statements, proofs and axiom dependencies.
+
 Open [the entry point](MathBooks.lean) or one of the files above in a Lean editor. Choose a reading route, try the exercises before reading the hints, then compare the proof with its formal version. The [companion library](https://github.com/AItoBit/math-books/tree/main/Year%203) contains the print edition and shared reader.
 
 Use Python 3.10 or later and the pinned Lean toolchain. From this directory run
