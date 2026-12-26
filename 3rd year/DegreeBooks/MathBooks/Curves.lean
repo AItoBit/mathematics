@@ -9,6 +9,16 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
+
 namespace MathBooks.Curves
 
 open scoped InnerProductSpace Matrix
@@ -24,6 +34,8 @@ answers the first question. A scalar differential equation models the second.
 Reading routes. Follow 1, 3 and 5 for tangent vectors, bending and focusing.
 Follow 2, 3 and 4 for measurements in a surface chart. The workshops connect
 the two routes by checking where information is lost in projection.
+Continue from 1 to 6 for rolling curves or from 2 through 7–10 for
+planes, graph charts and the metrics of quadrics.
 
 Conventions. Vectors belong to real inner product spaces. The norm is the
 square root of the inner product of a vector with itself. Perpendicular
@@ -332,7 +344,8 @@ theorem bending_bounds {k₁ k₂ : ℝ} (h : k₁ ≤ k₂) (θ : ℝ) :
 
 /-!
 The mean curvature is the arithmetic mean (k₁ + k₂) / 2 of the principal
-curvatures.
+curvatures. Their product K = k₁k₂ is the Gaussian curvature. Reversing the
+normal changes both principal signs and preserves this product.
 
 Workshop. Recover twice the mean curvature from any two perpendicular
 unit directions.
@@ -469,7 +482,8 @@ end Transport
 
 In a parallel normal frame along a unit-speed geodesic, the scalar model for the first
 order separation of nearby geodesics is u″ + Ku = 0. Here K is the Gaussian
-curvature along the geodesic. The normalized initial conditions u(0) = 0
+curvature along the geodesic. We assume this model and study the scalar
+equation with a given coefficient K. The normalized initial conditions u(0) = 0
 and u′(0) = 1 describe a common starting point and unit initial spread.
 A later zero is a focusing time in this model.
 
@@ -613,5 +627,900 @@ theorem hyperbolic_model {k : ℝ} (hk : 0 < k) :
     ring
   · intro t ht
     exact div_pos (Real.sinh_pos_iff.mpr (mul_pos hk ht)) hk
+
+/-!
+## 6. A point on a rolling rim
+
+Read this chapter after Chapter 1. In a real inner product space, signed
+arc length from a fixed parameter a to b is the integral of speed from a
+to b. If a ≤ b this is ordinary length. If b < a the integral reverses
+sign. Throughout, the coordinate speed on the plane means the square
+root of the sum of the two squared velocity components.
+
+Theorem. If velocity is continuous then the derivative of signed length
+with respect to its upper endpoint is speed. At unit speed the signed
+length is b − a.
+
+Proof. The norm of the velocity is continuous, hence integrable on each
+compact interval. Apply the fundamental theorem of calculus. For a unit
+speed curve the integral is that of the constant one.
+-/
+
+open MeasureTheory Set
+open scoped Interval
+
+section Length
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+noncomputable def arcLength (α : ℝ → E) (a b : ℝ) : ℝ :=
+  ∫ t in a..b, ‖deriv α t‖
+
+theorem hasDerivAt_arcLength {α : ℝ → E} (h : Continuous (deriv α)) (a b : ℝ) :
+    HasDerivAt (arcLength α a) ‖deriv α b‖ b :=
+  intervalIntegral.integral_hasDerivAt_right (h.norm.intervalIntegrable a b)
+    h.norm.aestronglyMeasurable.stronglyMeasurableAtFilter h.norm.continuousAt
+
+theorem unit_speed_length {α : ℝ → E} (h : ∀ t, ‖deriv α t‖ = 1) (a b : ℝ) :
+    arcLength α a b = b - a := by simp [arcLength, h]
+
+/-!
+Exercise. At an interior closest approach to the origin, show that the
+radius is perpendicular to the velocity.
+
+Hint. Differentiate a function that remains smooth at the origin.
+
+Solution. A minimum of distance is a minimum of its square, since squaring
+is increasing on nonnegative numbers. The scalar derivative is zero at
+an interior minimum. By the product rule it is also twice the dot product
+of position with velocity. Cancelling two proves the assertion even in
+the degenerate cases of zero velocity or zero radius.
+-/
+
+theorem closest_point_orthogonal {α : ℝ → E} {t : ℝ} {v : E}
+    (hv : HasDerivAt α v t) (hmin : IsLocalMin (fun s => ‖α s‖ ^ 2) t) :
+    ⟪α t, v⟫_ℝ = 0 := by
+  have h := hv.norm_sq.deriv
+  rw [hmin.deriv_eq_zero] at h
+  linarith
+
+end Length
+
+/-!
+Exercise. Trace the unit circle clockwise, starting at its highest point.
+
+Hint. Exchange the coordinates in the usual angular parametrization.
+
+Solution. Take (sin t, cos t). Its squared radius is one. Conversely, for
+a prescribed point (x,y) use the argument of y + ix. This complex number
+has modulus one, so its argument has sine x and cosine y. The initial
+position is (0,1). The velocity (cos t,−sin t) has determinant −1 with
+the position in the first column, fixing clockwise orientation everywhere.
+-/
+
+theorem clockwise_unit_circle (t : ℝ) :
+    Real.sin t ^ 2 + Real.cos t ^ 2 = 1 ∧
+    HasDerivAt (fun s => (Real.sin s, Real.cos s)) (Real.cos t, -Real.sin t) t :=
+  ⟨Real.sin_sq_add_cos_sq t, (Real.hasDerivAt_sin t).prodMk (Real.hasDerivAt_cos t)⟩
+
+theorem clockwise_circle_trace (x y : ℝ) :
+    (∃ t : ℝ, (Real.sin t, Real.cos t) = (x, y)) ↔ x ^ 2 + y ^ 2 = 1 := by
+  constructor
+  · rintro ⟨t, ht⟩
+    have hx := congrArg Prod.fst ht
+    have hy := congrArg Prod.snd ht
+    change Real.sin t = x at hx
+    change Real.cos t = y at hy
+    rw [← hx, ← hy]
+    exact Real.sin_sq_add_cos_sq t
+  · intro h
+    let z : ℂ := ⟨y, x⟩
+    have hn : ‖z‖ = 1 := by
+      have hs : ‖z‖ ^ 2 = 1 := by
+        rw [← Complex.normSq_eq_norm_sq]
+        change y * y + x * x = 1
+        nlinarith
+      nlinarith [norm_nonneg z]
+    have hz : z ≠ 0 := by
+      intro he
+      simp [he] at hn
+    refine ⟨Complex.arg z, Prod.ext ?_ ?_⟩
+    · rw [Complex.sin_arg, hn, div_one]
+    · rw [Complex.cos_arg hz, hn, div_one]
+
+theorem clockwise_orientation (t : ℝ) :
+    (Real.sin 0, Real.cos 0) = (0, 1) ∧
+    Real.sin t * (-Real.sin t) - Real.cos t * Real.cos t = -1 := by
+  exact ⟨by simp, by nlinarith [Real.sin_sq_add_cos_sq t]⟩
+
+/-!
+Workshop. Mark the initial contact point of a unit wheel rolling to the
+right along a horizontal line. Find its trajectory, all singular parameters
+and the distance travelled by the mark during one turn.
+
+Hint. Separate translation of the center from rotation about the center.
+Use half an angle to take the square root in the speed.
+
+Solution. After a clockwise rotation through t radians the center is at
+(t,1), because the unrolled rim has length t. The initially downward radius
+has become (−sin t,−cos t). Adding gives the cycloid. Differentiating gives
+(1 − cos t, sin t). Vanishing of the first component forces t to be an
+integer multiple of 2π and automatically kills the other component.
+-/
+
+noncomputable def cycloid (t : ℝ) : ℝ × ℝ := (t - Real.sin t, 1 - Real.cos t)
+
+theorem cycloid_velocity (t : ℝ) :
+    HasDerivAt cycloid (1 - Real.cos t, Real.sin t) t := by
+  unfold cycloid
+  simpa using!
+    ((hasDerivAt_id t).sub (Real.hasDerivAt_sin t)).prodMk
+      ((hasDerivAt_const t (1 : ℝ)).sub (Real.hasDerivAt_cos t))
+
+theorem cycloid_singular_iff (t : ℝ) :
+    deriv cycloid t = 0 ↔ ∃ k : ℤ, (k : ℝ) * (2 * Real.pi) = t := by
+  rw [(cycloid_velocity t).deriv, ← Real.cos_eq_one_iff]
+  constructor
+  · intro h
+    have h' := congrArg Prod.fst h
+    change 1 - Real.cos t = 0 at h'
+    linarith
+  · intro h
+    have hs : Real.sin t = 0 := by nlinarith [Real.sin_sq_add_cos_sq t]
+    exact Prod.ext (by simp [h]) (by simp [hs])
+
+/-!
+The speed squared reduces to 2 − 2 cos t, or four times the square of
+sin(t/2). Its square root is twice the absolute sine. On the first turn
+the half angle stays between zero and π, so the absolute value drops.
+Substitution of t/2 leaves four times the integral of sine from zero to
+π. The endpoint values of negative cosine give two, hence length eight.
+-/
+
+noncomputable def cycloidSpeed (t : ℝ) : ℝ :=
+  Real.sqrt ((deriv cycloid t).1 ^ 2 + (deriv cycloid t).2 ^ 2)
+
+theorem cycloid_speed (t : ℝ) :
+    cycloidSpeed t = 2 * |Real.sin (t / 2)| := by
+  rw [cycloidSpeed, (cycloid_velocity t).deriv]
+  have hc := Real.cos_two_mul' (t / 2)
+  have he : 2 * (t / 2) = t := by ring
+  rw [he] at hc
+  have hs := Real.sin_sq_add_cos_sq t
+  have h : (1 - Real.cos t) ^ 2 + Real.sin t ^ 2 = (2 * Real.sin (t / 2)) ^ 2 := by
+    nlinarith [Real.sin_sq_add_cos_sq (t / 2)]
+  rw [h, Real.sqrt_sq_eq_abs, abs_mul, abs_of_nonneg (by norm_num : 0 ≤ (2 : ℝ))]
+
+theorem cycloid_length_one_turn :
+    (∫ t in (0 : ℝ)..2 * Real.pi, cycloidSpeed t) = 8 := by
+  have he : (∫ t in (0 : ℝ)..2 * Real.pi, cycloidSpeed t) =
+      ∫ t in (0 : ℝ)..2 * Real.pi, 2 * Real.sin (t / 2) := by
+    apply intervalIntegral.integral_congr
+    intro t ht
+    rw [uIcc_of_le (by positivity)] at ht
+    rw [cycloid_speed, abs_of_nonneg]
+    exact Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [ht.1]) (by linarith [ht.2])
+  rw [he, intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_div
+    Real.sin (by norm_num : (2 : ℝ) ≠ 0)]
+  norm_num [integral_sin]
+
+/-!
+Exercise. Suppose a continuous plane curve goes arbitrarily far from the
+origin at both ends, in the sense that its norm tends to infinity at each
+end of the real line. Prove that a closest point exists. Test the claim
+with only one of these limits.
+
+Hint. Compare all distances with the distance at parameter zero.
+
+Solution. Outside a sufficiently large closed interval the norm exceeds
+its value at zero. Enlarge the interval to include zero and minimize
+there by compactness. In Lean this argument is the extreme value theorem
+for functions tending to infinity outside compact sets. For the other
+part take the positive ray t ↦ (exp t,0). Its Euclidean radius is exp t,
+which tends to infinity on the right, but replacing any t by t − 1 always
+decreases the radius. The scalar certificate below computes this radius.
+-/
+
+theorem closest_point_exists {E : Type*} [NormedAddCommGroup E] {α : ℝ → E}
+    (hα : Continuous α)
+    (hp : Filter.Tendsto (fun t => ‖α t‖) Filter.atTop Filter.atTop)
+    (hm : Filter.Tendsto (fun t => ‖α t‖) Filter.atBot Filter.atTop) :
+    ∃ x, ∀ y, ‖α x‖ ≤ ‖α y‖ := by
+  apply hα.norm.exists_forall_le
+  rw [cocompact_eq_atBot_atTop]
+  exact hm.sup hp
+
+theorem one_sided_escape_counterexample :
+    Filter.Tendsto (fun t => ‖Real.exp t‖) Filter.atTop Filter.atTop ∧
+      ¬ ∃ x : ℝ, ∀ y, ‖Real.exp x‖ ≤ ‖Real.exp y‖ := by
+  simp only [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  refine ⟨Real.tendsto_exp_atTop, ?_⟩
+  rintro ⟨x, hx⟩
+  exact (not_lt_of_ge (hx (x - 1))) (Real.exp_lt_exp.mpr (by linarith))
+
+/-!
+Scope. The endpoint differentiation theorem uses continuous velocity.
+The cycloid calculation permits isolated stops and integrates an explicit
+Euclidean speed. The minimum argument needs only continuity.
+-/
+
+/-!
+## 7. A normal vector with a chosen sign
+
+Keep the ordered coordinates of Chapter 2. A basis is positive when the
+determinant of its coordinate matrix is positive. Define u × v by requiring
+w · (u × v) to equal the determinant with rows w,u,v. This determines
+each component by testing a coordinate vector w.
+
+Lemma. Interchanging the factors changes the sign, the operation is
+linear in each slot, and its result is perpendicular to both inputs.
+A nonzero product is equivalent to independent inputs.
+
+Proof. Swapping rows changes determinant sign. Expanding one row proves
+linearity, and repeated rows force the two orthogonality identities.
+For dependence, the three components are the signed two by two minors.
+If all vanish, either the first vector vanishes or its nonzero coordinate
+fixes a common proportionality factor. The converse follows by linearity.
+-/
+
+theorem scalar_triple_product (u v w : Triple) :
+    u ⬝ᵥ (v ⨯₃ w) = Matrix.det ![u, v, w] :=
+  triple_product_eq_det u v w
+
+theorem reverse_cross (u v : Triple) : v ⨯₃ u = -(u ⨯₃ v) :=
+  (cross_anticomm u v).symm
+
+theorem combine_cross (u v w : Triple) (a b : ℝ) :
+    (a • u + b • v) ⨯₃ w = a • (u ⨯₃ w) + b • (v ⨯₃ w) ∧
+    w ⨯₃ (a • u + b • v) = a • (w ⨯₃ u) + b • (w ⨯₃ v) := by
+  constructor <;> ext i <;> fin_cases i <;> simp [cross_apply] <;> ring
+
+theorem cross_perpendicular (u v : Triple) :
+    u ⬝ᵥ (u ⨯₃ v) = 0 ∧ v ⬝ᵥ (u ⨯₃ v) = 0 :=
+  ⟨dot_self_cross u v, dot_cross_self u v⟩
+
+theorem regular_columns_iff_cross_ne_zero (u v : Triple) :
+    LinearIndependent ℝ ![u, v] ↔ u ⨯₃ v ≠ 0 :=
+  crossProduct_ne_zero_iff_linearIndependent.symm
+
+/-!
+Lemma. The dot product of two cross products is the determinant of their
+pairwise dot products. The iterated product (u × v) × w is the difference
+of v scaled by u · w and u scaled by v · w.
+
+Proof. In the first identity expand the two products of sums on the
+right. Terms with matching indices cancel. Group the remaining terms by
+unordered index pair, yielding three products of minors. For the second,
+the first component expands to v₁(u₂w₂ + u₃w₃) − u₁(v₂w₂ + v₃w₃).
+Insert the two cancelling first-coordinate terms to complete the dot
+products. Cyclic permutation gives both other components.
+-/
+
+theorem paired_cross (u v x y : Triple) :
+    (u ⨯₃ v) ⬝ᵥ (x ⨯₃ y) = (u ⬝ᵥ x) * (v ⬝ᵥ y) - (u ⬝ᵥ y) * (v ⬝ᵥ x) :=
+  cross_dot_cross u v x y
+
+theorem iterated_cross (u v w : Triple) :
+    (u ⨯₃ v) ⨯₃ w = (u ⬝ᵥ w) • v - (v ⬝ᵥ w) • u :=
+  cross_cross_eq_smul_sub_smul u v w
+
+/-!
+Exercise. Decide the orientation of the plane basis (1,3), (4,2) and
+the space basis (1,3,5), (2,3,7), (4,8,3).
+
+Hint. Using rows or columns gives the same determinant.
+
+Solution. In dimension two the determinant is 2 − 12 = −10. In dimension
+three expand along the first row to obtain −47 + 66 + 20 = 39.
+Only the second basis is positive.
+-/
+
+theorem exercise_plane_basis_orientation :
+    Matrix.det (!![1, 3; 4, 2] : Matrix (Fin 2) (Fin 2) ℝ) = -10 := by
+  norm_num [Matrix.det_fin_two]
+
+theorem exercise_space_basis_orientation :
+    Matrix.det (!![1, 3, 5; 2, 3, 7; 4, 8, 3] : Matrix (Fin 3) (Fin 3) ℝ) = 39 := by
+  rw [Matrix.det_fin_three]
+  change (1 : ℝ) * 3 * 3 - 1 * 7 * 8 - 3 * 2 * 3 + 3 * 7 * 4 + 5 * 2 * 8 - 5 * 3 * 4 = 39
+  norm_num
+
+/-!
+Exercise. Find a normal and the minimum distance from the origin to
+the plane v · p + d = 0, where v is nonzero.
+
+Hint. A multiple of v can be found on the plane by solving one equation.
+
+Solution. Subtract the equations at two points. Their difference pairs
+to zero with v, so v is normal. Substituting p = λv gives λ = −d/‖v‖².
+Its length is |d|/‖v‖. For every other candidate q, Cauchy–Schwarz
+gives |d| ≤ ‖v‖ ‖q‖. The distance computation works in any real inner
+product space.
+-/
+
+theorem plane_normal (v p q : Triple) (d : ℝ)
+    (hp : v ⬝ᵥ p + d = 0) (hq : v ⬝ᵥ q + d = 0) :
+    v ⬝ᵥ (p - q) = 0 := by
+  rw [dotProduct_sub]
+  linarith
+
+section Projection
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+theorem plane_distance (v : E) (d : ℝ) (hv : v ≠ 0) :
+    ∃ p : E, ⟪v, p⟫_ℝ + d = 0 ∧ ‖p‖ = |d| / ‖v‖ ∧
+      ∀ q : E, ⟪v, q⟫_ℝ + d = 0 → ‖p‖ ≤ ‖q‖ := by
+  have hn := norm_pos_iff.mpr hv
+  let p : E := (-d / ‖v‖ ^ 2) • v
+  have hp : ⟪v, p⟫_ℝ + d = 0 := by
+    rw [show p = (-d / ‖v‖ ^ 2) • v from rfl, real_inner_smul_right,
+      real_inner_self_eq_norm_sq]
+    field_simp <;> ring
+  have hd : ‖p‖ = |d| / ‖v‖ := by
+    dsimp [p]
+    rw [norm_smul, Real.norm_eq_abs, abs_div, abs_neg, abs_of_nonneg (sq_nonneg ‖v‖)]
+    field_simp <;> ring
+  refine ⟨p, hp, hd, fun q hq => ?_⟩
+  rw [hd, div_le_iff₀ hn, mul_comm]
+  have he : ⟪v, q⟫_ℝ = -d := by linarith
+  simpa only [he, abs_neg] using abs_real_inner_le_norm v q
+
+end Projection
+
+/-!
+Workshop. Given a common point p of two planes with independent normals
+u,v, describe the entire intersection by one parameter.
+
+Hint. Verify both inclusions. For the harder one, cross a displacement
+twice with the candidate direction.
+
+Solution. Put n = u × v. Orthogonality puts p + tn in both planes for
+every t. Conversely a common point q gives w = q − p perpendicular to u
+and v. Expand w × (u × v) to get zero. Expanding n × (w × n) now gives
+(n · n)w = (n · w)n. The coefficient on the left is strictly positive by
+independence. Take t = (n · w)/(n · n).
+-/
+
+theorem plane_intersection_param (u v p : Triple) (t : ℝ) :
+    u ⬝ᵥ (p + t • (u ⨯₃ v)) = u ⬝ᵥ p ∧
+    v ⬝ᵥ (p + t • (u ⨯₃ v)) = v ⬝ᵥ p := by
+  simp [dotProduct_add, dotProduct_smul, dot_self_cross, dot_cross_self]
+
+theorem intersection_exact (u v p q : Triple) (h : LinearIndependent ℝ ![u,v]) :
+    (u ⬝ᵥ q = u ⬝ᵥ p ∧ v ⬝ᵥ q = v ⬝ᵥ p) ↔
+      ∃ t : ℝ, q = p + t • (u ⨯₃ v) := by
+  constructor
+  · rintro ⟨hu, hv⟩
+    let n := u ⨯₃ v
+    let w := q - p
+    have hn : 0 < n ⬝ᵥ n := by
+      change 0 < (u ⨯₃ v) ⬝ᵥ (u ⨯₃ v)
+      rw [← gram_cross]
+      exact (regular_iff_positive u v).mpr h
+    have hw : w ⨯₃ n = 0 := by
+      unfold n w
+      rw [cross_cross_eq_smul_sub_smul', dotProduct_comm (q - p) v,
+        dotProduct_sub, dotProduct_sub, hu, hv]
+      simp
+    have he := cross_cross_eq_smul_sub_smul' n w n
+    rw [hw, dotProduct_comm w n] at he
+    have hc : (n ⬝ᵥ n) • w = (n ⬝ᵥ w) • n := sub_eq_zero.mp (by
+      rw [← he]
+      exact map_zero _)
+    refine ⟨(n ⬝ᵥ w) / (n ⬝ᵥ n), ?_⟩
+    have hw' : w = ((n ⬝ᵥ w) / (n ⬝ᵥ n)) • n := by
+      rw [div_eq_inv_mul, mul_smul, ← hc, inv_smul_smul₀ hn.ne']
+    exact (show q = p + w by dsimp [w]; abel).trans (congrArg (p + ·) hw')
+  · rintro ⟨t, rfl⟩
+    exact plane_intersection_param u v p t
+
+/-!
+Exercise. Suppose the line p + tu is called parallel to a plane when
+it is contained in the plane or disjoint from it. Give the test in
+terms of its direction and the normal v.
+
+Hint. Study the set of parameters satisfying the plane equation.
+
+Solution. The equation on the line has slope v · u. Zero slope gives
+either all parameters or none. With nonzero slope the unique root is
+−(v · p + d)/(v · u), and the parameter one step later is not a root.
+-/
+
+theorem line_plane_parallel (p u v : Triple) (d : ℝ) :
+    ((∀ t : ℝ, v ⬝ᵥ (p + t • u) + d = 0) ∨
+      (∀ t : ℝ, v ⬝ᵥ (p + t • u) + d ≠ 0)) ↔ v ⬝ᵥ u = 0 := by
+  simp only [dotProduct_add, dotProduct_smul, smul_eq_mul]
+  constructor
+  · rintro (ha | hn)
+    · linarith [ha 0, ha 1]
+    · by_contra h
+      apply hn (-(v ⬝ᵥ p + d) / (v ⬝ᵥ u))
+      rw [div_mul_cancel₀ _ h]
+      ring
+  · intro h
+    by_cases he : v ⬝ᵥ p + d = 0
+    · left
+      simp [h, he]
+    · right
+      simp [h, he]
+
+/-!
+Scope. The intersection formula assumes a supplied common point. Its
+denominator also explains why parallel normals must be treated separately.
+-/
+
+/-!
+## 8. When a defining equation hides a smooth surface
+
+A graph of a function f assigns height f(x) to each base point x.
+A chart is a homeomorphism onto its image, with smooth parametrization
+and injective differential. To express the differential, we write L for
+the linear map giving the first order change in f.
+
+Theorem. A continuous graph over any set is homeomorphic to that set.
+Where f is differentiable, the derivative of the parametrization sends
+v to (v,Lv) and is injective.
+
+Proof. Projection to the base undoes the graph map and both are continuous
+on their indicated domains. Differentiate the two components separately.
+The first component of the result recovers the input, proving injectivity.
+-/
+
+section Graphs
+
+variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+
+def graphChart (f : X → ℝ) (hf : Continuous f) (U : Set X) :
+    U ≃ₜ {p : X × ℝ | p.1 ∈ U ∧ p.2 = f p.1} where
+  toFun x := ⟨(x, f x), x.property, rfl⟩
+  invFun p := ⟨p.val.1, p.property.1⟩
+  left_inv _ := rfl
+  right_inv p := Subtype.ext (Prod.ext rfl p.property.2.symm)
+  continuous_toFun := (continuous_subtype_val.prodMk (hf.comp continuous_subtype_val)).subtype_mk _
+  continuous_invFun := (continuous_fst.comp continuous_subtype_val).subtype_mk _
+
+theorem graph_derivative {f : X → ℝ} {L : X →L[ℝ] ℝ} {x : X}
+    (hf : HasFDerivAt f L x) :
+    HasFDerivAt (fun y => (y, f y)) ((ContinuousLinearMap.id ℝ X).prod L) x ∧
+      Function.Injective ((ContinuousLinearMap.id ℝ X).prod L) := by
+  refine ⟨(hasFDerivAt_id x).prodMk hf, ?_⟩
+  intro y z h
+  exact congrArg Prod.fst h
+
+/-!
+Exercise. Determine the affine tangent plane to a graph at (x,f(x)).
+
+Hint. Translate the image of the derivative to the base point on the graph.
+
+Solution. The points in this plane are exactly (x + v,f(x) + Lv).
+The first component forces v = y − x, so the equation is z = f(x) +
+L(y − x). In two variables, L takes the two components of y − x with the
+partial derivatives of f as coefficients.
+-/
+
+theorem tangent_graph_equation (f : X → ℝ) (L : X →L[ℝ] ℝ) (x y : X) (z : ℝ) :
+    (∃ v : X, (y, z) = (x + v, f x + L v)) ↔ z = f x + L (y - x) := by
+  constructor
+  · rintro ⟨v, h⟩
+    have hy : y = x + v := congrArg Prod.fst h
+    have hz : z = f x + L v := congrArg Prod.snd h
+    rw [hy, add_sub_cancel_left]
+    exact hz
+  · intro h
+    exact ⟨y - x, Prod.ext (by change y = x + (y - x); rw [add_comm x, sub_add_cancel]) h⟩
+
+/-!
+Lemma. For a curve on a level set of f, the derivative of f annihilates
+the velocity at every point where both derivatives exist.
+
+Proof. Composing with the curve gives a constant function. Its zero
+derivative is L applied to the velocity, by the chain rule.
+-/
+
+theorem level_tangent_in_kernel {f : X → ℝ} {L : X →L[ℝ] ℝ}
+    {γ : ℝ → X} {t : ℝ} {v : X} {c : ℝ}
+    (hf : HasFDerivAt f L (γ t)) (hγ : HasDerivAt γ v t)
+    (hc : ∀ s, f (γ s) = c) : L v = 0 := by
+  have hd := (hf.comp_hasDerivAt t hγ).deriv
+  have he : f ∘ γ = fun _ => c := funext hc
+  simpa [he] using hd.symm
+
+end Graphs
+
+/-!
+Exercise. Can the zero set of squared height be a regular surface even
+though zero is a critical value?
+
+Hint. Use different maps to test the level and the surface.
+
+Solution. Squared height vanishes exactly at height zero. Along the base
+directions it is constant and in the height direction the derivative is
+twice the height. The full derivative therefore vanishes on the level.
+But the surface is the graph of the constant zero function, with a global
+smooth chart and injective differential by the graph theorem.
+-/
+
+theorem squared_height_zero (p : Triple) : p 2 ^ 2 = 0 ↔ p 2 = 0 :=
+  sq_eq_zero_iff
+
+theorem squared_height_derivative_zero {z : ℝ} (hz : z ^ 2 = 0) :
+    HasDerivAt (fun x : ℝ => x ^ 2) 0 z := by
+  have h := hasDerivAt_pow 2 z
+  have hz' := sq_eq_zero_iff.mp hz
+  simpa [hz'] using! h
+
+theorem critical_height {p : (ℝ × ℝ) × ℝ} (h : p.2 ^ 2 = 0) :
+    HasFDerivAt (𝕜 := ℝ) (fun x : (ℝ × ℝ) × ℝ => x.2 ^ 2) 0 p := by
+  simpa [Function.comp_def] using! (squared_height_derivative_zero h).comp_hasFDerivAt
+    (f := @Prod.snd (ℝ × ℝ) ℝ) p (hasFDerivAt_snd (𝕜 := ℝ) (p := p))
+
+theorem flat_chart (p : ℝ × ℝ) :
+    HasFDerivAt (fun x : ℝ × ℝ => (x, (0 : ℝ)))
+      ((ContinuousLinearMap.id ℝ (ℝ × ℝ)).prod (0 : (ℝ × ℝ) →L[ℝ] ℝ)) p ∧
+    Function.Injective ((ContinuousLinearMap.id ℝ (ℝ × ℝ)).prod (0 : (ℝ × ℝ) →L[ℝ] ℝ)) :=
+  graph_derivative (hasFDerivAt_const (0 : ℝ) p)
+
+theorem flat_smooth : ContDiff ℝ ⊤ (fun x : ℝ × ℝ => (x, (0 : ℝ))) := by
+  fun_prop
+
+/-!
+Exercise. Find a smooth bijection with smooth inverse between the plane
+and the bowl of height x² + y².
+
+Hint. The vertical projection has no overlapping sheets here.
+
+Solution. Append the polynomial height to the plane coordinates. Mapping
+back drops this last coordinate. The compositions are identities since
+each point of the bowl already satisfies its height equation. Both
+formulas are polynomial on the whole ambient spaces.
+-/
+
+theorem paraboloid_smooth :
+    ContDiff ℝ ⊤ (fun p : ℝ × ℝ => (p, p.1 ^ 2 + p.2 ^ 2)) ∧
+    ContDiff ℝ ⊤ (Prod.fst : (ℝ × ℝ) × ℝ → ℝ × ℝ) := by
+  constructor <;> fun_prop
+
+def paraboloidHomeomorph :
+    (ℝ × ℝ) ≃ₜ {p : (ℝ × ℝ) × ℝ | p.2 = p.1.1 ^ 2 + p.1.2 ^ 2} where
+  toFun p := ⟨(p, p.1 ^ 2 + p.2 ^ 2), rfl⟩
+  invFun p := p.val.1
+  left_inv _ := rfl
+  right_inv p := Subtype.ext (Prod.ext rfl p.property.symm)
+  continuous_toFun := paraboloid_smooth.1.continuous.subtype_mk _
+  continuous_invFun := paraboloid_smooth.2.continuous.comp continuous_subtype_val
+
+/-!
+Workshop. Compute the differential of squared distance from a fixed
+point p₀, including when the base point is p₀.
+
+Hint. First work in the ambient space, then test on any surface curve.
+
+Solution. The translation by −p₀ has identity derivative. Differentiate
+the inner product of the translated vector with itself to get the linear
+functional w ↦ 2(p − p₀) · w. Along any curve through p with velocity w
+the same product rule gives this value, so the formula restricts to
+tangent directions. At p₀ it vanishes without any division by distance.
+-/
+
+theorem squared_distance_differential {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (p p₀ : E) :
+    HasFDerivAt (fun x : E => ‖x - p₀‖ ^ 2) (2 • innerSL ℝ (p - p₀)) p := by
+  simpa only [ContinuousLinearMap.comp_id] using
+    (hasFDerivAt_sub_const (𝕜 := ℝ) (x := p) p₀).norm_sq
+
+theorem squared_distance_derivative {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {γ : ℝ → E} {t : ℝ} {w : E} (hγ : HasDerivAt γ w t) (p₀ : E) :
+    HasDerivAt (fun s => ‖γ s - p₀‖ ^ 2) (2 * ⟪γ t - p₀, w⟫_ℝ) t := by
+  simpa using (hγ.sub (hasDerivAt_const t p₀)).norm_sq
+
+/-!
+Scope. Smooth maps on embedded surfaces are exhibited by smooth ambient
+formulas and explicit inverse maps on the indicated subsets. The kernel
+calculation alone gives only a necessary condition on velocity.
+-/
+
+/-!
+## 9. Area and the spherical grid
+
+Chapter 2 measured a pair of columns by its Gram determinant. This chapter
+uses its nonnegative square root, the area of a parameter parallelogram
+of unit sides after applying the differential. Write E,F,G for the two
+squared column lengths and their intervening dot product, in that order.
+
+Exercise. Prove that the differential with columns u,v is one-to-one
+precisely when their cross product is nonzero.
+
+Hint. What would a nonzero vector in the kernel mean?
+
+Solution. The kernel consists of pairs of coefficients giving a vanishing
+linear combination. Thus injectivity means independence. The criterion
+of Chapter 7 gives the required test.
+-/
+
+theorem regular_differential_iff (u v : Triple) :
+    Function.Injective (Fintype.linearCombination ℝ ![u, v]) ↔ u ⨯₃ v ≠ 0 := by
+  rw [← linearIndependent_iff_injective_fintypeLinearCombination]
+  exact regular_columns_iff_cross_ne_zero u v
+
+def firstE (u : Triple) : ℝ := u ⬝ᵥ u
+def firstF (u v : Triple) : ℝ := u ⬝ᵥ v
+def firstG (v : Triple) : ℝ := v ⬝ᵥ v
+
+noncomputable def areaDensity (u v : Triple) : ℝ := Real.sqrt (gram u v)
+
+/-!
+Exercise. Express graph area as an integral over the projected domain Q.
+
+Hint. Projecting the graph sends its parameter point back to itself.
+
+Solution. The columns are (1,0,fₓ) and (0,1,fᵧ). By Chapter 2 their Gram
+determinant is 1 + fₓ² + fᵧ². Taking the nonnegative square root and
+integrating over Q proves the formula for area.
+-/
+
+theorem graph_area_density (fx fy : ℝ) :
+    areaDensity ![1, 0, fx] ![0, 1, fy] = Real.sqrt (1 + fx ^ 2 + fy ^ 2) := by
+  rw [areaDensity, graph_gram]
+
+theorem graph_area_integral (Q : Set (ℝ × ℝ)) (fx fy : ℝ × ℝ → ℝ) :
+    (∫ p in Q, areaDensity ![1, 0, fx p] ![0, 1, fy p]) =
+      ∫ p in Q, Real.sqrt (1 + fx p ^ 2 + fy p ^ 2) := by
+  simp only [graph_area_density]
+
+/-!
+Exercise. Prove that the antipodal map of the unit sphere is a
+diffeomorphism, meaning a smooth bijection with smooth inverse.
+
+Hint. Try the same formula in both directions.
+
+Solution. Negation preserves the squared length of every vector. Thus it
+restricts to the unit sphere. Its square is the identity and the ambient
+formula is linear and smooth. This provides smooth formulas for the map
+and its inverse on the sphere.
+-/
+
+theorem antipodal_preserves_sphere (p : Triple) : firstE (-p) = firstE p := by
+  simp [firstE]
+
+theorem antipodal_involution : Function.Involutive (fun p : Triple => -p) :=
+  neg_neg
+
+theorem antipodal_smooth : ContDiff ℝ ⊤ (fun p : Triple => -p) := by fun_prop
+
+def sphereAntipodal : {p : Triple | firstE p = 1} ≃ₜ {p : Triple | firstE p = 1} where
+  toFun p := ⟨-p.val, (antipodal_preserves_sphere p.val).trans p.property⟩
+  invFun p := ⟨-p.val, (antipodal_preserves_sphere p.val).trans p.property⟩
+  left_inv p := Subtype.ext (neg_neg p.val)
+  right_inv p := Subtype.ext (neg_neg p.val)
+  continuous_toFun := continuous_subtype_val.neg.subtype_mk _
+  continuous_invFun := continuous_subtype_val.neg.subtype_mk _
+
+/-!
+Example. Let u be polar angle measured from the positive vertical axis
+and v be longitude. The unit sphere has position
+(sin u cos v, sin u sin v, cos u). Its coordinate speeds are 1 and
+|sin u| and the coordinates meet at right angles away from the poles.
+
+Proof. Differentiate each coordinate, holding the other parameter fixed.
+The longitude derivative has zero last coordinate. Its first two products
+with the polar derivative cancel. In both squared lengths, simplify the
+longitude terms using sin² v + cos² v = 1. This gives E = 1, F = 0,
+G = sin² u.
+-/
+
+noncomputable def spherePoint (u v : ℝ) : Triple :=
+  ![Real.sin u * Real.cos v, Real.sin u * Real.sin v, Real.cos u]
+
+noncomputable def sphereU (u v : ℝ) : Triple :=
+  ![Real.cos u * Real.cos v, Real.cos u * Real.sin v, -Real.sin u]
+
+noncomputable def sphereV (u v : ℝ) : Triple :=
+  ![-Real.sin u * Real.sin v, Real.sin u * Real.cos v, 0]
+
+theorem sphere_partial_u (u v : ℝ) : HasDerivAt (fun s => spherePoint s v) (sphereU u v) u := by
+  apply hasDerivAt_pi.mpr
+  intro i
+  fin_cases i
+  · exact (Real.hasDerivAt_sin u).mul_const (Real.cos v)
+  · exact (Real.hasDerivAt_sin u).mul_const (Real.sin v)
+  · exact Real.hasDerivAt_cos u
+
+theorem sphere_partial_v (u v : ℝ) : HasDerivAt (spherePoint u) (sphereV u v) v := by
+  apply hasDerivAt_pi.mpr
+  intro i
+  fin_cases i
+  · simpa [sphereV, mul_neg, neg_mul] using! (Real.hasDerivAt_cos v).const_mul (Real.sin u)
+  · exact (Real.hasDerivAt_sin v).const_mul (Real.sin u)
+  · exact hasDerivAt_const v (Real.cos u)
+
+theorem sphere_metric (u v : ℝ) :
+    firstE (sphereU u v) = 1 ∧ firstF (sphereU u v) (sphereV u v) = 0 ∧
+      firstG (sphereV u v) = Real.sin u ^ 2 := by
+  simp only [firstE, firstF, firstG, sphereU, sphereV, Matrix.vec3_dotProduct,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  refine ⟨?_, ?_, ?_⟩
+  · linear_combination Real.cos u ^ 2 * Real.sin_sq_add_cos_sq v + Real.sin_sq_add_cos_sq u
+  · ring
+  · linear_combination Real.sin u ^ 2 * Real.sin_sq_add_cos_sq v
+
+/-!
+Workshop. Compute the squared length of a velocity with coefficients a,b.
+From the same metric locate all singular parameters and determine the
+area density.
+
+Hint. The two directions are orthogonal, but only one has unit speed.
+
+Solution. Substituting the three coefficients into the quadratic form
+gives a² + b² sin² u. The determinant is sin² u, so rank is two exactly
+when sin u is nonzero and the area density is |sin u|. At a pole the
+longitude direction has collapsed.
+-/
+
+theorem sphere_velocity (a b u v : ℝ) :
+    (a • sphereU u v + b • sphereV u v) ⬝ᵥ (a • sphereU u v + b • sphereV u v) =
+      a ^ 2 + b ^ 2 * Real.sin u ^ 2 := by
+  obtain ⟨he,hf,hg⟩ := sphere_metric u v
+  unfold firstE at he
+  unfold firstF at hf
+  unfold firstG at hg
+  rw [metric_value, he, hf, hg]
+  ring
+
+theorem sphere_rank_area (u v : ℝ) :
+    (LinearIndependent ℝ ![sphereU u v, sphereV u v] ↔ Real.sin u ≠ 0) ∧
+    areaDensity (sphereU u v) (sphereV u v) = |Real.sin u| := by
+  obtain ⟨he,hf,hg⟩ := sphere_metric u v
+  unfold firstE at he
+  unfold firstF at hf
+  unfold firstG at hg
+  rw [← regular_iff_positive, areaDensity, gram, he, hf, hg]
+  simp [Real.sqrt_sq_eq_abs, sq_pos_iff]
+
+/-!
+Scope. The graph formula is an equality of integrals of densities. For
+finite geometric area the density must be integrable. The spherical
+formulas describe the local metric and allow zero density at the poles.
+-/
+
+/-!
+## 10. Four quadrics and a polar plane
+
+Workshop. Compute the first fundamental forms of four charts. The first
+two coordinates always have the shape a r(u) C(v), b r(u) S(v) and the
+last coordinate is h(u). Use these choices in order.
+
+1. Ellipsoid. Take r = sin, h = c cos, C = cos, S = sin.
+2. Elliptic paraboloid. Take r(u) = u, h(u) = u², C = cos, S = sin.
+3. Hyperbolic paraboloid. Keep r(u) = u and h(u) = u² but use C = cosh,
+   S = sinh.
+4. Two-sheeted hyperboloid. Take r = sinh, h = c cosh, C = cos, S = sin.
+
+Hint. Differentiate once for the whole family. Only the sign of the
+angular derivative of C differs between circular and hyperbolic motion.
+
+Solution. Write σ = −1 for circular motion and +1 for hyperbolic motion.
+Then C′ = σS and S′ = C. Holding v fixed gives a column
+(a r′ C,b r′ S,h′). Holding u fixed gives (a r σ S,b r C,0).
+Compute the two squares and their mixed product. In order E,F,G are
+
+* r′²(a²C² + b²S²) + h′²,
+* (σa² + b²)rr′CS,
+* r²(a²S² + b²C²).
+
+The proof first packages the two derivatives and the three dot products
+in a single assertion. This keeps the metric tied to its parametrization.
+-/
+
+def ChartMetric (x : ℝ → ℝ → Triple) (u v e f g : ℝ) : Prop :=
+  ∃ U V : Triple, HasDerivAt (fun s => x s v) U u ∧ HasDerivAt (x u) V v ∧
+    firstE U = e ∧ firstF U V = f ∧ firstG V = g
+
+noncomputable def profile (a b : ℝ) (r h C S : ℝ → ℝ) (u v : ℝ) : Triple :=
+  ![a * (r u * C v), b * (r u * S v), h u]
+
+theorem profile_metric (a b : ℝ) {r h C S : ℝ → ℝ} {u v R H σ : ℝ}
+    (hr : HasDerivAt r R u) (hh : HasDerivAt h H u)
+    (hc : HasDerivAt C (σ * S v) v) (hs : HasDerivAt S (C v) v) (hσ : σ ^ 2 = 1) :
+    ChartMetric (profile a b r h C S) u v
+      (R ^ 2 * (a ^ 2 * C v ^ 2 + b ^ 2 * S v ^ 2) + H ^ 2)
+      ((σ * a ^ 2 + b ^ 2) * r u * R * C v * S v)
+      (r u ^ 2 * (a ^ 2 * S v ^ 2 + b ^ 2 * C v ^ 2)) := by
+  refine ⟨![a * (R * C v), b * (R * S v), H],
+    ![a * (r u * (σ * S v)), b * (r u * C v), 0], ?_, ?_, ?_, ?_, ?_⟩
+  · apply hasDerivAt_pi.mpr
+    intro i
+    fin_cases i
+    · exact (hr.mul_const (C v)).const_mul a
+    · exact (hr.mul_const (S v)).const_mul b
+    · exact hh
+  · apply hasDerivAt_pi.mpr
+    intro i
+    fin_cases i
+    · exact (hc.const_mul (r u)).const_mul a
+    · exact (hs.const_mul (r u)).const_mul b
+    · exact hasDerivAt_const v (h u)
+  · simp [firstE, Matrix.vec3_dotProduct]
+    <;> ring
+  · simp [firstF, Matrix.vec3_dotProduct]
+    <;> ring
+  · simp only [firstG, Matrix.vec3_dotProduct, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+    linear_combination a ^ 2 * r u ^ 2 * S v ^ 2 * hσ
+
+/-!
+For the ellipsoid we substitute R = cos u and H = −c sin u. For the two
+paraboloids R = 1 and H = 2u, so each E gains 4u². In the hyperbolic
+case the two contributions to F add. On the hyperboloid R = cosh u
+and H = c sinh u. The following four certificates give all coefficients
+before cancellation of constant factors.
+-/
+
+theorem ellipsoid_metric (a b c u v : ℝ) :
+    ChartMetric (profile a b Real.sin (fun s => c * Real.cos s) Real.cos Real.sin) u v
+      (Real.cos u ^ 2 * (a ^ 2 * Real.cos v ^ 2 + b ^ 2 * Real.sin v ^ 2) +
+        (c * -Real.sin u) ^ 2)
+      ((-1 * a ^ 2 + b ^ 2) * Real.sin u * Real.cos u * Real.cos v * Real.sin v)
+      (Real.sin u ^ 2 * (a ^ 2 * Real.sin v ^ 2 + b ^ 2 * Real.cos v ^ 2)) := by
+  exact profile_metric a b (σ := -1) (Real.hasDerivAt_sin u)
+    ((Real.hasDerivAt_cos u).const_mul c)
+    (by simpa using Real.hasDerivAt_cos v) (Real.hasDerivAt_sin v) (by norm_num)
+
+theorem elliptic_paraboloid_metric (a b u v : ℝ) :
+    ChartMetric (profile a b id (fun s => s ^ 2) Real.cos Real.sin) u v
+      (1 ^ 2 * (a ^ 2 * Real.cos v ^ 2 + b ^ 2 * Real.sin v ^ 2) + (2 * u) ^ 2)
+      ((-1 * a ^ 2 + b ^ 2) * u * 1 * Real.cos v * Real.sin v)
+      (u ^ 2 * (a ^ 2 * Real.sin v ^ 2 + b ^ 2 * Real.cos v ^ 2)) := by
+  exact profile_metric a b (σ := -1) (H := 2 * u) (hasDerivAt_id u)
+    (by simpa using! hasDerivAt_pow 2 u)
+    (by simpa using Real.hasDerivAt_cos v) (Real.hasDerivAt_sin v) (by norm_num)
+
+theorem hyperbolic_paraboloid_metric (a b u v : ℝ) :
+    ChartMetric (profile a b id (fun s => s ^ 2) Real.cosh Real.sinh) u v
+      (1 ^ 2 * (a ^ 2 * Real.cosh v ^ 2 + b ^ 2 * Real.sinh v ^ 2) + (2 * u) ^ 2)
+      ((1 * a ^ 2 + b ^ 2) * u * 1 * Real.cosh v * Real.sinh v)
+      (u ^ 2 * (a ^ 2 * Real.sinh v ^ 2 + b ^ 2 * Real.cosh v ^ 2)) := by
+  exact profile_metric a b (σ := 1) (H := 2 * u) (hasDerivAt_id u)
+    (by simpa using! hasDerivAt_pow 2 u)
+    (by simpa using Real.hasDerivAt_cosh v) (Real.hasDerivAt_sinh v) (by norm_num)
+
+theorem hyperboloid_metric (a b c u v : ℝ) :
+    ChartMetric (profile a b Real.sinh (fun s => c * Real.cosh s) Real.cos Real.sin) u v
+      (Real.cosh u ^ 2 * (a ^ 2 * Real.cos v ^ 2 + b ^ 2 * Real.sin v ^ 2) +
+        (c * Real.sinh u) ^ 2)
+      ((-1 * a ^ 2 + b ^ 2) * Real.sinh u * Real.cosh u * Real.cos v * Real.sin v)
+      (Real.sinh u ^ 2 * (a ^ 2 * Real.sin v ^ 2 + b ^ 2 * Real.cos v ^ 2)) := by
+  exact profile_metric a b (σ := -1) (Real.hasDerivAt_sinh u)
+    ((Real.hasDerivAt_cosh u).const_mul c)
+    (by simpa using Real.hasDerivAt_cos v) (Real.hasDerivAt_sin v) (by norm_num)
+
+/-!
+Exercise. Compute the plane metric in coordinates of positive radius
+ρ and angle θ with height zero.
+
+Hint. Take the radial function to be the identity and both scale
+coefficients equal to one.
+
+Solution. With height derivative zero the radial square is cos² θ +
+sin² θ = 1. The mixed coefficient has factor −1 + 1 and vanishes.
+The angular square is ρ² times the same trigonometric sum. Thus the
+metric is dρ² + ρ² dθ².
+-/
+
+theorem polar_metric (ρ θ : ℝ) :
+    ChartMetric (profile 1 1 id (fun _ => 0) Real.cos Real.sin) ρ θ 1 0 (ρ ^ 2) := by
+  simpa [show Real.cos θ ^ 2 + Real.sin θ ^ 2 = 1 by linarith [Real.sin_sq_add_cos_sq θ],
+    Real.sin_sq_add_cos_sq] using
+    profile_metric 1 1 (σ := -1) (C := Real.cos) (S := Real.sin)
+      (hasDerivAt_id ρ) (hasDerivAt_const ρ (0 : ℝ))
+      (by simpa using Real.hasDerivAt_cos θ) (Real.hasDerivAt_sin θ) (by norm_num)
+
+/-!
+Scope. These are pointwise first fundamental forms. They describe a
+surface metric wherever the differential has rank two. The formulas
+also evaluate at collapsed parameters and then describe degenerate
+quadratic forms. A single hyperboloid chart with positive c reaches
+only the upper sheet.
+-/
 
 end MathBooks.Curves

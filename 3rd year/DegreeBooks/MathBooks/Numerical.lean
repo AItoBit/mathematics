@@ -1,9 +1,13 @@
 -- Adapted and extended proofs from AItoBit/mathematics, third year, numerical analysis.
 -- Source revision 18864285e68a6fa27bd9a294659cf79518f14324 (Apache-2.0).
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.Calculus.LocalExtr.Rolle
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
@@ -1037,5 +1041,752 @@ theorem sharpHeatThreshold {lam : ℝ} (h : 1 / 2 < lam) :
     heatStep lam 0 1 0 < 0 := by
   unfold heatStep
   linarith
+
+/-!
+## 7. Certificates from endpoint data
+
+A sign change can establish a root, while a derivative test can rule
+out a second one. In applications the same principles turn averages
+into function values and strict tolerances into intervals.
+
+Lemma. A continuous real function with negative left value and
+positive right value has a zero in the closed interval.
+
+Proof. Zero lies between the endpoint values. The intermediate value
+argument of Chapter 1 supplies a point with that value.
+-/
+
+theorem zero_of_opposite_signs {f : ℝ → ℝ} {a b : ℝ}
+    (hab : a ≤ b) (hf : ContinuousOn f (Set.Icc a b))
+    (ha : f a < 0) (hb : 0 < f b) :
+    ∃ x ∈ Set.Icc a b, f x = 0 :=
+  intermediate_value_Icc hab hf ⟨ha.le, hb.le⟩
+
+/-!
+Exercise. Prove that for each real k the equation x³ + 2x + k = 0
+has exactly one real solution.
+
+Hint. Use symmetric endpoints beyond the magnitude of k. Compare
+two putative roots by factoring the difference of their cubes.
+
+Solution. Put r equal to the magnitude of k plus one. At r the
+positive linear term dominates any negative contribution from k,
+and the cube is positive. At −r both variable terms are negative
+and dominate k. Continuity gives a zero. For roots x and y the
+difference factors into y − x times y² + xy + x² + 2. Twice the
+quadratic part is the sum of the squares of x, y and x + y. The
+second factor is at least two. Only the first can vanish.
+-/
+
+theorem cubic_unique_zero (k : ℝ) : ∃! x : ℝ, x ^ 3 + 2 * x + k = 0 := by
+  let r : ℝ := |k| + 1
+  have hr : 0 < r := by dsimp [r]; positivity
+  have hr3 : 0 ≤ r ^ 3 := pow_nonneg hr.le _
+  have hl : (-r) ^ 3 + 2 * (-r) + k < 0 := by
+    linarith [le_abs_self k, show r = |k| + 1 from rfl]
+  have hu : 0 < r ^ 3 + 2 * r + k := by
+    linarith [neg_abs_le k, show r = |k| + 1 from rfl]
+  obtain ⟨x, _, hx⟩ := zero_of_opposite_signs (f := fun x => x ^ 3 + 2 * x + k)
+    (show -r ≤ r by linarith) (by fun_prop) hl hu
+  refine ⟨x, hx, ?_⟩
+  intro y hy
+  have hfactor : (y - x) * (y ^ 2 + y * x + x ^ 2 + 2) = 0 := by
+    calc
+      _ = (y ^ 3 + 2 * y + k) - (x ^ 3 + 2 * x + k) := by ring
+      _ = _ := by rw [hy, hx, sub_self]
+  have hpos : 0 < y ^ 2 + y * x + x ^ 2 + 2 := by
+    nlinarith [sq_nonneg (x + y), sq_nonneg x, sq_nonneg y]
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hfactor).resolve_right hpos.ne')
+
+/-!
+Exercise. A real function is continuous on a closed interval and has
+a nonzero derivative throughout its interior. Show that any two zeros
+in the closed interval must agree.
+
+Hint. Apply Rolle's theorem only between the proposed zeros.
+
+Solution. Suppose the first zero comes before the second. The shorter
+closed interval inherits continuity. Its endpoint values agree, so a
+point strictly between them has zero derivative. Indeed a continuous
+function on the shorter interval has maximum and minimum. If it is
+nonconstant one extreme occurs in the interior, where the one-sided
+difference quotients force derivative zero. For a constant function
+any interior point works. Either case contradicts the hypothesis.
+Interchanging the zeros rules out the reverse ordering too.
+-/
+
+theorem uniqueWhenSlopeNonzero {a b p q : ℝ} {f : ℝ → ℝ}
+    (hc : ContinuousOn f (Set.Icc a b))
+    (hd : ∀ t ∈ Set.Ioo a b, deriv f t ≠ 0)
+    (hp : p ∈ Set.Icc a b) (hq : q ∈ Set.Icc a b)
+    (hfp : f p = 0) (hfq : f q = 0) : p = q := by
+  have forbid {x y : ℝ} (hx : x ∈ Set.Icc a b) (hy : y ∈ Set.Icc a b)
+      (he : f x = f y) (hlt : x < y) : False := by
+    obtain ⟨t, ht, ht'⟩ :=
+      exists_deriv_eq_zero hlt (hc.mono (Set.Icc_subset_Icc hx.1 hy.2)) he
+    exact hd t ⟨hx.1.trans_lt ht.1, ht.2.trans_le hy.2⟩ ht'
+  exact le_antisymm (le_of_not_gt (forbid hq hp (hfq.trans hfp.symm)))
+    (le_of_not_gt (forbid hp hq (hfp.trans hfq.symm)))
+
+/-!
+Example. Bound the magnitude of sine by the magnitude of its argument.
+
+Proof. For positive x, the mean value theorem between zero and x writes
+sin x as x times the cosine of an intermediate angle. The absolute value
+of that cosine is at most one. For negative x apply the same bound to
+its opposite and use oddness. At zero both sides vanish.
+-/
+
+theorem sineSize (x : ℝ) : |Real.sin x| ≤ |x| :=
+  Real.abs_sin_le_abs
+
+/-!
+Exercise. Must a continuous function attain the mean of its endpoint
+values? What about a weighted mean with nonnegative weights of positive
+sum? Find a failure if one weight can be negative.
+
+Hint. Bound the numerator between the smaller and larger endpoint
+values multiplied by the sum of the weights.
+
+Solution. Multiplying the two endpoint bounds by their nonnegative
+weights and adding preserves both inequalities. Divide by the positive
+sum. The weighted mean therefore lies between the two endpoint values
+in either order, so the intermediate value theorem applies. Equal unit
+weights yield the ordinary mean. For the negative-weight test take
+x² + 1 at zero and one with weights two and minus one. The weighted
+mean vanishes even though the function is always positive.
+-/
+
+theorem weightedAttainment {a b c d : ℝ} {f : ℝ → ℝ}
+    (hf : ContinuousOn f (Set.uIcc a b)) (hc : 0 ≤ c) (hd : 0 ≤ d)
+    (hp : 0 < c + d) :
+    ∃ t ∈ Set.uIcc a b, f t = (c * f a + d * f b) / (c + d) := by
+  apply intermediate_value_uIcc hf
+  change min (f a) (f b) ≤ _ ∧ _ ≤ max (f a) (f b)
+  constructor
+  · rw [le_div_iff₀ hp]
+    nlinarith [mul_le_mul_of_nonneg_left (min_le_left (f a) (f b)) hc,
+      mul_le_mul_of_nonneg_left (min_le_right (f a) (f b)) hd]
+  · rw [div_le_iff₀ hp]
+    nlinarith [mul_le_mul_of_nonneg_left (le_max_left (f a) (f b)) hc,
+      mul_le_mul_of_nonneg_left (le_max_right (f a) (f b)) hd]
+
+theorem averageAttainment {a b : ℝ} {f : ℝ → ℝ}
+    (hf : ContinuousOn f (Set.uIcc a b)) :
+    ∃ t ∈ Set.uIcc a b, f t = (f a + f b) / 2 := by
+  simpa only [one_mul, one_add_one_eq_two] using
+    weightedAttainment hf (c := 1) (d := 1) zero_le_one zero_le_one (by norm_num)
+
+theorem signedAverageFailure :
+    let f := fun x : ℝ ↦ x ^ 2 + 1
+    Continuous f ∧ (∀ x, 0 < f x) ∧ (2 * f 0 - f 1) / (2 - 1) = 0 := by
+  refine ⟨(continuous_id.pow 2).add continuous_const, ?_, ?_⟩
+  · intro x
+    exact add_pos_of_nonneg_of_pos (sq_nonneg x) zero_lt_one
+  · norm_num
+
+/-!
+Exercise. For a continuous function on a closed interval, prove that a
+nonzero value at p keeps its sign near p. If the value at p is zero,
+make the magnitude of the nearby values less than any prescribed
+positive bound. Include points p at either endpoint.
+
+Hint. In the first case choose half the magnitude at p as output
+tolerance. In the second use the requested bound itself.
+
+Solution. Restrict attention to input points still in the interval.
+Continuity provides a positive input radius. In the nonzero case the
+change in value has magnitude below half the original magnitude, so
+a positive value remains positive and a negative one remains negative.
+In the zero case distance from the original value is the magnitude
+itself. Halving the input radius allows the closed neighborhood test.
+-/
+
+theorem nearbySign {a b p : ℝ} {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc a b))
+    (hp : p ∈ Set.Icc a b) (hn : f p ≠ 0) :
+    ∃ δ > 0, ∀ x ∈ Set.Icc a b, |x - p| ≤ δ →
+      (0 < f p ∧ 0 < f x) ∨ (f p < 0 ∧ f x < 0) := by
+  obtain ⟨r, hr, h⟩ := Metric.continuousOn_iff.mp hf p hp (|f p| / 2)
+    (half_pos (abs_pos.mpr hn))
+  refine ⟨r / 2, half_pos hr, ?_⟩
+  intro x hx hxp
+  have hclose := h x hx (by rw [Real.dist_eq]; linarith)
+  rw [Real.dist_eq, abs_lt] at hclose
+  rcases hn.lt_or_gt with hneg | hpos
+  · rw [abs_of_neg hneg] at hclose
+    exact Or.inr ⟨hneg, by linarith⟩
+  · rw [abs_of_pos hpos] at hclose
+    exact Or.inl ⟨hpos, by linarith⟩
+
+theorem nearbyZero {a b p k : ℝ} {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc a b))
+    (hp : p ∈ Set.Icc a b) (hz : f p = 0) (hk : 0 < k) :
+    ∃ δ > 0, ∀ x ∈ Set.Icc a b, |x - p| ≤ δ → |f x| < k := by
+  obtain ⟨r, hr, h⟩ := Metric.continuousOn_iff.mp hf p hp k hk
+  refine ⟨r / 2, half_pos hr, ?_⟩
+  intro x hx hxp
+  have hclose := h x hx (by rw [Real.dist_eq]; linarith)
+  simpa only [Real.dist_eq, hz, sub_zero] using hclose
+
+/-!
+Workshop. Find the largest intervals of approximations with relative
+error strictly below one thousandth for targets 150, 900, 1500 and 90.
+
+Hint. Use both implications of the relative error test in Chapter 1.
+
+Solution. The half-widths are 0.15, 0.9, 1.5 and 0.09 respectively.
+Subtracting and adding gives the open intervals from 149.85 to 150.15,
+from 899.1 to 900.9, from 1498.5 to 1501.5 and from 89.91 to 90.09.
+At either endpoint the error equals the forbidden threshold. The reverse
+implication excludes every point beyond an endpoint as well.
+
+Scope. All decimal endpoints are represented as exact fractions. The
+strict comparisons are part of the specifications.
+-/
+
+theorem relative_error_150 (q : ℝ) :
+    relativeError 150 q < 1 / 1000 ↔ 14985 / 100 < q ∧ q < 15015 / 100 := by
+  rw [relative_error_interval (by norm_num : (0 : ℝ) < 150)]
+  norm_num
+
+theorem relative_error_900 (q : ℝ) :
+    relativeError 900 q < 1 / 1000 ↔ 8991 / 10 < q ∧ q < 9009 / 10 := by
+  rw [relative_error_interval (by norm_num : (0 : ℝ) < 900)]
+  norm_num
+
+theorem relative_error_1500 (q : ℝ) :
+    relativeError 1500 q < 1 / 1000 ↔ 14985 / 10 < q ∧ q < 15015 / 10 := by
+  rw [relative_error_interval (by norm_num : (0 : ℝ) < 1500)]
+  norm_num
+
+theorem relative_error_90 (q : ℝ) :
+    relativeError 90 q < 1 / 1000 ↔ 8991 / 100 < q ∧ q < 9009 / 100 := by
+  rw [relative_error_interval (by norm_num : (0 : ℝ) < 90)]
+  norm_num
+
+/-!
+## 8. Polynomial algorithms and cancellation
+
+A coefficient list starts with the constant term. Nested evaluation
+peels off the first coefficient, evaluates the remaining list and
+multiplies that value by x before adding the first coefficient. The
+empty list denotes zero. A second evaluator uses explicit powers,
+starting at a supplied natural exponent called the offset.
+-/
+
+def horner {R : Type*} [Semiring R] (x : R) : List R → R
+  | [] => 0
+  | a :: as => a + x * horner x as
+
+def powerSum {R : Type*} [Semiring R] (x : R) (offset : ℕ) : List R → R
+  | [] => 0
+  | a :: as => x ^ offset * a + powerSum x (offset + 1) as
+
+/-!
+Exercise. Prove that the nested algorithm evaluates the intended
+polynomial, for every list of coefficients.
+
+Hint. Strengthen the identity to allow an arbitrary starting power.
+
+Solution. For the empty list both evaluators give zero. Suppose the
+first coefficient is a and the offset is m. The direct evaluator
+contributes the mth power of x times a, followed by the tail evaluated
+with offset m + 1. By induction the tail is the next power of x times
+its nested value. Factoring out the mth power leaves exactly the nested
+recursion. At offset zero this factor is one. Multiplying powers on the
+left keeps the argument valid even in a noncommutative semiring.
+-/
+
+theorem horner_correct {R : Type*} [Semiring R] (x : R) (as : List R) (offset : ℕ) :
+    powerSum x offset as = x ^ offset * horner x as := by
+  induction as generalizing offset with
+  | nil => simp [powerSum, horner]
+  | cons a as ih =>
+    simp only [powerSum, horner, ih, mul_add, pow_succ, mul_assoc]
+
+theorem nestedEvaluation {R : Type*} [Semiring R] (x : R) (as : List R) :
+    horner x as = powerSum x 0 as := by
+  rw [horner_correct, pow_zero, one_mul]
+
+/-!
+Example. At x equal to two, the coefficients 3, −4, 0, 5 give 35.
+
+Proof. Read the coefficients backwards. Start with five. Multiplying
+by two and adding zero gives ten. Repeat with minus four to obtain
+sixteen, and finally with three to obtain thirty-five.
+-/
+
+theorem cubicHornerExample : horner (2 : ℤ) [3, -4, 0, 5] = 35 := by
+  norm_num [horner]
+
+/-!
+Exercise. Compute the product of the differences between x and each
+node in a list. Stop immediately if a factor vanishes. Prove this
+early return cannot change the result.
+
+Hint. Split on equality with the first node, then use induction.
+
+Solution. The product of no factors is one. A matching first node
+makes the entire product zero. In the other branch keep its difference
+and multiply by the recursively computed tail product. The induction
+hypothesis identifies this tail with the full tail product.
+-/
+
+def nodalProduct {K : Type*} [Field K] [DecidableEq K] (x : K) : List K → K
+  | [] => 1
+  | a :: tail => if x = a then 0 else (x - a) * nodalProduct x tail
+
+theorem nodalProductCorrect {K : Type*} [Field K] [DecidableEq K]
+    (x : K) (nodes : List K) :
+    nodalProduct x nodes = (nodes.map (x - ·)).prod := by
+  induction nodes with
+  | nil => simp [nodalProduct]
+  | cons a tail ih =>
+    by_cases h : x = a
+    · simp [nodalProduct, h]
+    · simp [nodalProduct, h, ih]
+
+/-!
+The quadratic equation illustrates why equivalent formulas can have
+different numerical behavior. Write D for b² − 4ac and q(x) for
+ax² + bx + c. A tiny difference between two nearly equal computed
+values can be inaccurate even when each value is accurate. We will
+construct one root using addition of quantities of the same sign,
+and recover its companion by division.
+-/
+
+noncomputable def discriminant (a b c : ℝ) : ℝ := b ^ 2 - 4 * a * c
+
+noncomputable def quadValue (a b c x : ℝ) : ℝ := a * x ^ 2 + b * x + c
+
+/-!
+Lemma. When the leading coefficient vanishes, a nonzero b gives the
+unique root −c/b. If b vanishes too, every x solves the equation when
+c is zero, and no x solves it otherwise.
+
+Proof. With a equal to zero the equation is bx = −c. Divide by the
+nonzero coefficient in the first case. With both coefficients zero,
+the equation reduces to c = 0 independently of x.
+-/
+
+theorem linearBranch (b c x : ℝ) (hb : b ≠ 0) :
+    quadValue 0 b c x = 0 ↔ x = -c / b := by
+  rw [eq_div_iff hb]
+  unfold quadValue
+  constructor <;> intro h <;> linarith
+
+theorem constantBranch (c x : ℝ) : quadValue 0 0 c x = 0 ↔ c = 0 := by
+  simp [quadValue]
+
+/-!
+Lemma. The square of 2ax + b equals D plus 4a times q(x).
+
+Proof. Expanding the square gives 4a²x² + 4abx + b². On the other
+side the term 4ac cancels its negative in D, leaving the same terms.
+For nonzero a, testing a root is thus equivalent to checking that
+this square equals D.
+-/
+
+theorem completeQuadraticSquare (a b c x : ℝ) :
+    (2 * a * x + b) ^ 2 = discriminant a b c + 4 * a * quadValue a b c x := by
+  unfold discriminant quadValue
+  ring
+
+theorem quadraticRootTest {a : ℝ} (ha : a ≠ 0) (b c x : ℝ) :
+    quadValue a b c x = 0 ↔ (2 * a * x + b) ^ 2 = discriminant a b c := by
+  rw [completeQuadraticSquare]
+  constructor
+  · intro h
+    rw [h, mul_zero, add_zero]
+  · intro h
+    exact (mul_eq_zero.mp (show 4*a*quadValue a b c x = 0 by linarith)).resolve_left
+      (mul_ne_zero (by norm_num) ha)
+
+/-!
+Theorem. For nonzero a and zero D the sole root is −b/(2a).
+
+Proof. The square in the root test vanishes only when its base does.
+Solving 2ax + b = 0 gives the unique value. In fact the completed
+square shows the root has multiplicity two.
+-/
+
+theorem doubleRootBranch {a b c : ℝ} (ha : a ≠ 0)
+    (hd : discriminant a b c = 0) (x : ℝ) :
+    quadValue a b c x = 0 ↔ x = -b / (2 * a) := by
+  rw [quadraticRootTest ha, hd, sq_eq_zero_iff, eq_div_iff (mul_ne_zero (by norm_num) ha)]
+  constructor <;> intro h <;> linarith
+
+/-!
+Theorem. For nonzero a and negative D there are no real roots. The
+complex roots have real part −b/(2a) and imaginary parts obtained
+by dividing either sign of the square root of −D by 2a.
+
+Proof. A real square cannot be negative. For a complex input u + iv,
+equating real and imaginary parts to zero gives the two equations
+a(u² − v²) + bu + c = 0 and v(2au + b) = 0. If v vanished the first
+would give a real root, already excluded. Thus 2au + b vanishes.
+The real equation then reduces to (2av)² = −D. Taking both square
+roots gives the stated values. Conversely each choice satisfies
+both equations by substitution.
+-/
+
+theorem negativeDiscriminant {a b c : ℝ} (ha : a ≠ 0)
+    (hd : discriminant a b c < 0) (x : ℝ) :
+    quadValue a b c x ≠ 0 := by
+  intro h
+  exact hd.not_ge (((quadraticRootTest ha b c x).mp h) ▸ sq_nonneg (2 * a * x + b))
+
+theorem conjugateBranches {a b c : ℝ} (ha : a ≠ 0)
+    (hd : discriminant a b c < 0) (u v : ℝ) :
+    (a * (u ^ 2 - v ^ 2) + b * u + c = 0 ∧ v * (2 * a * u + b) = 0) ↔
+    u = -b / (2 * a) ∧ (v = Real.sqrt (-discriminant a b c) / (2 * a) ∨
+      v = -Real.sqrt (-discriminant a b c) / (2 * a)) := by
+  have hn : 2 * a ≠ 0 := mul_ne_zero (by norm_num) ha
+  have hs := Real.sq_sqrt (neg_nonneg.mpr hd.le)
+  rw [eq_div_iff hn, eq_div_iff hn, eq_div_iff hn]
+  constructor
+  · rintro ⟨hr, hi⟩
+    have hv : v ≠ 0 := by
+      intro hz
+      apply negativeDiscriminant ha hd u
+      simpa [hz, quadValue] using hr
+    have hu := (mul_eq_zero.mp hi).resolve_left hv
+    refine ⟨by linarith, ?_⟩
+    apply sq_eq_sq_iff_eq_or_eq_neg.mp
+    rw [hs]
+    unfold discriminant
+    linear_combination (2 * a * u + b) * hu - 4 * a * hr
+  · rintro ⟨hu, hv⟩
+    have he := sq_eq_sq_iff_eq_or_eq_neg.mpr hv
+    rw [hs] at he
+    have hu' : 2 * a * u + b = 0 := by linarith
+    refine ⟨?_, by rw [hu', mul_zero]⟩
+    refine (mul_eq_zero.mp (show 4 * a * (a * (u ^ 2 - v ^ 2) + b * u + c) = 0 from ?_)).resolve_left
+      (mul_ne_zero (by norm_num) ha)
+    unfold discriminant at he
+    linear_combination (2 * a * u + b) * hu' - he
+
+/-!
+Workshop. For positive D, avoid subtracting nearly equal magnitudes.
+Prove that the two reported numbers exhaust the real roots.
+
+Hint. Give the square root the same sign as b, taking the positive
+sign when b vanishes. Call the signed value s and put d = b + s.
+
+Solution. This choice makes d strictly positive when b is nonnegative
+and strictly negative otherwise. The root test factors into the two
+possibilities 2ax + b = s and 2ax + b = −s. The second gives −d/(2a).
+For the first multiply s − b by d. The resulting difference of squares
+is D − b² = −4ac, so the first root is −2c/d. In the negative-b case
+writing the positive quantity −d as the denominator reverses the signs
+of both numerators. No cancellation of close magnitudes is needed in d.
+
+Scope. The complex branch uses pairs of real coordinates. The formulas
+are verified in exact arithmetic. Their motivation concerns cancellation,
+but no rounding model is assumed.
+-/
+
+noncomputable def signedRadical (b D : ℝ) : ℝ :=
+  if 0 ≤ b then Real.sqrt D else -Real.sqrt D
+
+theorem stableDenominator {b D : ℝ} (h : 0 < D) :
+    signedRadical b D ^ 2 = D ∧ b + signedRadical b D ≠ 0 := by
+  have hp := Real.sqrt_pos.mpr h
+  unfold signedRadical
+  split
+  · exact ⟨Real.sq_sqrt h.le, by linarith⟩
+  · rw [neg_sq]
+    exact ⟨Real.sq_sqrt h.le, by linarith⟩
+
+theorem stableQuadratic {a b c : ℝ} (ha : a ≠ 0) (hd : 0 < discriminant a b c)
+    (x : ℝ) :
+    let d := b + signedRadical b (discriminant a b c)
+    quadValue a b c x = 0 ↔ x = -2 * c / d ∨ x = -d / (2 * a) := by
+  let s := signedRadical b (discriminant a b c)
+  obtain ⟨hs, hn⟩ := stableDenominator (b := b) hd
+  change s ^ 2 = discriminant a b c at hs
+  change b + s ≠ 0 at hn
+  change quadValue a b c x = 0 ↔ x = -2 * c / (b + s) ∨ x = -(b + s) / (2 * a)
+  have he : (s - b) * (b + s) = -4 * a * c := by
+    unfold discriminant at hs
+    nlinarith
+  rw [quadraticRootTest ha, ← hs, sq_eq_sq_iff_eq_or_eq_neg, eq_div_iff hn,
+    eq_div_iff (mul_ne_zero (by norm_num) ha)]
+  apply or_congr
+  · constructor
+    · intro h
+      apply mul_left_cancel₀ (show 2 * a ≠ 0 from mul_ne_zero (by norm_num) ha)
+      linear_combination (b + s) * h + he
+    · intro h
+      apply mul_right_cancel₀ hn
+      linear_combination 2 * a * h - he
+  · constructor <;> intro h <;> linarith
+
+/-!
+## 9. Comparing root algorithms with exact fractions
+
+For a positive integer exponent d, locate a positive dth root of N
+in a unit interval starting at the natural number a. After n decisions
+the width is 1/2ⁿ. Store only the numerator k of the left endpoint
+over denominator 2ⁿ. The next midpoint has numerator 2k + 1 over
+twice the old denominator. Comparing integer powers avoids a rounded
+decision near a root.
+-/
+
+def leftCell (d N a : ℕ) : ℕ → ℕ
+  | 0 => a
+  | n + 1 =>
+    let k := leftCell d N a n
+    let m := 2 * k + 1
+    if m ^ d ≤ N * (2 ^ (n + 1)) ^ d then m else 2 * k
+
+/-!
+Lemma. Each new numerator is either twice the old one or its successor.
+When the target power lies between the powers of the old endpoints,
+the corresponding scaled comparison remains true after the decision.
+
+Proof. Doubling a numerator multiplies its dth power by 2ᵈ. The new
+target is multiplied by precisely the same factor. If the midpoint
+power is small enough, it supplies the new lower bound and doubling
+the old right numerator gives the upper bound. Otherwise keep the
+doubled lower numerator and use the midpoint for the new upper bound.
+Induction starts with denominator one.
+-/
+
+theorem adjacentCell (d N a n : ℕ) :
+    leftCell d N a (n + 1) = 2 * leftCell d N a n ∨
+    leftCell d N a (n + 1) = 2 * leftCell d N a n + 1 := by
+  rw [leftCell]
+  split <;> simp
+
+theorem integerBracket (d N a : ℕ) (hl : a ^ d ≤ N) (hr : N ≤ (a + 1) ^ d) (n : ℕ) :
+    leftCell d N a n ^ d ≤ N * (2 ^ n) ^ d ∧
+      N * (2 ^ n) ^ d ≤ (leftCell d N a n + 1) ^ d := by
+  induction n with
+  | zero => simpa [leftCell] using And.intro hl hr
+  | succ n ih =>
+    let k := leftCell d N a n
+    have hl' : (2 * k) ^ d ≤ N * (2 ^ (n + 1)) ^ d := by
+      rw [mul_pow, pow_succ' 2 n, mul_pow]
+      exact (Nat.mul_le_mul_left (2 ^ d) ih.1).trans_eq (by ring)
+    have hr' : N * (2 ^ (n + 1)) ^ d ≤ (2 * k + 1 + 1) ^ d := by
+      rw [show 2 * k + 1 + 1 = 2 * (k + 1) by ring, mul_pow, pow_succ' 2 n, mul_pow]
+      exact (show N * (2 ^ d * (2 ^ n) ^ d) = 2 ^ d * (N * (2 ^ n) ^ d) by ring).trans_le
+        (Nat.mul_le_mul_left (2 ^ d) ih.2)
+    rw [leftCell]
+    split
+    · exact ⟨by assumption, hr'⟩
+    · exact ⟨hl', le_of_not_ge (by assumption)⟩
+
+/-!
+Exercise. Starting between one and two, compute the fourteenth
+midpoint for the square root of three and justify four decimal places.
+
+Hint. The first midpoint uses zero previous decisions.
+
+Solution. After thirteen choices the left numerator is 14188.
+The next midpoint is 28377/16384. Squaring the two endpoints
+28377/16384 and 28378/16384 brackets three. Both endpoints lie
+within one ten-thousandth of 1.7320. The midpoint rounds to
+1.7320. To check the exact root separately, the squares of 1.73205
+and 1.73215 lie on opposite sides of three. Thus the exact root
+rounds to 1.7321, just above the cutoff.
+-/
+
+theorem squareRootCell : 2 * leftCell 2 3 1 13 + 1 = 28377 ∧
+    (28377 : ℕ) ^ 2 ≤ 3 * 16384 ^ 2 ∧ 3 * 16384 ^ 2 ≤ (28378 : ℕ) ^ 2 ∧
+    (173195 : ℕ) * 16384 < 28377 * 100000 ∧
+    (28377 : ℕ) * 100000 < 173205 * 16384 := by
+  decide
+
+theorem squareRootRounding :
+    173205 / 100000 < Real.sqrt 3 ∧ Real.sqrt 3 < 173215 / 100000 := by
+  have he := Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)
+  have hn := Real.sqrt_nonneg 3
+  constructor
+  · by_contra! hle
+    have h := pow_le_pow_left₀ hn hle 2
+    rw [he] at h
+    norm_num at h
+  · by_contra! hle
+    have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 173215 / 100000) hle 2
+    rw [he] at h
+    norm_num at h
+
+/-!
+Exercise. Repeat with the cube root of 25, starting between two and
+three. Report the fourteenth midpoint and justify five decimal places
+for the root.
+
+Hint. Compare cubes rather than evaluating a fractional power.
+
+Solution. Cubing is continuous and takes the values eight and
+twenty-seven at the endpoints. Hence a root exists between them. For
+two such roots the difference of cubes factors as their difference
+times the sum of their squares and product. This last sum is positive,
+so they coincide. The left numerator after thirteen choices is 23953.
+The midpoint is 47907/16384. The next larger numerator brackets the cube
+root with it. For the more precise rounding, cubing 2.924015 and
+2.924025 places 25 strictly between the results. Since cubing is
+strictly increasing, the exact root rounds to 2.92402. The fourteenth
+midpoint itself rounds to 2.92401. This distinction matters at the
+last digit.
+-/
+
+theorem cubeRootCell : 2 * leftCell 3 25 2 13 + 1 = 47907 ∧
+    (47907 : ℕ) ^ 3 ≤ 25 * 16384 ^ 3 ∧ 25 * 16384 ^ 3 ≤ (47908 : ℕ) ^ 3 ∧
+    (2924005 : ℕ) * 16384 < 47907 * 1000000 ∧
+    (47907 : ℕ) * 1000000 < 2924015 * 16384 := by
+  decide
+
+theorem cubeRootWitness : ∃! x : ℝ, x ∈ Set.Icc (2 : ℝ) 3 ∧ x ^ 3 = 25 := by
+  have hc : Continuous (fun x : ℝ ↦ x ^ 3) := continuous_id.pow 3
+  obtain ⟨x, hx, he⟩ := intermediate_value_Icc (show (2 : ℝ) ≤ 3 by norm_num)
+    hc.continuousOn (show (25 : ℝ) ∈ Set.Icc (2 ^ 3) (3 ^ 3) by norm_num [Set.mem_Icc])
+  change x ^ 3 = 25 at he
+  refine ⟨x, ⟨hx, he⟩, ?_⟩
+  rintro y ⟨hy, h⟩
+  have hx' : 0 < x := by linarith [hx.1]
+  have hy' : 0 < y := by linarith [hy.1]
+  have hp : 0 < y ^ 2 + x * y + x ^ 2 := by positivity
+  have hd : (y - x) * (y ^ 2 + x * y + x ^ 2) = 0 := by
+    linear_combination h - he
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hd).resolve_right hp.ne')
+
+theorem cubeRootRounding {x : ℝ} (hx : 0 ≤ x) (h : x ^ 3 = 25) :
+    2924015 / 1000000 < x ∧ x < 2924025 / 1000000 := by
+  constructor
+  · by_contra! hle
+    have he := pow_le_pow_left₀ hx hle 3
+    rw [h] at he
+    norm_num at he
+  · by_contra! hle
+    have he := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2924025 / 1000000) hle 3
+    rw [h] at he
+    norm_num at he
+
+/-!
+Example. Suppose the absolute root error at step n is 1/n and the
+magnitude of the residual is its tenth power. A residual tolerance
+of one thousandth can give a misleading stopping signal.
+
+Proof. For integral n at least two the residual is at most 1/1024,
+already below the tolerance. The error itself is below one thousandth
+exactly when n exceeds one thousand. Positivity permits cross
+multiplication without changing the order.
+-/
+
+theorem flatResidualTest {n : ℕ} (hn : 2 ≤ n) :
+    (1 / (n : ℝ)) ^ 10 < 1 / 1000 ∧
+      (1 / (n : ℝ) < 1 / 1000 ↔ 1000 < n) := by
+  have h : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hp : (0 : ℝ) < n := by linarith
+  constructor
+  · have hh : 1 / (n : ℝ) ≤ 1 / 2 := by rw [div_le_div_iff₀ hp (by norm_num)]; linarith
+    exact (pow_le_pow_left₀ (by positivity) hh 10).trans_lt (by norm_num)
+  · rw [div_lt_div_iff₀ hp (by norm_num), one_mul, one_mul]
+    norm_cast
+
+/-!
+A fixed point is an input returned unchanged. Rewriting an equation
+as a fixed-point problem can introduce sign restrictions or a pole.
+The following four rearrangements all concern x⁴ + 2x² − x − 3 = 0.
+
+Exercise. Check the three nonnegative radical rearrangements below
+and the rational rearrangement with nonzero denominator. Determine
+why the side conditions are needed.
+
+Hint. Squaring an equality is reversible for two nonnegative numbers.
+For the rational expression cancel only after excluding its pole.
+
+Solution. For a nonnegative argument and proposed nonnegative output,
+the square-root test is equivalent to equality of the argument with
+the square of the output. Apply it twice for the fourth root. For the
+second formula multiply the resulting square relation by two. For
+the third multiply by x² + 2, which is positive. Each gives the same
+quartic. For the final formula distribute x across the denominator
+and subtract the numerator. The difference is the quartic itself.
+A negative x cannot equal a real principal square root, and a zero
+denominator would invalidate the last multiplication as an equivalence.
+-/
+
+theorem fourthRootForm {x : ℝ} (hx : 0 ≤ x) (ha : 0 ≤ 3 + x - 2 * x ^ 2) :
+    Real.sqrt (Real.sqrt (3 + x - 2 * x ^ 2)) = x ↔ x ^ 4 + 2 * x ^ 2 - x - 3 = 0 := by
+  rw [Real.sqrt_eq_iff_mul_self_eq (Real.sqrt_nonneg _) hx,
+    Real.sqrt_eq_iff_mul_self_eq ha (mul_self_nonneg x)]
+  constructor <;> intro h <;> linarith
+
+theorem secondRootForm {x : ℝ} (hx : 0 ≤ x) (ha : 0 ≤ (x + 3 - x ^ 4) / 2) :
+    Real.sqrt ((x + 3 - x ^ 4) / 2) = x ↔ x ^ 4 + 2 * x ^ 2 - x - 3 = 0 := by
+  rw [Real.sqrt_eq_iff_mul_self_eq ha hx]
+  constructor <;> intro h <;> linarith
+
+theorem ratioRootForm {x : ℝ} (hx : 0 ≤ x) :
+    Real.sqrt ((x + 3) / (x ^ 2 + 2)) = x ↔ x ^ 4 + 2 * x ^ 2 - x - 3 = 0 := by
+  have hp : 0 < x ^ 2 + 2 := by positivity
+  rw [Real.sqrt_eq_iff_mul_self_eq (by positivity) hx, div_eq_iff hp.ne']
+  constructor <;> intro h <;> linarith
+
+theorem quartic_fixed_point {x : ℝ} (h : 4 * x ^ 3 + 4 * x - 1 ≠ 0) :
+    (3 * x ^ 4 + 2 * x ^ 2 + 3) / (4 * x ^ 3 + 4 * x - 1) = x ↔
+      x ^ 4 + 2 * x ^ 2 - x - 3 = 0 := by
+  rw [div_eq_iff h]
+  constructor <;> intro he <;> nlinarith only [he]
+
+/-!
+Lemma. Starting from a given initial state, repeatedly apply a map
+g. If p is fixed and one application reduces the distance to p by
+a factor at most k, with k nonnegative, the nth distance is bounded
+by k to the nth power times the initial distance.
+
+Proof. At step zero the bound is equality. For the next step replace
+p by g(p) in the new distance. Apply the one-step hypothesis and
+multiply the induction hypothesis by the nonnegative k. Combine the
+two powers.
+-/
+
+def iterateFrom {T : Type*} (g : T → T) (initial : T) : ℕ → T
+  | 0 => initial
+  | n + 1 => g (iterateFrom g initial n)
+
+theorem fixed_point_geometric_error (g : ℝ → ℝ) (initial p k : ℝ)
+    (hk : 0 ≤ k) (hp : g p = p) (hcontract : ∀ x, |g x - g p| ≤ k * |x - p|)
+    (n : ℕ) :
+    |iterateFrom g initial n - p| ≤ k ^ n * |initial - p| := by
+  induction n with
+  | zero => simp [iterateFrom]
+  | succ n ih =>
+    calc
+      |iterateFrom g initial (n + 1) - p| ≤ k * |iterateFrom g initial n - p| := by
+        rw [iterateFrom]
+        simpa only [hp] using hcontract (iterateFrom g initial n)
+      _ ≤ k * (k ^ n * |initial - p|) := mul_le_mul_of_nonneg_left ih hk
+      _ = k ^ (n + 1) * |initial - p| := by rw [pow_succ]; ring
+
+/-!
+Workshop. Starting at one, iterate the average of x and 3/x four
+times. Determine the exact fourth iterate and its five-place rounding.
+
+Hint. Keep the reciprocal as a fraction at every step.
+
+Solution. The first three results are 2, 7/4 and 97/56. Substituting
+the third fraction gives 18817/10864. Comparing this with 1.732045
+and 1.732055 gives the rounding 1.73205. The square of the fraction
+exceeds three by exactly the reciprocal of 10864 squared.
+
+Scope. The last statement concerns a prescribed finite iteration.
+The geometric estimate requires its own bound on g. No uniform
+contraction on the whole real line is assumed for this example.
+-/
+
+theorem square_root_three_fourth_iterate :
+    iterateFrom (fun x : ℝ => (x + 3 / x) / 2) 1 4 = 18817 / 10864 := by
+  norm_num [iterateFrom]
+
+theorem averageIterations :
+    let a := iterateFrom (fun x : ℝ ↦ (x + 3 / x) / 2) 1
+    a 1 = 2 ∧ a 2 = 7 / 4 ∧ a 3 = 97 / 56 ∧
+    1732045 / 1000000 < a 4 ∧ a 4 < 1732055 / 1000000 ∧
+    a 4 ^ 2 - 3 = 1 / 10864 ^ 2 := by
+  norm_num [iterateFrom]
 
 end MathBooks.Numerical

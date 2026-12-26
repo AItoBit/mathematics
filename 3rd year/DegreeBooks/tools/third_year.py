@@ -14,8 +14,16 @@ VOLUMES = {
     "Fourier": (2, "Fourier Analysis"),
     "Numerical": (2, "Numerical Analysis"),
     "Operations": (2, "Operations Research"),
+    "Inference": (2, "Statistical Inference"),
 }
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
+
+
+def dependencies():
+    return sorted({name for module in VOLUMES
+                   for name in re.findall(r"^import (Mathlib[\w.]*)",
+                                          (ROOT / "MathBooks" / (module + ".lean")).read_text(
+                                              encoding="utf-8"), re.M)})
 
 
 def inventory():
@@ -35,9 +43,16 @@ def inventory():
             names = re.findall(r"^(?:theorem|lemma)\s+([^\s(:{]+)", code, re.M)
             if not names:
                 raise ValueError(f"Check declaration names in {module} {number}")
+            activities = re.split(r"^(?:Exercise|Workshop)\. ", content, flags=re.M)[1:]
+            if not activities:
+                raise ValueError(f"No worked practice in {module} {number}")
+            for activity in activities:
+                if not re.search(r"^Hint\. .*?^Solution\. .*?^-/\s*.*?^(?:theorem|lemma) ",
+                                 activity, re.M | re.S):
+                    raise ValueError(f"Missing hint, solution or Lean proof in {module} {number}")
             chapters.append({"heading": heading, "names": names})
         code = re.sub(r"--.*", "", re.sub(r"/-.*?-/", "", text, flags=re.S))
-        if re.search(r"\b(sorry|admit|sorryAx|axiom|unsafe|native_decide|example)\b", code):
+        if re.search(r"\b(sorry|admit|sorryAx|axiom|unsafe|native_decide|example|opaque)\b", code):
             raise ValueError(f"Unverified or anonymous result in {module}")
         if not chapters or len(re.findall(r"\b(?:theorem|lemma)\b", code)) != sum(
                 len(c["names"]) for c in chapters):

@@ -1,0 +1,11 @@
+name = "year-four"
+defaultTargets = ["YearFour"]
+
+[[require]]
+name = "math-books"
+git = "https://github.com/AItoBit/math-books"
+rev = "76268f404892643f3cfdb9737ffb6bccee4f56de"
+
+[[lean_lib]]
+name = "YearFour"
+leanOptions = {doc.verso = true}

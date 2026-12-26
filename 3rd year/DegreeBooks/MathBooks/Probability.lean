@@ -16,6 +16,17 @@ import Mathlib.Probability.ConditionalExpectation
 import Mathlib.Probability.Process.FiniteDimensionalLaws
 import Mathlib.Probability.Process.Indistinguishable
 
+import Mathlib.Data.Set.SymmDiff
+import Mathlib.MeasureTheory.Measure.Count
+import Mathlib.MeasureTheory.Function.Egorov
+import Mathlib.MeasureTheory.Function.FactorsThrough
+import Mathlib.MeasureTheory.Constructions.Polish.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
+
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+
 namespace MathBooks.Probability
 
 open Filter Function MeasureTheory MeasurableSpace ProbabilityTheory Set
@@ -32,7 +43,9 @@ probabilities and end by finding exactly where countability enters these questio
 Reading routes. For risk bounds, read Chapters 1 to 4. For inference from
 observations, follow Chapters 1, 2, 3 and 6. For convergence and sample paths,
 start with the first three chapters, then take Chapters 5 and 7. Each workshop
-gives a problem to attempt before reading the hint and solution.
+gives a problem to attempt before reading the hint and solution. Chapters 8 to 12
+examine event generation, infinite mass and limits of observations. Chapters 13
+and 14 develop integration estimates and applications to sums and distributions.
 
 Prerequisites. We use sets, functions, sequences, real limits and basic topology.
 The Borel sets of a metric space form the smallest σ-algebra containing the open sets.
@@ -478,7 +491,7 @@ Proof. For a rectangle indicator both orders multiply the same two masses.
 First restrict to finite boxes from increasing finite-mass covers. Within
 each box the sets with measurable section masses satisfying both identities
 form a Dynkin system by subtraction and monotone convergence for disjoint
-unions. The rectangle argument of Chapter 2 extends the identities to every
+unions. The π-system argument of Chapter 2 extends the identities to every
 measurable set. Increase the boxes to the whole space. Add indicator identities
 for simple functions and pass to increasing simple approximations.
 -/
@@ -806,7 +819,8 @@ theorem cdf_continuous_iff_atom_free (μ : ProbabilityMeasure ℝ) (x : ℝ) :
   exact ⟨fun h ↦ h.ge, fun h ↦ le_antisymm hbelow h⟩
 
 /-!
-Exercise. Prove convergence of the cumulative probabilities at every
+Exercise. Suppose the probability laws νₙ converge weakly to μ.
+Prove convergence of the cumulative probabilities at every
 continuity point of the limiting distribution function.
 
 Hint. Locate the boundary of the half-line.
@@ -1033,7 +1047,7 @@ for the first observer.
 theorem tower {m₁ m₂ : MeasurableSpace Ω} (hle : m₁ ≤ m₂) (hm₂ : m₂ ≤ mΩ)
     {X : Ω → ℝ} (hX : Integrable X P) :
     P[P[X | m₂] | m₁] =ᵐ[P] P[X | m₁] := by
-  letI : MeasurableSpace Ω := mΩ
+  let : MeasurableSpace Ω := mΩ
   refine cond_exp_unique (mΩ := mΩ) (hle.trans hm₂) hX
     integrable_condExp stronglyMeasurable_condExp ?_
   intro A hA
@@ -1054,7 +1068,7 @@ recovers the unconditional probability.
 
 theorem recover_probability (hm : m ≤ mΩ) {A : Set Ω} (hA : MeasurableSet[mΩ] A) :
     (∫ x, P[A.indicator (1 : Ω → ℝ) | m] x ∂P) = P.real A := by
-  letI : MeasurableSpace Ω := mΩ
+  let : MeasurableSpace Ω := mΩ
   rw [integral_condExp hm, integral_indicator_one hA]
 
 end Information
@@ -1242,5 +1256,1079 @@ theorem continuous_modifications_indistinguishable [TopologicalSpace T] {D : Set
   exact hall (hd t)
 
 end Paths
+
+/-!
+## 8. Event algebra and countable evidence
+
+An event can also be studied as a yes-or-no measurement. Its indicator at
+a point is one for membership and zero otherwise. The symmetric difference
+of two events consists of points belonging to exactly one. Where these
+events disagree, their indicators differ by one in absolute value.
+
+Scope. The pointwise calculations hold on an arbitrary type, before any
+choice of measure. Only the last part needs a σ-algebra. A countable
+family in this chapter may be finite or empty.
+
+Exercise. Express the indicators of a union, intersection, complement and
+symmetric difference using just the two indicator values.
+
+Hint. For a fixed outcome write the possible pairs of values in four rows.
+
+Solution. For pairs (0,0), (0,1), (1,0), (1,1) the union column reads
+0,1,1,1, precisely the maximum. The intersection column reads 0,0,0,1,
+the minimum. Complementation exchanges zero and one and so subtracts the
+value from one. The disagreement column reads 0,1,1,0, the absolute
+difference. These calculations are valid even if some rows never occur.
+-/
+
+section EventLogic
+
+open scoped symmDiff
+
+variable {Ω : Type*}
+
+noncomputable def flag (A : Set Ω) (ω : Ω) : ℝ :=
+  A.indicator (fun _ ↦ 1) ω
+
+theorem flag_union (A B : Set Ω) (ω : Ω) :
+    flag (A ∪ B) ω = max (flag A ω) (flag B ω) := by
+  by_cases ha : ω ∈ A <;> by_cases hb : ω ∈ B <;> simp [flag, Set.indicator, ha, hb]
+
+theorem flag_inter (A B : Set Ω) (ω : Ω) :
+    flag (A ∩ B) ω = min (flag A ω) (flag B ω) := by
+  by_cases ha : ω ∈ A <;> by_cases hb : ω ∈ B <;> simp [flag, Set.indicator, ha, hb]
+
+theorem flag_compl (A : Set Ω) (ω : Ω) :
+    flag Aᶜ ω = 1 - flag A ω := by
+  by_cases ha : ω ∈ A <;> simp [flag, Set.indicator, ha]
+
+theorem flag_disagreement (A B : Set Ω) (ω : Ω) :
+    flag (A ∆ B) ω = |flag A ω - flag B ω| := by
+  by_cases ha : ω ∈ A <;> by_cases hb : ω ∈ B <;>
+    simp [flag, Set.indicator, Set.mem_symmDiff, ha, hb]
+
+/-!
+Lemma. Inclusion A ⊆ B holds exactly when the first indicator is everywhere
+at most the second.
+
+Proof. The forbidden pair of values is (1,0). Inclusion excludes it. In
+the reverse direction, any point of A outside B would realize that pair.
+-/
+
+theorem flag_order (A B : Set Ω) : A ⊆ B ↔ ∀ ω, flag A ω ≤ flag B ω := by
+  constructor
+  · intro h ω
+    by_cases ha : ω ∈ A
+    · simp [flag, Set.indicator, ha, h ha]
+    · by_cases hb : ω ∈ B <;> simp [flag, Set.indicator, ha, hb]
+  · intro h ω ha
+    by_contra hb
+    exact one_pos.not_ge (show (1 : ℝ) ≤ 0 by simpa [flag, Set.indicator, ha, hb] using h ω)
+
+/-!
+Theorem. Taking the minimum with a fixed number distributes over a maximum.
+Consequently intersection distributes over union. Union distributes over
+intersection as well.
+
+Proof. When y ≤ z the larger of the two minima is the minimum involving z.
+When z ≤ y exchange the roles. Apply this equality to indicator values.
+Equal indicators imply equal sets by the inclusion criterion in both
+directions. Complement the first set identity and use De Morgan's laws
+to obtain its dual.
+-/
+
+theorem clip_max (x y z : ℝ) :
+    min x (max y z) = max (min x y) (min x z) := by
+  rcases le_total y z with h | h
+  · rw [max_eq_right h, max_eq_right (inf_le_inf_left x h)]
+  · rw [max_eq_left h, max_eq_left (inf_le_inf_left x h)]
+
+theorem inter_distributes (A B C : Set Ω) :
+    A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C) := by
+  have he (ω : Ω) : flag (A ∩ (B ∪ C)) ω = flag ((A ∩ B) ∪ (A ∩ C)) ω := by
+    rw [flag_inter, flag_union, clip_max, flag_union, flag_inter, flag_inter]
+  exact Set.Subset.antisymm ((flag_order _ _).mpr fun ω ↦ (he ω).le)
+    ((flag_order _ _).mpr fun ω ↦ (he ω).ge)
+
+theorem union_distributes (A B C : Set Ω) :
+    A ∪ (B ∩ C) = (A ∪ B) ∩ (A ∪ C) :=
+  union_inter_distrib_left A B C
+
+/-!
+Example. If two sensors A and C disagree, at least one of them disagrees
+with a third sensor B.
+
+Proof. At the outcome in question, B agrees with at most one of the opposite
+values. Hence the disagreement event is contained in the union of the two
+comparison events.
+-/
+
+theorem disagreement_triangle (A B C : Set Ω) :
+    A ∆ C ⊆ (A ∆ B) ∪ (B ∆ C) :=
+  symmDiff_triangle A B C
+
+/-!
+Lemma. The complement of a countable union is the intersection of the
+complements. The complement of a countable intersection is their union.
+
+Proof. An outcome outside the union belongs to none of the events,
+so it belongs to all the complements. The converse follows by reversing the test. Failing the universal
+condition means there exists an index witnessing nonmembership.
+-/
+
+theorem countable_complements (A : ℕ → Set Ω) :
+    (⋃ n, A n)ᶜ = (⋂ n, (A n)ᶜ) ∧ (⋂ n, A n)ᶜ = ⋃ n, (A n)ᶜ :=
+  ⟨compl_iUnion A, compl_iInter A⟩
+
+/-!
+Workshop. Suppose an event A belongs to the σ-algebra generated by a
+possibly uncountable collection C. Show that some countable subcollection
+of C already generates a σ-algebra containing A.
+
+Hint. Track the number of generators needed as a set is constructed.
+
+Solution. A generator uses its singleton family. The empty event needs none.
+Taking complements keeps the same family. For a countable union, choose one
+witnessing family for each event and unite them. This union of families is
+countable and each constituent event is measurable in the larger generated
+σ-algebra by monotonicity. These are precisely the generation rules.
+-/
+
+theorem countable_witness {C : Set (Set Ω)} {A : Set Ω}
+    (h : MeasurableSet[generateFrom C] A) :
+    ∃ D ⊆ C, D.Countable ∧ MeasurableSet[generateFrom D] A := by
+  refine generateFrom_induction C (fun A _ ↦
+    ∃ D ⊆ C, D.Countable ∧ MeasurableSet[generateFrom D] A) ?_ ?_ ?_ ?_ A h
+  · intro B hB _
+    exact ⟨{B}, singleton_subset_iff.mpr hB, countable_singleton B,
+      measurableSet_generateFrom (mem_singleton B)⟩
+  · exact ⟨∅, empty_subset _, countable_empty, measurableSet_empty _⟩
+  · rintro B _ ⟨D, hs, hc, hm⟩
+    exact ⟨D, hs, hc, hm.compl⟩
+  · intro B _ ih
+    choose D hs hc hm using ih
+    exact ⟨⋃ n, D n, iUnion_subset hs, countable_iUnion hc,
+      MeasurableSet.iUnion fun n ↦ generateFrom_mono (subset_iUnion D n) _ (hm n)⟩
+
+end EventLogic
+
+/-!
+## 9. Removing the finite mass assumption
+
+On an infinite space one can measure a local region accurately even when
+the whole space has infinite mass. The trace on S records only what can be
+seen within S. A σ-finite measure has a countable cover by measurable
+regions of finite mass.
+
+Scope. All measures below are defined on σ-algebras. Countability of
+positive disjoint pieces also holds for an s-finite measure, which by
+definition is a countable sum of finite measures. Every σ-finite measure
+has such a representation by restriction to a disjointified cover.
+
+Theorem. Traces of measurable sets form a σ-algebra on S. If C generates
+the original σ-algebra, the traces of C generate the trace σ-algebra.
+
+Proof. Pull back by the inclusion of S. This gives exactly the traces,
+including the whole of S, and preserves complements and countable unions.
+For the generation equality, the pullbacks of the generators belong to
+the trace. Conversely the original sets whose pullbacks belong to the
+σ-algebra generated by the smaller tests form a σ-algebra containing C.
+-/
+
+section LocalMeasures
+
+open scoped Function
+
+variable {Ω : Type*}
+
+theorem trace_events (m : MeasurableSpace Ω) (S : Set Ω) (B : Set S) :
+    MeasurableSet[m.comap (Subtype.val : S → Ω)] B ↔
+      ∃ A : Set Ω, MeasurableSet[m] A ∧ (Subtype.val : S → Ω) ⁻¹' A = B :=
+  Iff.rfl
+
+theorem trace_of_generated_sigma_algebra (C : Set (Set Ω)) (S : Set Ω) :
+    (generateFrom C).comap (Subtype.val : S → Ω) =
+      generateFrom (preimage (Subtype.val : S → Ω) '' C) :=
+  comap_generateFrom
+
+variable [MeasurableSpace Ω] {μ ν : Measure Ω}
+
+/-!
+Lemma. For an increasing sequence, mass tends to the mass of its union.
+For a decreasing sequence of events, the corresponding intersection
+formula holds as soon as one term has finite mass.
+
+Proof. In the increasing measurable case sum the disjoint increments.
+For arbitrary sets choose measurable envelopes of equal outer mass and
+replace each envelope by its intersection with all later ones. This
+preserves the mass of each original set and makes the envelopes increasing.
+Squeeze the outer mass of the union between the supremum of the individual
+masses and the mass of the union of envelopes. For decreasing events discard
+terms before the finite one. Inside it, subtract the increasing differences
+from its finite mass.
+-/
+
+theorem continuity_from_below {A : ℕ → Set Ω} (hA : Monotone A) :
+    Tendsto (fun n ↦ μ (A n)) atTop (𝓝 (μ (⋃ n, A n))) :=
+  tendsto_measure_iUnion_atTop hA
+
+theorem one_finite_term {A : ℕ → Set Ω} (hm : ∀ n, MeasurableSet (A n))
+    (hA : Antitone A) (hf : ∃ n, μ (A n) < ∞) :
+    Tendsto (fun n ↦ μ (A n)) atTop (𝓝 (μ (⋂ n, A n))) :=
+  tendsto_measure_iInter_atTop (fun n ↦ (hm n).nullMeasurableSet) hA
+    (hf.imp fun _ h ↦ h.ne)
+
+/-!
+Exercise. Construct a decreasing sequence of infinite-mass events with
+empty intersection. Explain why this defeats continuity from above.
+
+Hint. Use counting measure on the natural numbers and keep moving the
+first permitted index.
+
+Solution. The nth tail contains all natural numbers at least n. Raising n
+shrinks it, and every tail is unbounded, hence infinite. For any proposed
+common element k, the tail starting at k + 1 excludes k. All masses are
+infinite while the intersection has mass zero.
+-/
+
+theorem counting_tails :
+    Antitone (fun n : ℕ ↦ Ici n) ∧ (⋂ n : ℕ, Ici n) = ∅ ∧
+      ∀ n : ℕ, Measure.count (Ici n) = ∞ := by
+  refine ⟨fun _ _ h ↦ Ici_subset_Ici.mpr h, ?_, ?_⟩
+  · exact eq_empty_iff_forall_notMem.mpr fun k hk ↦
+      (Nat.not_succ_le_self k) (mem_iInter.mp hk (k + 1))
+  · intro n
+    apply Measure.count_apply_infinite
+    exact Set.infinite_iff_exists_gt.mpr fun k ↦
+      ⟨max n (k + 1), mem_Ici.mpr (le_max_left n (k + 1)),
+        lt_of_lt_of_le (Nat.lt_succ_self k) (le_max_right n (k + 1))⟩
+
+/-!
+Theorem. In an s-finite space a disjoint measurable family has at most
+countably many positive-mass members.
+
+Proof. For one finite component and any positive integer k only finitely
+many disjoint members can have component mass at least 1/k. Otherwise
+finite subfamilies would exceed the total component mass. Union these
+finite lists over all k and all components. Every member of positive mass
+appears, since a sum of zero components vanishes.
+-/
+
+theorem countable_positive_disjoint_sets [SFinite μ] {ι : Type*}
+    {A : ι → Set Ω} (hm : ∀ i, MeasurableSet (A i)) (hd : Pairwise (Disjoint on A)) :
+    Set.Countable { i | 0 < μ (A i) } :=
+  Measure.countable_meas_pos_of_disjoint_iUnion hm hd
+
+/-!
+Theorem. Let C be a generating π-system covering the whole space by
+countably many members. If two measures agree on C and each member of
+the chosen cover has finite mass, the measures agree everywhere.
+
+Proof. Restrict both measures to a single cover member B. Their finite
+totals agree, and testing any generator now tests its intersection with B.
+That intersection lies in C or is empty. Adjoin the whole space as one
+extra test and apply the finite uniqueness theorem. Thus the restrictions
+agree on all events. Partition the cover by removing earlier members and
+sum the resulting equal masses to recover the original measures.
+-/
+
+theorem agreement_on_generating_pi_system {C : Set (Set Ω)} {B : ℕ → Set Ω}
+    (hgen : ‹MeasurableSpace Ω› = generateFrom C) (hC : IsPiSystem C)
+    (hcover : ⋃ n, B n = univ) (hB : ∀ n, B n ∈ C)
+    (hfinite : ∀ n, μ (B n) < ∞) (heq : ∀ A ∈ C, μ A = ν A) : μ = ν :=
+  Measure.ext_of_generateFrom_of_iUnion C B hgen hC hcover hB (fun n ↦ (hfinite n).ne) heq
+
+/-!
+Example. For a finite measure every member of the chosen countable cover
+automatically has finite mass, so the extra local tests of finiteness disappear.
+
+Proof. Bound each mass by the total mass. Apply the preceding theorem, which
+also forces the other measure to be finite.
+-/
+
+theorem finite_measure_agreement_on_generators [IsFiniteMeasure μ]
+    {C : Set (Set Ω)} {B : ℕ → Set Ω}
+    (hgen : ‹MeasurableSpace Ω› = generateFrom C) (hC : IsPiSystem C)
+    (hcover : ⋃ n, B n = univ) (hB : ∀ n, B n ∈ C)
+    (heq : ∀ A ∈ C, μ A = ν A) : μ = ν :=
+  agreement_on_generating_pi_system hgen hC hcover hB (fun _ ↦ measure_lt_top _ _) heq
+
+/-!
+Workshop. Enlarge a measure space so that every subset of a null set is
+measurable while keeping all original measurements unchanged.
+
+Hint. Include all sets differing from a measurable event by a null set.
+
+Solution. Complements preserve this property, and countable unions do too
+because the union of the exceptional sets remains null. Keep the original
+outer mass. For disjoint new events their measurable representatives overlap
+only on null sets. Removing earlier representatives therefore leaves their
+masses unchanged and permits countable additivity. Every old event represents
+itself and every null set is represented by the empty set. This constructs
+the completed measure.
+-/
+
+theorem complete_extension (μ : Measure Ω) :
+    μ.completion.IsComplete ∧ (∀ A : Set Ω, MeasurableSet A → NullMeasurableSet A μ) ∧
+      ∀ A : Set Ω, μ.completion A = μ A :=
+  ⟨inferInstance, fun _ h ↦ h.nullMeasurableSet, μ.completion_apply⟩
+
+end LocalMeasures
+
+/-!
+## 10. Building measurable observations
+
+A sensor can report one coordinate, an entire vector or a classification
+chosen according to a measurable condition. We want a test that survives
+these operations. Given a mapping T, the pullback of a σ-algebra consists of
+the inverse images of its events. The map construction in the opposite
+direction selects all target sets having measurable inverse image.
+
+Scope. Both constructions work without assuming that T is onto or one-to-one.
+For real-valued functions the output σ-algebra is Borel. A product uses
+the σ-algebra generated by all the coordinate observations.
+
+Exercise. Let a countable family of measurable regions cover Ω, allowing
+overlap. Prove that a reading is measurable exactly when its restriction
+to each region is measurable for the trace σ-algebra.
+
+Hint. Recover an inverse image by uniting its pieces in the regions.
+
+Solution. Restriction composes with the measurable inclusion. Conversely
+fix a target event. In each region the inverse image is the trace of an
+ambient event. Its image under inclusion is the intersection of this event
+with the region, hence measurable. The countable union of those images
+is exactly the required inverse image by the cover condition.
+-/
+
+section Sensors
+
+variable {Ω E : Type*}
+
+theorem measurable_by_pieces [MeasurableSpace Ω] [MeasurableSpace E]
+    (T : Ω → E) (A : ℕ → Set Ω) (hA : ∀ n, MeasurableSet (A n))
+    (cover : ⋃ n, A n = univ) :
+    Measurable T ↔ ∀ n, Measurable (fun x : A n ↦ T x) := by
+  refine ⟨fun h _ ↦ h.comp measurable_subtype_coe, ?_⟩
+  intro h B hB
+  have he : T ⁻¹' B = ⋃ n, (Subtype.val : A n → Ω) ''
+      ((fun x : A n ↦ T x) ⁻¹' B) := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨n, hn⟩ := mem_iUnion.mp (show x ∈ ⋃ n, A n by rw [cover]; exact mem_univ _)
+      exact mem_iUnion.mpr ⟨n, ⟨x, hn⟩, hx, rfl⟩
+    · intro hx
+      obtain ⟨n, y, hy, rfl⟩ := mem_iUnion.mp hx
+      exact hy
+  rw [he]
+  exact MeasurableSet.iUnion fun n ↦ (hA n).subtype_image (h n hB)
+
+/-!
+Workshop. Characterize measurability by containment in either direction.
+Identify the information supplied by a vector of simple observations.
+Show that pulling back a generated σ-algebra commutes with generation,
+and recover the trace rule.
+
+Hint. For the vector, test individual coordinates. To handle generation,
+compare the two candidate σ-algebras by inclusion.
+
+Solution. Pullbacks commute with complements and countable unions. Thus
+both the collection of pullbacks and the collection of target events with
+measurable pullback are σ-algebras. Containment in either formulation
+says exactly that every target event has measurable pullback. A vector
+generates the least σ-algebra containing the pullbacks of all coordinate
+tests, since these tests generate the product. This applies in particular
+to simple variables. For a generating family C every pulled-back generator
+belongs to the pullback σ-algebra. Conversely the target sets whose
+pullbacks are measurable for the pulled-back generators form a σ-algebra
+containing C. Taking T to be the inclusion of S recovers Chapter 9's trace
+identity, even if S is not itself measurable.
+-/
+
+theorem admissible_observation (m : MeasurableSpace Ω) (n : MeasurableSpace E)
+    (T : Ω → E) :
+    (Measurable[m, n] T ↔ n.comap T ≤ m) ∧ (Measurable[m, n] T ↔ n ≤ m.map T) :=
+  ⟨measurable_iff_comap_le, measurable_iff_le_map⟩
+
+theorem vector_information {ι : Type*} (X : ι → Ω → ℝ) :
+    (inferInstance : MeasurableSpace (ι → ℝ)).comap (fun ω i ↦ X i ω) =
+      ⨆ i, (inferInstance : MeasurableSpace ℝ).comap (X i) := by
+  simp only [MeasurableSpace.pi, MeasurableSpace.comap_iSup, MeasurableSpace.comap_comp, Function.comp_def]
+
+theorem pullback_tests (T : Ω → E) (C : Set (Set E)) :
+    (generateFrom C).comap T = generateFrom (preimage T '' C) :=
+  comap_generateFrom
+
+/-!
+Theorem. A real statistic Y is measurable for the information generated by
+T if and only if it can be written as g composed with T for a measurable g.
+
+Proof. For each rational q choose a measurable target set Bq whose inverse
+image is the event Y < q. At each target point take the infimum of all q
+whose sets contain it, allowing both infinite endpoints. This is measurable
+because each strict lower ray can be tested using a countable union of the
+sets Bq. Replace infinite values by zero to obtain g. At a point Tω the
+selected rationals are precisely those above Yω, so g recovers Y exactly.
+Conversely T is measurable for the pullback by definition. Compose with g.
+-/
+
+theorem recover_from_observation [m : MeasurableSpace E] (T : Ω → E) (Y : Ω → ℝ) :
+    Measurable[m.comap T] Y ↔ ∃ g : E → ℝ, Measurable g ∧ Y = g ∘ T := by
+  constructor
+  · exact fun h ↦ h.exists_eq_measurable_comp
+  · rintro ⟨g, hg, rfl⟩
+    exact hg.comp (comap_measurable T)
+
+/-!
+Example. A continuous map between finite-dimensional real coordinate spaces is
+measurable. More generally, a vector of real measurements is measurable
+exactly when each coordinate is measurable. Consequently applying any Borel
+real function to a finite vector of measurable readings is measurable.
+
+Proof. For a continuous map pull back open sets to open sets, then generate
+all the Borel tests. For a vector pull back individual coordinate tests.
+These generate the product, and conversely every coordinate projection is
+measurable. Compose the resulting vector with the prescribed real function.
+-/
+
+variable [MeasurableSpace Ω]
+
+theorem continuous_euclidean_measurable {ι κ : Type*} [Fintype ι] [Fintype κ]
+    {f : (ι → ℝ) → (κ → ℝ)} (hf : Continuous f) : Measurable f :=
+  hf.measurable
+
+theorem measurable_coordinates {ι : Type*} {f : Ω → ι → ℝ} :
+    Measurable f ↔ ∀ i, Measurable (fun ω ↦ f ω i) :=
+  measurable_pi_iff
+
+theorem process_vector {ι : Type*} (X : ι → Ω → ℝ) (h : ∀ i, Measurable (X i))
+    {g : (ι → ℝ) → ℝ} (hg : Measurable g) :
+    Measurable (fun ω ↦ g (fun i ↦ X i ω)) :=
+  hg.comp (measurable_pi_iff.mpr h)
+
+/-!
+Exercise. Show that u + v < x holds precisely when u and v have strictly
+larger rational approximants r and s with r + s < x. Prove measurability
+of a sum directly using this test.
+
+Hint. Choose the first approximant below x − v and then use the remaining gap.
+
+Solution. Density of the rationals gives r between u and x − v. Now v lies
+below x − r, so choose s in that interval. Conversely add the two strict
+inequalities. For functions u and v each strict sublevel set of the sum
+is therefore the union over admissible rational pairs of intersections
+of measurable strict sublevel sets. This countable union is measurable.
+-/
+
+theorem rational_margin (u v x : ℝ) :
+    u + v < x ↔ ∃ r s : ℚ, u < r ∧ v < s ∧ (r : ℝ) + s < x := by
+  constructor
+  · intro h
+    obtain ⟨r, hr, hrv⟩ := exists_rat_btwn (show u < x - v by linarith)
+    obtain ⟨s, hs, hsr⟩ := exists_rat_btwn (show v < x - r by linarith)
+    exact ⟨r, s, hr, hs, by linarith⟩
+  · rintro ⟨r, s, hr, hs, h⟩
+    linarith
+
+theorem measurable_sum_by_rationals {u v : Ω → ℝ} (hu : Measurable u) (hv : Measurable v) :
+    Measurable (fun ω ↦ u ω + v ω) := by
+  apply measurable_of_Iio
+  intro x
+  have he : (fun ω ↦ u ω + v ω) ⁻¹' Iio x =
+      ⋃ r : ℚ, ⋃ s : ℚ, ⋃ (_ : (r : ℝ) + s < x), (u ⁻¹' Iio (r : ℝ)) ∩ (v ⁻¹' Iio (s : ℝ)) := by
+    ext ω
+    simp only [mem_preimage, mem_Iio, mem_iUnion, mem_inter_iff]
+    rw [rational_margin (u ω) (v ω) x]
+    exact exists_congr fun _ ↦ exists_congr fun _ ↦
+      ⟨fun h ↦ ⟨h.2.2, h.1, h.2.1⟩, fun h ↦ ⟨h.2.1, h.2.2, h.1⟩⟩
+  rw [he]
+  exact MeasurableSet.iUnion fun _ ↦ MeasurableSet.iUnion fun _ ↦
+    MeasurableSet.iUnion fun _ ↦ (hu measurableSet_Iio).inter (hv measurableSet_Iio)
+
+/-!
+Exercise. Which σ-algebras on the real line make every continuous real
+function measurable into the Borel line? Also prove that every upper
+semicontinuous real function on the line is Borel measurable.
+
+Hint. Among continuous functions is the identity. Upper semicontinuity
+means that near x the function stays below any strict upper bound at x.
+
+Solution. Every σ-algebra containing the Borel sets works by pulling back
+open sets and generating. Conversely pulling back by the identity recovers
+every Borel set. For the last assertion, each strict sublevel set of an
+upper semicontinuous function is open by the neighborhood condition.
+The strict lower rays generate the Borel sets, proving measurability.
+-/
+
+theorem continuous_test (m : MeasurableSpace ℝ) :
+    borel ℝ ≤ m ↔ ∀ f : ℝ → ℝ, Continuous f → Measurable[m, borel ℝ] f := by
+  constructor
+  · intro h f hf
+    exact hf.borel_measurable.mono h le_rfl
+  · intro h
+    exact fun _ hA ↦ h id continuous_id hA
+
+theorem upper_semi_measurable {f : ℝ → ℝ} (hf : UpperSemicontinuous f) :
+    Measurable f :=
+  hf.measurable
+
+end Sensors
+
+/-!
+## 11. Measuring the set where a limit exists
+
+Suppose a measuring instrument provides a sequence of finer readings.
+One event of interest is convergence to a prescribed target. Another is
+convergence to some value, which can vary from outcome to outcome.
+
+Scope. Extended real values include both infinities. For the final uniform
+estimate and the simple-function construction we restrict to finite real
+values. All pointwise assertions below concern every indicated outcome.
+
+Lemma. Countable suprema and infima of measurable extended real readings
+are measurable. Their upper and lower limits are measurable as well.
+
+Proof. The set where a supremum exceeds a threshold is the union of the
+corresponding exceedance sets. For infima use strict lower sets. Apply these
+operations twice, first on each tail and then over the countable set of
+starting indices. Taking the infimum of the tail suprema gives the upper
+limit, and the supremum of tail infima gives the lower limit.
+-/
+
+section ObservedLimits
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+theorem measurable_extended_real_sup {f : ℕ → Ω → EReal} (hf : ∀ n, Measurable (f n)) :
+    Measurable (fun ω ↦ ⨆ n, f n ω) :=
+  Measurable.iSup hf
+
+theorem measurable_extended_real_inf {f : ℕ → Ω → EReal} (hf : ∀ n, Measurable (f n)) :
+    Measurable (fun ω ↦ ⨅ n, f n ω) :=
+  Measurable.iInf hf
+
+theorem measurable_extended_real_limsup {f : ℕ → Ω → EReal} (hf : ∀ n, Measurable (f n)) :
+    Measurable (fun ω ↦ limsup (fun n ↦ f n ω) atTop) :=
+  Measurable.limsup hf
+
+theorem measurable_extended_real_liminf {f : ℕ → Ω → EReal} (hf : ∀ n, Measurable (f n)) :
+    Measurable (fun ω ↦ liminf (fun n ↦ f n ω) atTop) :=
+  Measurable.liminf hf
+
+/-!
+Theorem. A pointwise limit of measurable extended real functions is
+measurable. The convergence event and the event of convergence to a
+specified measurable target are both measurable.
+
+Proof. A limit where it exists is the upper limit. Thus a limit defined
+everywhere is measurable. For convergence somewhere, the lower and upper
+limits must be equal, and conversely their equality squeezes the terms
+between the eventual lower and upper bounds. Their equality is measurable
+by testing whether a rational strictly separates them. For a given target
+also intersect with the event where the upper limit equals that target.
+-/
+
+theorem measurable_pointwise_limit {f : ℕ → Ω → EReal} {g : Ω → EReal}
+    (hf : ∀ n, Measurable (f n)) (hg : ∀ ω, Tendsto (fun n ↦ f n ω) atTop (𝓝 (g ω))) :
+    Measurable g :=
+  measurable_of_tendsto_metrizable hf (tendsto_pi_nhds.mpr hg)
+
+theorem measurable_convergence_locus {f : ℕ → Ω → EReal} (hf : ∀ n, Measurable (f n)) :
+    MeasurableSet {ω | ∃ a, Tendsto (fun n ↦ f n ω) atTop (𝓝 a)} :=
+  measurableSet_exists_tendsto hf
+
+theorem measurable_target_locus {f : ℕ → Ω → EReal} {g : Ω → EReal}
+    (hf : ∀ n, Measurable (f n)) (hg : Measurable g) :
+    MeasurableSet {ω | Tendsto (fun n ↦ f n ω) atTop (𝓝 (g ω))} :=
+  measurableSet_tendsto_fun hf hg
+
+/-!
+Example. Approximate a measurable real signal by measurable functions of
+finite range. Require monotone increase from zero on its nonnegative part
+and monotone decrease from zero on its nonpositive part.
+
+Proof. Approximate the positive part and the negative magnitude separately
+by increasing nonnegative simple functions. For example truncate at n and
+round down to the nearest multiple of 2⁻ⁿ. Every value is finite and each
+zero input stays zero. Subtract the approximations. At a positive input
+only the increasing term remains. At a negative input only the subtracted
+term remains. At zero both vanish. Taking limits recovers the signal.
+-/
+
+theorem signed_monotone_simple_approximation {f : Ω → ℝ} (hf : Measurable f) :
+    ∃ s : ℕ → SimpleFunc Ω ℝ,
+      (∀ ω, Tendsto (fun n ↦ s n ω) atTop (𝓝 (f ω))) ∧
+      (∀ ω, 0 ≤ f ω → Monotone (fun n ↦ s n ω) ∧ ∀ n, 0 ≤ s n ω) ∧
+      (∀ ω, f ω ≤ 0 → Antitone (fun n ↦ s n ω) ∧ ∀ n, s n ω ≤ 0) := by
+  let positive := fun ω ↦ ENNReal.ofReal (f ω)
+  let negative := fun ω ↦ ENNReal.ofReal (-f ω)
+  let make := fun (g : Ω → ℝ≥0∞) (n : ℕ) ↦ (SimpleFunc.eapprox g n).map ENNReal.toReal
+  have hlim {g : Ω → ℝ≥0∞} (hg : Measurable g) (ω : Ω) (hfin : g ω ≠ ∞) :
+      Tendsto (fun n ↦ make g n ω) atTop (𝓝 (g ω).toReal) := by
+    simpa only [make, SimpleFunc.coe_map, Function.comp_def] using
+      (ENNReal.tendsto_toReal hfin).comp (SimpleFunc.tendsto_eapprox hg ω)
+  have hmono (g : Ω → ℝ≥0∞) (ω : Ω) : Monotone (fun n ↦ make g n ω) :=
+    fun m n hmn ↦ ENNReal.toReal_mono (SimpleFunc.eapprox_lt_top g n ω).ne
+      (SimpleFunc.monotone_eapprox g hmn ω)
+  have hzero {g : Ω → ℝ≥0∞} (hg : Measurable g) {ω : Ω} (hz : g ω = 0) (n : ℕ) :
+      make g n ω = 0 := by
+    have hle := le_iSup (fun k ↦ SimpleFunc.eapprox g k ω) n
+    rw [SimpleFunc.iSup_eapprox_apply hg, hz] at hle
+    change (SimpleFunc.eapprox g n ω).toReal = 0
+    rw [nonpos_iff_eq_zero.mp hle, ENNReal.toReal_zero]
+  have hpos : Measurable positive := hf.ennreal_ofReal
+  have hneg : Measurable negative := hf.neg.ennreal_ofReal
+  have hnn (g : Ω → ℝ≥0∞) (n : ℕ) (ω : Ω) : 0 ≤ make g n ω :=
+    ENNReal.toReal_nonneg
+  refine ⟨fun n ↦ make positive n - make negative n, ?_, ?_, ?_⟩
+  · intro ω
+    have heq : (positive ω).toReal - (negative ω).toReal = f ω := by
+      rcases le_total 0 (f ω) with h | h
+      · simp [positive, negative, ENNReal.toReal_ofReal h, ENNReal.ofReal_eq_zero.mpr (neg_nonpos.mpr h)]
+      · simp [positive, negative, ENNReal.toReal_ofReal (neg_nonneg.mpr h), ENNReal.ofReal_eq_zero.mpr h]
+    rw [← heq]
+    exact (hlim hpos ω ENNReal.ofReal_ne_top).sub (hlim hneg ω ENNReal.ofReal_ne_top)
+  · intro ω hω
+    have hz n := hzero hneg (ENNReal.ofReal_eq_zero.mpr (neg_nonpos.mpr hω)) n
+    refine ⟨fun m n hmn ↦ ?_, fun n ↦ ?_⟩
+    · simpa only [sub_apply, hz, sub_zero] using hmono positive ω hmn
+    · simpa only [sub_apply, hz, sub_zero] using hnn positive n ω
+  · intro ω hω
+    have hz n := hzero hpos (ENNReal.ofReal_eq_zero.mpr hω) n
+    refine ⟨fun m n hmn ↦ ?_, fun n ↦ ?_⟩
+    · simpa only [sub_apply, hz, zero_sub] using neg_le_neg (hmono negative ω hmn)
+    · simpa only [sub_apply, hz, zero_sub] using neg_nonpos.mpr (hnn negative n ω)
+
+/-!
+Workshop. Let measurable real functions converge at every point of a
+measurable set A of finite mass to a measurable function. For each positive
+tolerance ε remove a measurable subset of A of mass strictly below ε so
+that convergence on the remainder is uniform.
+
+Hint. Treat each desired accuracy separately and give it a summable
+portion of the exceptional mass.
+
+Solution. Choose a positive budget strictly below ε. For accuracy 1/(k + 1)
+consider the points of A where some term from index N onward misses that
+accuracy. The sets are measurable by countable unions and decrease to the
+empty set as N increases. By the one-finite-term lemma their masses tend
+to zero. Choose a cutoff for each k with cost at most the budget divided
+by 2 raised to k + 1. The union of the chosen bad sets costs at most the
+budget. Outside it, each accuracy has one cutoff valid at every point,
+which is uniform convergence.
+-/
+
+theorem uniform_after_removal {μ : Measure Ω} {A : Set Ω}
+    {f : ℕ → Ω → ℝ} {g : Ω → ℝ} {ε : ℝ≥0∞}
+    (hf : ∀ n, Measurable (f n)) (hg : Measurable g)
+    (hm : MeasurableSet A) (ha : μ A ≠ ∞)
+    (h : ∀ ω ∈ A, Tendsto (fun n ↦ f n ω) atTop (𝓝 (g ω))) (he : 0 < ε) :
+    ∃ B ⊆ A, MeasurableSet B ∧ μ B < ε ∧ TendstoUniformlyOn f g atTop (A \ B) := by
+  obtain ⟨δ, hd, he'⟩ := exists_between he
+  obtain ⟨B, hs, hb, hm', hu⟩ := tendstoUniformlyOn_of_ae_tendsto
+    (fun n ↦ (hf n).stronglyMeasurable) hg.stronglyMeasurable hm ha
+    (Eventually.of_forall h) hd
+  exact ⟨B, hs, hb, hm'.trans_lt he', hu⟩
+
+end ObservedLimits
+
+/-!
+## 12. Uniform accuracy and countable dependence
+
+Scope. This chapter tests the two countability arguments from Chapters 8
+and 11. Counting measure on the natural numbers gives each point mass one.
+We use its full σ-algebra, so every real function on the space is measurable.
+
+Exercise. Can we remove an arbitrarily small set to obtain uniform
+convergence in Chapter 11 when the original set has infinite mass?
+
+Hint. At stage n, make exactly one point carry an error of one. Move
+that point at the next stage.
+
+Solution. On all natural numbers take the indicator of the singleton
+containing n. Each fixed point sees zero at every later stage, so the
+sequence tends pointwise to zero. The whole space has infinite mass.
+Any exceptional set of mass below one must be empty, since each point
+already costs one unit. Uniform convergence would eventually force the
+error at every point below one. At the point n and stage n the error
+is exactly one, a contradiction.
+-/
+
+noncomputable def movingPulse (n k : ℕ) : ℝ := if k = n then 1 else 0
+
+theorem pulse_converges :
+    (∀ n, Measurable (movingPulse n)) ∧
+      ∀ k, Tendsto (fun n ↦ movingPulse n k) atTop (𝓝 0) := by
+  refine ⟨fun _ ↦ measurable_of_countable _, fun k ↦ ?_⟩
+  apply tendsto_const_nhds.congr'
+  filter_upwards [eventually_gt_atTop k] with n hn
+  simp [movingPulse, hn.ne]
+
+theorem pulse_defeats_uniformity :
+    Measure.count (univ : Set ℕ) = ∞ ∧
+      ∀ B : Set ℕ, Measure.count B < 1 →
+        ¬ TendstoUniformlyOn movingPulse (fun _ ↦ 0) atTop (univ \ B) := by
+  refine ⟨Measure.count_apply_infinite Set.infinite_univ, ?_⟩
+  intro B hB hu
+  obtain ⟨n, hn⟩ := (Metric.tendstoUniformlyOn_iff.mp hu 1 one_pos).exists
+  have hnB : n ∉ B := by
+    intro h
+    have hh := measure_mono (μ := Measure.count) (singleton_subset_iff.mpr h)
+    rw [Measure.count_singleton] at hh
+    exact hB.not_ge hh
+  have h := hn n ⟨mem_univ _, hnB⟩
+  simp [movingPulse] at h
+
+/-!
+Workshop. Suppose a real observation is measurable for the σ-algebra
+generated by a possibly uncountable class C. Show that a countable
+subclass already suffices for that observation.
+
+Hint. Test strict sublevel sets at rational thresholds and use the
+countable witness result of Chapter 8 on each event.
+
+Solution. For every rational q choose a countable subclass generating
+the event that the value is less than q. Their union is a countable
+subclass of C and generates every one of these events. A strict sublevel
+set at an arbitrary real threshold is the union of the rational ones
+below it, by density. These half-lines generate the Borel σ-algebra.
+The same subclass therefore works for every Borel test on the reading.
+-/
+
+theorem observable_countable_witness {Ω : Type*} {C : Set (Set Ω)} {f : Ω → ℝ}
+    (hf : Measurable[generateFrom C] f) :
+    ∃ D ⊆ C, D.Countable ∧ Measurable[generateFrom D] f := by
+  have h (q : ℚ) := countable_witness (hf (show MeasurableSet (Iio (q : ℝ)) from measurableSet_Iio))
+  choose D hs hc hm using h
+  refine ⟨⋃ q, D q, iUnion_subset hs, countable_iUnion hc, ?_⟩
+  change Measurable[generateFrom (⋃ q, D q), borel ℝ] f
+  rw [Real.borel_eq_generateFrom_Iio_rat, iUnion_singleton_eq_range]
+  let : MeasurableSpace Ω := generateFrom (⋃ q, D q)
+  apply measurable_generateFrom
+  rintro _ ⟨q, rfl⟩
+  exact generateFrom_mono (subset_iUnion D q) _ (hm q)
+
+/-!
+## 13. When can an integral detect a difference?
+
+Scope. Nonnegative functions may take the value infinity. The integral of
+a real or complex function is used with an integrability hypothesis, so
+the integral of its magnitude is finite. We allow sets of infinite mass.
+
+Example. For a nonnegative measurable function with finite range, compute
+the integral using exactly one summand for each distinct output.
+
+Proof. Partition the sample space by the sets on which the function has
+a given value. These sets are measurable, pairwise disjoint and cover the
+space. Each piece contributes its value times its measure by the definition
+of a simple integral. Combining equal values is legitimate by additivity,
+including on the zero level where zero times infinity gives zero.
+-/
+
+section Detection
+
+open scoped Function
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+
+theorem simple_integral (f : SimpleFunc Ω ℝ≥0∞) :
+    (∫⁻ x, f x ∂μ) = ∑ y ∈ f.range, y * μ (f ⁻¹' {y}) := by
+  rw [f.lintegral_eq_lintegral μ]
+  rfl
+
+/-!
+Theorem. A nonnegative measurable function integrates to zero exactly
+when it vanishes almost everywhere. Equivalently, its integral is positive
+exactly when its nonzero set has positive measure. A finite integral forces
+the value to be finite almost everywhere. Almost everywhere equality of
+two functions gives equality of their nonnegative integrals.
+
+Proof. By almost everywhere monotonicity, a function vanishing almost
+everywhere integrates to zero. Its nonzero set is the union over positive
+integers k of the events where its value exceeds 1/k. If the union has
+positive measure, some such event has positive measure and the integral
+is bounded below by its mass divided by k. On the infinite level, each
+integer bound k is a lower bound. Positive mass there would make the
+integral infinite. Finally almost everywhere equality supplies both
+orders and hence both integral inequalities.
+-/
+
+theorem nonnegative_integral_zero_iff {f : Ω → ℝ≥0∞} (hf : Measurable f) :
+    (∫⁻ x, f x ∂μ) = 0 ↔ f =ᵐ[μ] 0 :=
+  lintegral_eq_zero_iff hf
+
+theorem nonnegative_integral_positive_iff {f : Ω → ℝ≥0∞} (hf : Measurable f) :
+    (0 < ∫⁻ x, f x ∂μ) ↔ 0 < μ (Function.support f) :=
+  lintegral_pos_iff_support hf
+
+theorem finite_integral_finite_ae {f : Ω → ℝ≥0∞} (hf : Measurable f)
+    (hi : (∫⁻ x, f x ∂μ) < ∞) : ∀ᵐ x ∂μ, f x < ∞ :=
+  ae_lt_top hf hi.ne
+
+theorem nonnegative_integral_congr {f g : Ω → ℝ≥0∞} (h : f =ᵐ[μ] g) :
+    (∫⁻ x, f x ∂μ) = ∫⁻ x, g x ∂μ :=
+  lintegral_congr_ae h
+
+/-!
+Theorem. Almost everywhere order passes to the real integrals of
+integrable functions. Every real linear combination of such functions
+is integrable, so the linearity formula in Chapter 4 applies.
+
+Proof. The difference of the larger and smaller function is integrable
+and nonnegative almost everywhere. Its integral is nonnegative, giving
+the asserted order after subtraction. For the linear combination, its
+absolute value is bounded by the sum of the two absolute values weighted
+by the absolute coefficients. The bound has finite integral, which gives
+integrability of the combination.
+-/
+
+theorem integral_monotone {f g : Ω → ℝ} (hf : Integrable f μ) (hg : Integrable g μ)
+    (h : f ≤ᵐ[μ] g) : (∫ x, f x ∂μ) ≤ ∫ x, g x ∂μ :=
+  integral_mono_ae hf hg h
+
+theorem integrable_combination {f g : Ω → ℝ} (hf : Integrable f μ)
+    (hg : Integrable g μ) (a b : ℝ) :
+    Integrable (fun x ↦ a * f x + b * g x) μ :=
+  (hf.const_mul a).add (hg.const_mul b)
+
+/-!
+Exercise. Show that the error made by integrating a replacement g
+for f is at most the integral of the pointwise absolute error.
+
+Hint. Integrate both inequalities bounding a real number by its magnitude
+and the negative of its magnitude.
+
+Solution. Apply these inequalities to f − g, whose absolute value is
+integrable. Monotonicity puts the difference of the integrals between
+the negative integral of the absolute error and the positive one.
+This is exactly the desired absolute bound.
+-/
+
+theorem integrated_error {f g : Ω → ℝ} (hf : Integrable f μ) (hg : Integrable g μ) :
+    |(∫ x, f x ∂μ) - ∫ x, g x ∂μ| ≤ ∫ x, |f x - g x| ∂μ := by
+  rw [← integral_sub hf hg]
+  simpa only [Real.norm_eq_abs] using
+    (norm_integral_le_integral_norm (μ := μ) (fun x ↦ f x - g x))
+
+/-!
+Workshop. Given an integrable function and a positive tolerance, find
+a positive mass threshold guaranteeing that the integral of the magnitude
+over any smaller set stays below that tolerance.
+
+Hint. Split off a bounded approximation before choosing the threshold.
+
+Solution. The truncations of the magnitude at positive integer levels
+increase to the magnitude. By monotone convergence choose a level K
+at least one such that the integral of the discarded tail is below half
+the tolerance. On a set of mass below the tolerance divided by twice K
+the truncated part contributes less than the other half. The tail on a
+subset costs at most its integral on the whole space. The formal bound
+uses the extended nonnegative norm so that it applies directly on
+restricted measures.
+-/
+
+theorem small_sets_small_integrals {f : Ω → ℝ} (hf : Integrable f μ)
+    {ε : ℝ≥0∞} (he : 0 < ε) :
+    ∃ δ > 0, ∀ A, μ A < δ → (∫⁻ x in A, ‖f x‖ₑ ∂μ) < ε :=
+  exists_pos_setLIntegral_lt_of_measure_lt hf.hasFiniteIntegral.ne he.ne'
+
+end Detection
+
+/-!
+## 14. Sums, partitions and changing the space
+
+Scope. We first use counting measure on the natural numbers. The last
+three arguments use arbitrary measures and measurable transformations.
+A nonnegative sum may diverge to infinity. A signed sum here is absolutely
+convergent whenever it is identified with a finite integral.
+
+Example. Evaluate a nonnegative integral for counting measure. For a real
+sequence characterize integrability and give the value when integrable.
+
+Proof. Each singleton has mass one, so truncation to finitely many
+coordinates gives the sum of those coordinates. For nonnegative entries
+monotone convergence gives the full sum. Apply this to absolute values
+to see that integrability means absolute summability. Summing positive
+and negative parts separately and subtracting gives the signed formula.
+-/
+
+theorem counting_sum (f : ℕ → ℝ≥0∞) :
+    (∫⁻ n, f n ∂Measure.count) = ∑' n, f n :=
+  lintegral_count f
+
+theorem counting_integrability (f : ℕ → ℝ) :
+    Integrable f Measure.count ↔ Summable (fun n ↦ |f n|) := by
+  simp only [integrable_count_iff, Real.norm_eq_abs]
+
+theorem counting_signed_sum {f : ℕ → ℝ} (hf : Integrable f Measure.count) :
+    (∫ n, f n ∂Measure.count) = ∑' n, f n := by
+  simpa only [count_real_singleton, one_smul] using integral_countable hf
+
+/-!
+Exercise. For an array of nonnegative entries increasingly approaching
+a limit in each column, show that the supremum of the row sums equals
+the sum of the column limits.
+
+Hint. Write each infinite row sum as an integral.
+
+Solution. Regard the nth row as a measurable function of the column
+index. At each index its values are increasing, so the pointwise limit
+is the supremum over n. Integrate that supremum against counting measure.
+Monotone convergence moves the supremum outside the integral, giving the
+desired supremum of sums, including the case of infinite total.
+-/
+
+theorem increasing_rows (f : ℕ → ℕ → ℝ≥0∞)
+    (h : ∀ k, Monotone (fun n ↦ f n k)) :
+    (∑' k, ⨆ n, f n k) = ⨆ n, ∑' k, f n k := by
+  simpa only [lintegral_count] using
+    (monotone_convergence (μ := Measure.count) (f := f)
+      (fun _ ↦ measurable_of_countable _) (Eventually.of_forall h))
+
+/-!
+Workshop. Suppose instead that each real entry converges down its
+column and its absolute value is bounded by the corresponding entry
+of a single summable sequence. Prove convergence of the row sums to
+the sum of the column limits.
+
+Hint. Integrate the majorant with counting measure.
+
+Solution. The majorant is nonnegative by the bound applied to the first
+row. Thus its absolute series converges and it is integrable. The
+dominated convergence argument of Chapter 3 now gives integrability of
+all rows and of the limiting row, together with convergence of their
+integrals. Each integral is its absolutely convergent row sum.
+-/
+
+theorem dominated_rows {f : ℕ → ℕ → ℝ} {M g : ℕ → ℝ}
+    (hM : Summable M) (h : ∀ n k, |f n k| ≤ M k)
+    (hl : ∀ k, Tendsto (fun n ↦ f n k) atTop (𝓝 (g k))) :
+    Tendsto (fun n ↦ ∑' k, f n k) atTop (𝓝 (∑' k, g k)) := by
+  have hi : Integrable M Measure.count := by
+    apply (counting_integrability M).mpr
+    have hpos : ∀ k, 0 ≤ M k := fun k ↦ (abs_nonneg _).trans (h 0 k)
+    simpa only [abs_of_nonneg (hpos _)] using hM
+  obtain ⟨hr, hg, ht⟩ := dominated_convergence (f := f) (g := g)
+    (fun n ↦ (measurable_of_countable (f n)).aestronglyMeasurable) hi
+    (fun n ↦ Eventually.of_forall fun k ↦ by simpa only [Real.norm_eq_abs] using h n k)
+    (Eventually.of_forall hl)
+  simpa only [counting_signed_sum hg, counting_signed_sum (hr _)] using ht
+
+/-!
+Theorem. On a finite measure space a common constant bound suffices
+for almost everywhere convergence to pass through real integration.
+
+Proof. The constant function with that value has absolute integral equal
+to its magnitude times the mass of the space. This is finite. Apply
+dominated convergence with this integrable majorant.
+-/
+
+section Transport
+
+open scoped Function
+
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+
+theorem bounded_convergence [IsFiniteMeasure μ] {f : ℕ → Ω → ℝ} {g : Ω → ℝ}
+    (hf : ∀ n, AEStronglyMeasurable (f n) μ) (c : ℝ)
+    (hbound : ∀ n, ∀ᵐ x ∂μ, ‖f n x‖ ≤ c)
+    (hlim : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f n x) atTop (𝓝 (g x))) :
+    Tendsto (fun n ↦ ∫ x, f n x ∂μ) atTop (𝓝 (∫ x, g x ∂μ)) :=
+  (dominated_convergence hf (integrable_const c) hbound hlim).2.2
+
+/-!
+Example. Restrict a measure to a smaller σ-algebra. The integral of
+a nonnegative function already measurable for this smaller σ-algebra
+is unchanged.
+
+Proof. For an indicator this is the defining equality of masses on
+the smaller σ-algebra. Finite linear combinations give the same rule
+for nonnegative simple functions. Increasing simple approximations in
+the smaller σ-algebra and monotone convergence finish the argument.
+-/
+
+theorem integrate_with_less_information {m : MeasurableSpace Ω} (hle : m ≤ mΩ)
+    {f : Ω → ℝ≥0∞} (hf : Measurable[m] f) :
+    (∫⁻ x, f x ∂μ.trim hle) = ∫⁻ x, f x ∂μ :=
+  lintegral_trim hle hf
+
+/-!
+Example. The integral of a nonnegative measurable function against
+a finite or countable sum of measures is the sum of its integrals.
+
+Proof. For indicators this follows from the definition of the sum
+measure. For simple functions distribute the finite level sum through
+the measure sum. Pass to increasing simple approximations. The preceding
+monotone interchange gives the desired sum at the limit.
+-/
+
+theorem integration_sum_measure {ι : Type*} (ν : ι → Measure Ω) (f : Ω → ℝ≥0∞) :
+    (∫⁻ x, f x ∂Measure.sum ν) = ∑' i, ∫⁻ x, f x ∂ν i :=
+  lintegral_sum_measure f ν
+
+/-!
+Theorem. An integral over a countable disjoint union of measurable
+sets is the sum of the integrals over those sets. This holds for
+nonnegative functions and for real functions integrable on the union.
+
+Proof. Split the indicator of the union into a sum of indicators.
+For a nonnegative integrand the nonnegative series rule applies.
+For a real integrand apply the rule to both positive and negative
+parts. The sum of the absolute contributions is bounded by the integral
+of the absolute value on the union, so subtraction is legitimate.
+-/
+
+theorem integrate_disjoint_union {A : ℕ → Set Ω}
+    (hm : ∀ n, MeasurableSet (A n)) (hd : Pairwise (Disjoint on A)) (f : Ω → ℝ≥0∞) :
+    (∫⁻ x in ⋃ n, A n, f x ∂μ) = ∑' n, ∫⁻ x in A n, f x ∂μ :=
+  lintegral_iUnion hm hd f
+
+theorem integrate_disjoint_union_signed {A : ℕ → Set Ω}
+    (hm : ∀ n, MeasurableSet (A n)) (hd : Pairwise (Disjoint on A))
+    {f : Ω → ℝ} (hf : IntegrableOn f (⋃ n, A n) μ) :
+    (∫ x in ⋃ n, A n, f x ∂μ) = ∑' n, ∫ x in A n, f x ∂μ :=
+  integral_iUnion hm hd hf
+
+/-!
+Theorem. For a measurable transformation T and a measurable output
+function, integration against the transported measure equals integration
+after composition with T. Integrability is equivalent on the two sides.
+Restricting to a measurable output event restricts the input integral to
+its preimage. This restriction rule also holds for nonnegative functions
+of possibly infinite integral.
+
+Proof. For an indicator, both sides measure the same preimage by definition.
+Linearity and monotone approximation extend the formula to nonnegative
+functions as in Chapter 3. Apply this formula to the magnitude to obtain
+the integrability test, then subtract positive and negative parts for
+the signed formula. Multiplying the output function by an indicator
+before composition multiplies the input by the indicator of the preimage.
+This gives the two set formulas.
+-/
+
+theorem integrate_against_pushforward {E : Type*} [MeasurableSpace E]
+    {T : Ω → E} {f : E → ℝ} (hT : Measurable T) (hf : Measurable f) :
+    (∫ y, f y ∂Measure.map T μ) = ∫ x, f (T x) ∂μ :=
+  integral_map hT.aemeasurable hf.aestronglyMeasurable
+
+theorem integrable_pushforward {E : Type*} [MeasurableSpace E]
+    {T : Ω → E} {f : E → ℝ} (hT : Measurable T) (hf : Measurable f) :
+    Integrable f (Measure.map T μ) ↔ Integrable (f ∘ T) μ :=
+  integrable_map_measure hf.aestronglyMeasurable hT.aemeasurable
+
+theorem localized_nonnegative_transport {E : Type*} [MeasurableSpace E]
+    {T : Ω → E} {f : E → ℝ≥0∞} {A : Set E}
+    (hT : Measurable T) (hf : Measurable f) (hA : MeasurableSet A) :
+    (∫⁻ y in A, f y ∂Measure.map T μ) = ∫⁻ x in T ⁻¹' A, f (T x) ∂μ :=
+  setLIntegral_map hA hf hT
+
+theorem localized_real_transport {E : Type*} [MeasurableSpace E]
+    {T : Ω → E} {f : E → ℝ} {A : Set E}
+    (hT : Measurable T) (hf : Measurable f) (hA : MeasurableSet A) :
+    (∫ y in A, f y ∂Measure.map T μ) = ∫ x in T ⁻¹' A, f (T x) ∂μ :=
+  setIntegral_map hA hf.aestronglyMeasurable hT.aemeasurable
+
+end Transport
 
 end MathBooks.Probability

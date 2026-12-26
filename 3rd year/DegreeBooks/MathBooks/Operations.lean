@@ -22,6 +22,10 @@ Reading routes. For optimization follow Chapters 1 through 6. For uncertainty ta
 1, 7, 8, 9 and 10. For a workshop on certificates compare the equality tests in
 2, 4, 5 and 9. Try to produce both a feasible decision and a bound on every rival.
 
+For a graphical introduction, take Chapters 11 and 12 immediately after Chapter 2.
+Chapter 13 explores what an optimality certificate tells us when prices change.
+Draw the constraint lines first, then compare your argument with the algebraic one.
+
 Prerequisites. We use algebra, inequalities, finite sums and induction. Plans have
 real-valued costs unless stated otherwise. A feasible plan satisfies every constraint.
 An optimum is a feasible plan at least as good as every feasible rival. Maximize
@@ -108,7 +112,8 @@ theorem kit_plan :
     (3:ℝ) + 2*2 = 7 ∧ (5:ℝ)*3 + 4*2 = 23 := by norm_num
 
 /-!
-Workshop. Raise the first capacity by δ. When can the same prices certify an optimum?
+Workshop. Raise the first capacity by δ. Prove that the same prices certify
+an optimum whenever −9/2 ≤ δ ≤ 6.
 
 Hint. Keep both constraints tight and solve again.
 
@@ -562,7 +567,8 @@ Exercise. Prove that q is the unique optimal positive batch, for any unit price.
 
 Hint. Determine when the cost gap can be zero.
 
-Solution. The denominator is positive and the square is nonnegative, so the gap
+Solution. The positive radicand gives q > 0. The denominator is positive
+and the square is nonnegative, so the gap
 is nonnegative. It vanishes exactly when Q − q is zero because h is positive.
 Substituting Q = q also gives equality immediately.
 
@@ -571,8 +577,9 @@ Scope. This calculation assumes a continuous batch size and no backorders.
 
 theorem eoq_unique_optimum {d K h Q : ℝ} (hd : 0 < d) (hK : 0 < K)
     (hh : 0 < h) (hQ : 0 < Q) (c : ℝ) :
-    eoqCost d K c h (eoq d K h) ≤ eoqCost d K c h Q ∧
+    0 < eoq d K h ∧ eoqCost d K c h (eoq d K h) ≤ eoqCost d K c h Q ∧
       (eoqCost d K c h Q = eoqCost d K c h (eoq d K h) ↔ Q = eoq d K h) := by
+  refine ⟨Real.sqrt_pos.2 (by positivity : 0 < 2 * d * K / h), ?_⟩
   have hgap := eoq_cost_gap hd hK hh hQ c
   constructor
   · have h : 0 ≤ h * (Q - eoq d K h) ^ 2 / (2 * Q) := by positivity
@@ -650,5 +657,649 @@ theorem server_trace :
     let b := max 1 (a+3)
     let c := max 5 (b+1)
     a+3 = 3 ∧ b+1 = 4 ∧ c+2 = 7 ∧ a + (b-1) + (c-5) = 2 := by norm_num
+
+/-!
+## 11. Reading a feasible polygon
+
+A point (x,y) represents two nonnegative production amounts. To plot a resource
+inequality, draw its equality line through its two intercepts and test which
+side contains the origin. A constraint is redundant if removing it leaves the
+feasible set unchanged.
+
+Exercise. Combine x + 3y ≤ 6, 4x + 3y ≤ 12 and 4x + y ≤ 8 in the first
+quadrant. Which lines actually form the roof of the feasible region?
+
+Hint. Express the height limit as the smaller of two affine functions.
+
+Solution. The separate intercept pairs are (6,2), (3,4) and (2,8), where
+each pair lists the intercept on the horizontal and vertical axes respectively.
+All three shaded sides contain the origin. Add eight times the first inequality
+and nine times the third, then divide by eleven. The second left side is
+at most 120/11, strictly below 12. The two remaining caps cross at
+(18/11,16/11). The first is lower to the left of the crossing and the last
+is lower to the right. Trace the boundary from (0,0) to (2,0), up the
+last line to the crossing, along the first to (0,2), then down to the origin.
+-/
+
+theorem half_planes (x y : ℝ) :
+    (x+3*y ≤ 6 ↔ y ≤ 2-x/3) ∧ (4*x+3*y ≤ 12 ↔ y ≤ 4-4*x/3) ∧
+    (4*x+y ≤ 8 ↔ y ≤ 8-4*x) := by
+  refine ⟨?_,?_,?_⟩ <;> constructor <;> intro h <;> linarith
+
+theorem unused_resource {x y : ℝ} (h : x+3*y ≤ 6) (k : 4*x+y ≤ 8) :
+    4*x+3*y ≤ 120/11 ∧ 4*x+3*y < 12 := by constructor <;> linarith
+
+theorem exact_roof (x y : ℝ) :
+    (0 ≤ x ∧ 0 ≤ y ∧ x+3*y ≤ 6 ∧ 4*x+3*y ≤ 12 ∧ 4*x+y ≤ 8) ↔
+    (0 ≤ x ∧ x ≤ 2 ∧ 0 ≤ y ∧ y ≤ min (2-x/3) (8-4*x)) := by
+  rw [le_min_iff]
+  constructor
+  · rintro ⟨a,b,c,d,e⟩
+    exact ⟨a,by linarith,b,by linarith,by linarith⟩
+  · rintro ⟨a,b,c,d,e⟩
+    exact ⟨a,c,by linarith,by linarith,by linarith⟩
+
+theorem roof_break (x : ℝ) :
+    (2-x/3 ≤ 8-4*x ↔ x ≤ 18/11) ∧
+    (2-(18/11)/3 : ℝ) = 16/11 ∧ (8-4*(18/11) : ℝ) = 16/11 := by
+  exact ⟨by constructor <;> intro h <;> linarith, by norm_num, by norm_num⟩
+
+/-!
+Exercise. Compare the levels 6, 12 and 18 of 2x + 3y. How does their
+slope differ from that of the resource line 60x + 40y = 600?
+
+Hint. Solve each equality for the vertical coordinate.
+
+Solution. A level z has height z/3 − 2x/3. The intercepts on the y-axis
+are 2, 4 and 6. The corresponding horizontal intercepts are 3, 6 and 9.
+Each line falls by two units every three units to the right. The resource
+line has height 15 − 3x/2, steeper in absolute value. Join (0,15) to (10,0).
+-/
+
+theorem level_line (x y z : ℝ) : 2*x+3*y = z ↔ y = z/3-2*x/3 := by
+  constructor <;> intro h <;> linarith
+
+theorem three_levels (x y : ℝ) :
+    (2*x+3*y = 6 ↔ y = 2-2*x/3) ∧ (2*x+3*y = 12 ↔ y = 4-2*x/3) ∧
+    (2*x+3*y = 18 ↔ y = 6-2*x/3) := by
+  refine ⟨?_,?_,?_⟩ <;> constructor <;> intro h <;> linarith
+
+theorem resource_line (x y : ℝ) :
+    (60*x+40*y = 600 ↔ y = 15-3*x/2) ∧ (-3/2 : ℝ) < -2/3 := by
+  exact ⟨by constructor <;> intro h <;> linarith, by norm_num⟩
+
+/-!
+Theorem. Suppose a feasible point achieves value v. If every feasible
+point scores at most v and equality fixes both coordinates, this point
+is the unique maximizer.
+
+Proof. Each competitor loses or ties by the upper bound. Any maximizer
+must tie because it competes with the proposed point. The equality
+condition leaves just one possibility. Conversely that point beats every
+competitor by the same upper bound.
+-/
+
+def BestPair (F : ℝ → ℝ → Prop) (a b x y : ℝ) : Prop :=
+  F x y ∧ ∀ u v, F u v → a*u+b*v ≤ a*x+b*y
+
+theorem best_iff {F : ℝ → ℝ → Prop} {a b s t w : ℝ}
+    (att : F s t ∧ a*s+b*t = w)
+    (bound : ∀ x y, F x y → a*x+b*y ≤ w ∧ (a*x+b*y = w → x = s ∧ y = t))
+    (x y : ℝ) : BestPair F a b x y ↔ x = s ∧ y = t := by
+  constructor
+  · rintro ⟨h,k⟩
+    exact (bound x y h).2 (le_antisymm (bound x y h).1 (att.2 ▸ k s t att.1))
+  · rintro ⟨rfl,rfl⟩
+    exact ⟨att.1,fun u v h ↦ (bound u v h).1.trans_eq att.2.symm⟩
+
+/-!
+Exercise. Maximize 2x + y with y ≤ 10, 2x + 5y ≤ 60,
+x + y ≤ 18 and 3x + y ≤ 44. Keep x and y nonnegative.
+
+Hint. Translate the objective line until it touches two constraint lines.
+
+Solution. The last two slopes straddle the objective slope. Their intersection
+is (13,5), where the other usages are 5 and 51. Averaging the last two
+inequalities bounds 2x + y by 31. The intersection reaches that value.
+Both constraints have positive weight, so any slack gives a strict loss.
+Solving both as equalities therefore proves uniqueness.
+-/
+
+def fourLimitsRegion (x y : ℝ) : Prop :=
+  0 ≤ x ∧ 0 ≤ y ∧ y ≤ 10 ∧ 2*x+5*y ≤ 60 ∧ x+y ≤ 18 ∧ 3*x+y ≤ 44
+
+theorem fourLimits_candidate : fourLimitsRegion (13) (5) ∧
+    (2 : ℝ)*(13)+(1)*(5) = 31 := by
+  norm_num [fourLimitsRegion]
+
+theorem fourLimits_certificate (x y : ℝ) (h : fourLimitsRegion x y) :
+    (2)*x+(1)*y ≤ 31 ∧ ((2)*x+(1)*y = 31 → x = 13 ∧ y = 5) := by
+  obtain ⟨h0, h1, h2, h3, h4, h5⟩ := h
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  constructor <;> linarith
+
+theorem fourLimits_optimum (x y : ℝ) :
+    BestPair fourLimitsRegion (2) (1) x y ↔ x = 13 ∧ y = 5 :=
+  best_iff fourLimits_candidate fourLimits_certificate x y
+
+/-!
+Workshop. Maximize 10x + 20y with −x + 2y ≤ 15, x + y ≤ 12
+and 5x + 3y ≤ 45. Does a boundary line with positive slope matter?
+
+Hint. Use the increasing height limit as well as a decreasing one.
+
+Solution. The increasing cap (15+x)/2 meets 12−x at (3,9).
+The third usage is 42, so the point is feasible. Multiply the first
+inequality by 10/3 and the second by 40/3. Their sum gives exactly the
+objective on the left and 210 on the right. Both must be tight in a tie,
+fixing x and y. The rising edge really does determine the answer.
+
+Scope. All points are real. With integer decisions these two certificates still work because both winning points are integral.
+-/
+
+def risingEdgeRegion (x y : ℝ) : Prop :=
+  0 ≤ x ∧ 0 ≤ y ∧  -x+2*y ≤ 15 ∧ x+y ≤ 12 ∧ 5*x+3*y ≤ 45
+
+theorem risingEdge_candidate : risingEdgeRegion (3) (9) ∧
+    (10 : ℝ)*(3)+(20)*(9) = 210 := by
+  norm_num [risingEdgeRegion]
+
+theorem risingEdge_certificate (x y : ℝ) (h : risingEdgeRegion x y) :
+    (10)*x+(20)*y ≤ 210 ∧ ((10)*x+(20)*y = 210 → x = 3 ∧ y = 9) := by
+  obtain ⟨h0, h1, h2, h3, h4⟩ := h
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  constructor <;> linarith
+
+theorem risingEdge_optimum (x y : ℝ) :
+    BestPair risingEdgeRegion (10) (20) x y ↔ x = 3 ∧ y = 9 :=
+  best_iff risingEdge_candidate risingEdge_certificate x y
+
+/-!
+## 12. Turning capacities into decisions
+
+Exercise. Plan daily production of wood and metal windows. The frame
+shops allow six wood and four metal frames. The shared glass shop supplies
+48 square feet. One wood unit uses six square feet and earns 180 dollars.
+One metal unit uses eight and earns 90. Formulate and solve the model.
+
+Hint. Use x and y for wood and metal. Each shop gives one row.
+
+Solution. The two frame rows have coefficients (1,0) and (0,1).
+The glass row has coefficients (6,8). Maximize 180x + 90y.
+Along the glass line, each extra wood unit displaces 3/4 of a metal
+unit and thus gains 112.50 dollars net. At x = 6 this gives y = 3/2.
+The score is 1215. Adding 112.50 times the wood limit and 11.25
+times the glass limit proves the bound, with equality only there.
+-/
+
+def framesRegion (x y : ℝ) : Prop :=
+  0 ≤ x ∧ 0 ≤ y ∧ x ≤ 6 ∧ y ≤ 4 ∧ 6*x+8*y ≤ 48
+
+theorem frames_candidate : framesRegion (6) (3/2) ∧
+    (180 : ℝ)*(6)+(90)*(3/2) = 1215 := by
+  norm_num [framesRegion]
+
+theorem frames_certificate (x y : ℝ) (h : framesRegion x y) :
+    (180)*x+(90)*y ≤ 1215 ∧ ((180)*x+(90)*y = 1215 → x = 6 ∧ y = 3/2) := by
+  obtain ⟨h0, h1, h2, h3, h4⟩ := h
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  constructor <;> linarith
+
+theorem frames_optimum (x y : ℝ) :
+    BestPair framesRegion (180) (90) x y ↔ x = 6 ∧ y = 3/2 :=
+  best_iff frames_candidate frames_certificate x y
+
+/-!
+Exercise. Lower the wood margin to 120 dollars. Does the plan change?
+
+Hint. Compare the margin with the 67.50 dollars of displaced output.
+
+Solution. There is still a gain of 52.50 per extra wood unit along
+the glass edge. Combine the glass inequality at price 11.25 with the
+wood limit at 52.50. Both must bind, giving the same (6,3/2) but a
+new profit of 855 dollars.
+-/
+
+theorem midPrice_candidate : framesRegion (6) (3/2) ∧
+    (120 : ℝ)*(6)+(90)*(3/2) = 855 := by
+  norm_num [framesRegion]
+
+theorem midPrice_certificate (x y : ℝ) (h : framesRegion x y) :
+    (120)*x+(90)*y ≤ 855 ∧ ((120)*x+(90)*y = 855 → x = 6 ∧ y = 3/2) := by
+  obtain ⟨h0, h1, h2, h3, h4⟩ := h
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  constructor <;> linarith
+
+theorem midPrice_optimum (x y : ℝ) :
+    BestPair framesRegion (120) (90) x y ↔ x = 6 ∧ y = 3/2 :=
+  best_iff midPrice_candidate midPrice_certificate x y
+
+/-!
+Exercise. Repeat the analysis with wood returning just 60 dollars.
+
+Hint. Try filling the metal shop first.
+
+Solution. The gain has reversed sign. Charge 10 dollars per unit of
+glass and 10 dollars per metal frame. This bounds profit by 520.
+The metal and glass equalities give (8/3,4), which obeys the wood
+limit and realizes that bound uniquely.
+-/
+
+theorem lowPrice_candidate : framesRegion (8/3) (4) ∧
+    (60 : ℝ)*(8/3)+(90)*(4) = 520 := by
+  norm_num [framesRegion]
+
+theorem lowPrice_certificate (x y : ℝ) (h : framesRegion x y) :
+    (60)*x+(90)*y ≤ 520 ∧ ((60)*x+(90)*y = 520 → x = 8/3 ∧ y = 4) := by
+  obtain ⟨h0, h1, h2, h3, h4⟩ := h
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  constructor <;> linarith
+
+theorem lowPrice_optimum (x y : ℝ) :
+    BestPair framesRegion (60) (90) x y ↔ x = 8/3 ∧ y = 4 :=
+  best_iff lowPrice_candidate lowPrice_certificate x y
+
+/-!
+Exercise. Restore the original margins but restrict wood to five frames.
+
+Hint. Keep the two original resource prices.
+
+Solution. Wood and glass must still bind if the bound is reached.
+Their intersection now has x = 5 and y = 9/4, within the metal cap.
+The same weighted sum gives 1102.50 dollars, attained at that point.
+-/
+
+def shortShiftRegion (x y : ℝ) : Prop :=
+  0 ≤ x ∧ 0 ≤ y ∧ x ≤ 5 ∧ y ≤ 4 ∧ 6*x+8*y ≤ 48
+
+theorem shortShift_candidate : shortShiftRegion (5) (9/4) ∧
+    (180 : ℝ)*(5)+(90)*(9/4) = 2205/2 := by
+  norm_num [shortShiftRegion]
+
+theorem shortShift_certificate (x y : ℝ) (h : shortShiftRegion x y) :
+    (180)*x+(90)*y ≤ 2205/2 ∧ ((180)*x+(90)*y = 2205/2 → x = 5 ∧ y = 9/4) := by
+  obtain ⟨h0, h1, h2, h3, h4⟩ := h
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  constructor <;> linarith
+
+theorem shortShift_optimum (x y : ℝ) :
+    BestPair shortShiftRegion (180) (90) x y ↔ x = 5 ∧ y = 9/4 :=
+  best_iff shortShift_candidate shortShift_certificate x y
+
+/-!
+Exercise. One lamp uses one frame part and two electrical parts.
+A second uses three frame parts and two electrical parts. There are 200
+frame parts and 300 electrical parts, with at most 60 lamps of the second
+type allowed. Maximize the return x + 2y.
+
+Hint. Divide the electrical row by two before averaging.
+
+Solution. The inequalities x + 3y ≤ 200 and x + y ≤ 150 average to
+x + 2y ≤ 175. For equality both must bind. Subtraction gives 2y = 50
+and then x = 125. Both outputs are nonnegative and y is below 60.
+-/
+
+def fixturesRegion (x y : ℝ) : Prop :=
+  0 ≤ x ∧ 0 ≤ y ∧ x+3*y ≤ 200 ∧ 2*x+2*y ≤ 300 ∧ y ≤ 60
+
+theorem fixtures_candidate : fixturesRegion (125) (25) ∧
+    (1 : ℝ)*(125)+(2)*(25) = 175 := by
+  norm_num [fixturesRegion]
+
+theorem fixtures_certificate (x y : ℝ) (h : fixturesRegion x y) :
+    (1)*x+(2)*y ≤ 175 ∧ ((1)*x+(2)*y = 175 → x = 125 ∧ y = 25) := by
+  obtain ⟨h0, h1, h2, h3, h4⟩ := h
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  constructor <;> linarith
+
+theorem fixtures_optimum (x y : ℝ) :
+    BestPair fixturesRegion (1) (2) x y ↔ x = 125 ∧ y = 25 :=
+  best_iff fixtures_candidate fixtures_certificate x y
+
+/-!
+Exercise. Two insurance quotas earn 5 and 2 per unit. The first
+uses three underwriting and two claims hours. The second uses two
+underwriting hours and one administration hour. The capacities are
+2400 for underwriting, 1200 for claims and 800 for administration.
+
+Hint. Price each hour of underwriting and claims at one unit.
+
+Solution. Adding the first two department inequalities gives
+5x + 2y ≤ 3600. Equality forces 2x = 1200 and 3x + 2y = 2400.
+Thus x = 600 and y = 300. Only 300 administration hours are needed.
+-/
+
+def quotasRegion (x y : ℝ) : Prop :=
+  0 ≤ x ∧ 0 ≤ y ∧ 3*x+2*y ≤ 2400 ∧ 2*x ≤ 1200 ∧ y ≤ 800
+
+theorem quotas_candidate : quotasRegion (600) (300) ∧
+    (5 : ℝ)*(600)+(2)*(300) = 3600 := by
+  norm_num [quotasRegion]
+
+theorem quotas_certificate (x y : ℝ) (h : quotasRegion x y) :
+    (5)*x+(2)*y ≤ 3600 ∧ ((5)*x+(2)*y = 3600 → x = 600 ∧ y = 300) := by
+  obtain ⟨h0, h1, h2, h3, h4⟩ := h
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  constructor <;> linarith
+
+theorem quotas_optimum (x y : ℝ) :
+    BestPair quotasRegion (5) (2) x y ↔ x = 600 ∧ y = 300 :=
+  best_iff quotas_candidate quotas_certificate x y
+
+/-!
+Workshop. A plant has 800 pounds of meat, 200 of flour and five
+40-hour shifts. A sausage uses a quarter pound of meat and three minutes.
+A roll uses a tenth pound of flour and two minutes. Maximize weekly
+profit at 80 cents per sausage and 30 cents per roll.
+
+Hint. Use minutes and cents. Value one labor minute at 15 cents.
+
+Solution. The limits are 3200 sausages, 2000 rolls and 12000 minutes.
+Each sausage earns 35 cents beyond the value of its labor. Consequently
+profit is at most 15 times 12000 plus 35 times 3200 cents. Filling the
+meat limit and using all minutes gives 3200 sausages and 1200 rolls.
+These use only 120 pounds of flour. This unique plan earns 2920 dollars.
+
+Scope. The variables are divisible activity levels. Fractional window production can represent a long-run average. An integer daily schedule needs an additional restriction.
+-/
+
+def bakeryRegion (x y : ℝ) : Prop :=
+  0 ≤ x ∧ 0 ≤ y ∧ x/4 ≤ 800 ∧ y/10 ≤ 200 ∧ 3*x+2*y ≤ 12000
+
+theorem bakery_candidate : bakeryRegion (3200) (1200) ∧
+    (80 : ℝ)*(3200)+(30)*(1200) = 292000 := by
+  norm_num [bakeryRegion]
+
+theorem bakery_certificate (x y : ℝ) (h : bakeryRegion x y) :
+    (80)*x+(30)*y ≤ 292000 ∧ ((80)*x+(30)*y = 292000 → x = 3200 ∧ y = 1200) := by
+  obtain ⟨h0, h1, h2, h3, h4⟩ := h
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  constructor <;> linarith
+
+theorem bakery_optimum (x y : ℝ) :
+    BestPair bakeryRegion (80) (30) x y ↔ x = 3200 ∧ y = 1200 :=
+  best_iff bakery_candidate bakery_certificate x y
+
+/-!
+## 13. Reading prices from an optimal basis
+
+Exercise. Allocate three product quantities x, y and z. A mill has 500 hours
+and requires 9, 3 and 5 hours per unit. A lathe has 350 hours and requires
+5, 4 and 0. A grinder has 150 hours and requires 3, 0 and 2. Sales limit
+z to 20 units. Find the maximum of 50x + 20y + 25z with nonnegative outputs.
+
+Hint. Try the basis where milling, turning and the sales limit are tight.
+Use the slack variables to express the objective.
+
+Solution. Write m = 500 − 9x − 3y − 5z, l = 350 − 5x − 4y and
+s = 20 − z. At zero slacks z = 20 and the equations for x and y become
+9x + 3y = 400 and 5x + 4y = 350. Four times the first minus three
+times the second gives 21x = 550, hence y = 1150/21. The grinder uses
+830/7 hours, below its limit. In the final simplex dictionary the objective
+is 61000/21 minus (100m + 30l + 25s)/21. All three deductions have
+positive weights. Thus the basic solution is optimal and a tie requires
+all three slacks to vanish, proving uniqueness.
+-/
+
+def machinePlan (x y z : ℝ) : Prop :=
+  0 ≤ x ∧ 0 ≤ y ∧ 0 ≤ z ∧ 9*x+3*y+5*z ≤ 500 ∧ 5*x+4*y ≤ 350 ∧
+  3*x+2*z ≤ 150 ∧ z ≤ 20
+
+theorem final_dictionary (x y z : ℝ) :
+    50*x+20*y+25*z = 61000/21 -
+      (100*(500-9*x-3*y-5*z)+30*(350-5*x-4*y)+25*(20-z))/21 := by ring
+
+theorem machine_candidate :
+    machinePlan (550/21) (1150/21) 20 ∧
+    (50*(550/21)+20*(1150/21)+25*20 : ℝ) = 61000/21 ∧
+    (3*(550/21)+2*20 : ℝ) = 830/7 := by norm_num [machinePlan]
+
+theorem machine_optimum {x y z : ℝ} (h : machinePlan x y z) :
+    50*x+20*y+25*z ≤ 61000/21 ∧
+    (50*x+20*y+25*z = 61000/21 ↔ x = 550/21 ∧ y = 1150/21 ∧ z = 20) := by
+  obtain ⟨_,_,_,a,b,_,c⟩ := h
+  refine ⟨by linarith,⟨?_,?_⟩⟩
+  · intro he
+    exact ⟨by linarith,by linarith,by linarith⟩
+  · rintro ⟨rfl,rfl,rfl⟩
+    norm_num
+
+/-!
+Exercise. Maximize cx + y over the first quadrant subject to x + y ≤ 6
+and x + 2y ≤ 10. Identify every optimum, including ties, as c varies.
+
+Hint. The upper boundary changes slope at (2,4). Express the objective
+as a combination of the two left sides.
+
+Solution. If c < 1/2, the reward is at most 5 + (c − 1/2)x.
+The only way to reach 5 is (0,5). When c = 1/2 every feasible point
+on x + 2y = 10 ties there. Between 1/2 and 1, use weights 2c − 1
+and 1 − c on the two constraints. They are positive, sum to c and give
+vertical coefficient one. This forces the intersection (2,4). At c = 1
+the entire feasible edge x + y = 6 ties. Finally c > 1 makes any positive
+y costly compared to x, since cx + y ≤ 6c − (c − 1)y. Only (6,0)
+attains 6c. These arguments also prove that no optimum is omitted.
+-/
+
+def mixRegion (x y : ℝ) : Prop := 0 ≤ x ∧ 0 ≤ y ∧ x+y ≤ 6 ∧ x+2*y ≤ 10
+
+theorem low_margin {c : ℝ} (hc : c < 1/2) (x y : ℝ) :
+    BestPair mixRegion c 1 x y ↔ x = 0 ∧ y = 5 := by
+  apply best_iff (w := 5) (by norm_num [mixRegion])
+  rintro u v ⟨hu,_,_,h⟩
+  have K := mul_nonneg (sub_nonneg.mpr hc.le) hu
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  have h0 : u = 0 := by
+    by_contra hn
+    linarith [mul_pos (sub_pos.mpr hc) (lt_of_le_of_ne hu (Ne.symm hn))]
+  subst u
+  simp at he
+  exact ⟨rfl,he⟩
+
+theorem first_edge (x y : ℝ) :
+    BestPair mixRegion (1/2) 1 x y ↔ mixRegion x y ∧ x+2*y = 10 := by
+  constructor
+  · rintro ⟨h,k⟩
+    have e := k 0 5 (by norm_num [mixRegion])
+    exact ⟨h,by linarith [h.2.2.2]⟩
+  · rintro ⟨h,k⟩
+    exact ⟨h,fun u v g ↦ by linarith [g.2.2.2]⟩
+
+theorem interior_margin {c : ℝ} (hl : 1/2 < c) (hr : c < 1) (x y : ℝ) :
+    BestPair mixRegion c 1 x y ↔ x = 2 ∧ y = 4 := by
+  apply best_iff (w := c*2+1*4) (by norm_num [mixRegion])
+  rintro u v ⟨_,_,a,b⟩
+  have hp : 0 < 2*c-1 := by linarith
+  have hq := sub_pos.mpr hr
+  have m := mul_nonneg hp.le (sub_nonneg.mpr a)
+  have n := mul_nonneg hq.le (sub_nonneg.mpr b)
+  refine ⟨by linarith, fun h ↦ ?_⟩
+  have ha : u+v = 6 := by
+    by_contra e
+    linarith [mul_pos hp (sub_pos.mpr (lt_of_le_of_ne a e))]
+  have hb : u+2*v = 10 := by
+    by_contra e
+    linarith [mul_pos hq (sub_pos.mpr (lt_of_le_of_ne b e))]
+  exact ⟨by linarith,by linarith⟩
+
+theorem second_edge (x y : ℝ) :
+    BestPair mixRegion 1 1 x y ↔ mixRegion x y ∧ x+y = 6 := by
+  constructor
+  · rintro ⟨h,k⟩
+    have e := k 6 0 (by norm_num [mixRegion])
+    exact ⟨h,by linarith [h.2.2.1]⟩
+  · rintro ⟨h,k⟩
+    exact ⟨h,fun u v g ↦ by linarith [g.2.2.1]⟩
+
+theorem high_margin {c : ℝ} (hc : 1 < c) (x y : ℝ) :
+    BestPair mixRegion c 1 x y ↔ x = 6 ∧ y = 0 := by
+  apply best_iff (w := c*6) (by norm_num [mixRegion])
+  rintro u v ⟨_,hv,a,_⟩
+  have hpos : 0 < c := by linarith
+  have K := mul_le_mul_of_nonneg_left a hpos.le
+  have L := mul_nonneg (sub_nonneg.mpr hc.le) hv
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  have h0 : v = 0 := by
+    by_contra hn
+    linarith [mul_pos (sub_pos.mpr hc) (lt_of_le_of_ne hv (Ne.symm hn))]
+  subst v
+  exact ⟨mul_left_cancel₀ hpos.ne' (by linarith),rfl⟩
+
+/-!
+Workshop. Keep the point (2,3) fixed and rotate a constraint around it.
+For k ≥ 0 take −x + y ≤ 2, y ≤ 3 and kx + y ≤ 2k + 3, in the first
+quadrant. For which k does the point maximize x + 2y?
+
+Hint. For small k try moving one unit to the right along the rotating line.
+
+Solution. At (2,3) the score is 8. When k < 1/2, the point (3,3 − k)
+is feasible and earns 9 − 2k, which exceeds 8. Conversely suppose k ≥ 1/2.
+For x ≤ 2 use y ≤ 3. For x above 2 the price of increasing x is
+a loss of at least (x − 2)/2 in y, by the rotating constraint. Thus
+the score never exceeds 8. Equality at the threshold is allowed.
+
+Scope. Optimality here includes ties. The coefficient is constrained
+to be nonnegative and all capacities remain fixed except the rotating row.
+-/
+
+def rotating (k x y : ℝ) : Prop :=
+  0 ≤ x ∧ 0 ≤ y ∧ -x+y ≤ 2 ∧ y ≤ 3 ∧ k*x+y ≤ 2*k+3
+
+theorem tilt_witness {k : ℝ} (hk : 0 ≤ k) (h : k < 1/2) :
+    rotating k 3 (3-k) ∧ 8 < 3+2*(3-k) := by
+  unfold rotating
+  refine ⟨⟨?_,?_,?_,?_,?_⟩,?_⟩ <;> linarith
+
+theorem tilt_criterion {k : ℝ} (hk : 0 ≤ k) :
+    BestPair (rotating k) 1 2 2 3 ↔ 1/2 ≤ k := by
+  constructor
+  · intro h
+    by_contra! e
+    obtain ⟨g,gg⟩ := tilt_witness hk e
+    linarith [h.2 _ _ g]
+  · intro h
+    refine ⟨by unfold rotating; refine ⟨?_,?_,?_,?_,?_⟩ <;> linarith, ?_⟩
+    rintro x y ⟨_,_,_,a,b⟩
+    rcases le_total x 2 with e|e
+    · linarith
+    · linarith [mul_nonneg (sub_nonneg.mpr h) (sub_nonneg.mpr e)]
+
+/-!
+## 14. A finite test for an entire set of optima
+
+Exercise. Determine all maximizers of ax + by over nonnegative pairs
+satisfying 2x + y ≤ 11 and −x + 2y ≤ 2, for arbitrary real a and b.
+
+Hint. Split along the diagonal from the origin to (4,3).
+In each triangle write the score in terms of its vertex scores.
+
+Solution. The four corners are (0,0), (11/2,0), (4,3) and (0,1).
+Compute M as the largest of 0, 11a/2, 4a + 3b and b. Return exactly
+the feasible points on ax + by = M. This rule includes all ties and
+returns the entire polygon for a = b = 0.
+
+Proof. Below the diagonal, use weight y/3 at (4,3) and weight
+2(3x − 4y)/33 at (11/2,0). Their sum is (2x + y)/11, leaving
+nonnegative weight at the origin. Above it use x/4 at (4,3) and
+y − 3x/4 at (0,1). The sum is (−x + 2y)/2. Each score is thus a
+weighted average bounded by M. Conversely any maximizer must beat
+all four corners, which forces its score to equal M.
+-/
+
+def wedge (x y : ℝ) : Prop := 0 ≤ x ∧ 0 ≤ y ∧ 2*x+y ≤ 11 ∧ -x+2*y ≤ 2
+
+noncomputable def cornerMax (a b : ℝ) : ℝ := max (max 0 (11*a/2)) (max (4*a+3*b) b)
+
+theorem wedge_bound {x y : ℝ} (h : wedge x y) (a b : ℝ) :
+    a*x+b*y ≤ cornerMax a b := by
+  let M := cornerMax a b
+  have hm : 0 ≤ M ∧ 11*a/2 ≤ M ∧ 4*a+3*b ≤ M ∧ b ≤ M := by
+    have hh : max (max 0 (11*a/2)) (max (4*a+3*b) b) ≤ M := le_rfl
+    simp only [max_le_iff] at hh
+    exact ⟨hh.1.1, hh.1.2, hh.2.1, hh.2.2⟩
+  obtain ⟨hx,hy,h₁,h₂⟩ := h
+  obtain ⟨h0,hA,hB,hC⟩ := hm
+  change a*x+b*y ≤ M
+  rcases le_total (4*y) (3*x) with e|e
+  · linarith only [mul_le_mul_of_nonneg_left hA (sub_nonneg.mpr e),
+      mul_le_mul_of_nonneg_left hB hy, mul_le_mul_of_nonneg_left h₁ h0]
+  · linarith only [mul_le_mul_of_nonneg_left hC (sub_nonneg.mpr e),
+      mul_le_mul_of_nonneg_left hB hx, mul_le_mul_of_nonneg_left h₂ h0]
+
+theorem wedge_optima (a b x y : ℝ) :
+    BestPair wedge a b x y ↔ wedge x y ∧ a*x+b*y = cornerMax a b := by
+  constructor
+  · rintro ⟨h,k⟩
+    refine ⟨h,le_antisymm (wedge_bound h a b) ?_⟩
+    unfold cornerMax
+    simp only [max_le_iff]
+    exact ⟨⟨by linarith [k 0 0 (by norm_num [wedge])],
+      by linarith [k (11/2) 0 (by norm_num [wedge])]⟩,
+      by linarith [k 4 3 (by norm_num [wedge])],by linarith [k 0 1 (by norm_num [wedge])]⟩
+  · rintro ⟨h,k⟩
+    exact ⟨h,fun _ _ g ↦ (wedge_bound g a b).trans_eq k.symm⟩
+
+/-!
+Exercise. One unit of A consumes (2,1,3) and one unit of B consumes
+(1,2,3) of three resources available in quantities (2,2,4).
+Maximize 3x + 2y.
+
+Hint. The sum of the first two usage vectors already gives the third row.
+
+Solution. The first two constraints meet at (2/3,2/3). Adding them gives
+the third inequality. Multiplying them instead by 4/3 and 1/3 bounds the
+objective by 10/3. Both weights are positive so only their intersection
+can attain the bound.
+-/
+
+def threeRowsRegion (x y : ℝ) : Prop :=
+  0 ≤ x ∧ 0 ≤ y ∧ 2*x+y ≤ 2 ∧ x+2*y ≤ 2 ∧ 3*x+3*y ≤ 4
+
+theorem threeRows_candidate : threeRowsRegion (2/3) (2/3) ∧
+    (3 : ℝ)*(2/3)+(2)*(2/3) = 10/3 := by
+  norm_num [threeRowsRegion]
+
+theorem threeRows_certificate (x y : ℝ) (h : threeRowsRegion x y) :
+    (3)*x+(2)*y ≤ 10/3 ∧ ((3)*x+(2)*y = 10/3 → x = 2/3 ∧ y = 2/3) := by
+  obtain ⟨h0, h1, h2, h3, h4⟩ := h
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  constructor <;> linarith
+
+theorem threeRows_optimum (x y : ℝ) :
+    BestPair threeRowsRegion (3) (2) x y ↔ x = 2/3 ∧ y = 2/3 :=
+  best_iff threeRows_candidate threeRows_certificate x y
+
+/-!
+Workshop. Two partnerships may be purchased in fractions up to one.
+The first costs 5000 and takes 400 hours. The second costs 4000 and
+takes 500 hours. Both earn 4500 for a full share. You have 6000 and
+600 hours. Choose the most profitable participation.
+
+Hint. Scale the money row by 1000 and the time row by 100.
+
+Solution. The two rows become 5x + 4y ≤ 6 and 4x + 5y ≤ 6.
+Adding yields 9(x + y) ≤ 12, hence profit is at most 6000.
+Equality needs both rows tight, so subtraction gives equal shares
+and substitution gives 2/3 each. Both fractions are allowed.
+
+Scope. All objectives here are linear. With fixed participation fees or indivisible shares the last model would need different constraints.
+-/
+
+def partnersRegion (x y : ℝ) : Prop :=
+  0 ≤ x ∧ 0 ≤ y ∧ x ≤ 1 ∧ y ≤ 1 ∧ 5000*x+4000*y ≤ 6000 ∧ 400*x+500*y ≤ 600
+
+theorem partners_candidate : partnersRegion (2/3) (2/3) ∧
+    (4500 : ℝ)*(2/3)+(4500)*(2/3) = 6000 := by
+  norm_num [partnersRegion]
+
+theorem partners_certificate (x y : ℝ) (h : partnersRegion x y) :
+    (4500)*x+(4500)*y ≤ 6000 ∧ ((4500)*x+(4500)*y = 6000 → x = 2/3 ∧ y = 2/3) := by
+  obtain ⟨h0, h1, h2, h3, h4, h5⟩ := h
+  refine ⟨by linarith, fun he ↦ ?_⟩
+  constructor <;> linarith
+
+theorem partners_optimum (x y : ℝ) :
+    BestPair partnersRegion (4500) (4500) x y ↔ x = 2/3 ∧ y = 2/3 :=
+  best_iff partners_candidate partners_certificate x y
 
 end MathBooks.Operations

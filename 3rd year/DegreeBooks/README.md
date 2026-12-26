@@ -1,21 +1,22 @@
 # Mathematics · Year 3
 
-This collection covers seven courses in eight volumes. General topology leads to a second volume on loops, surfaces and coverings. The 61 chapters include 319 named results. Each chapter pairs mathematical arguments with Lean code and includes worked practice and scope notes.
+This collection covers eight courses in nine volumes. General topology leads to a second volume on loops, surfaces and coverings. The 110 chapters include 786 named results. Each chapter pairs mathematical arguments with Lean code and includes worked practice and scope notes.
 
-| Semester | Volume | Chapters | Named results |
-| --- | --- | ---: | ---: |
-| 1 | [Probability and Measure](MathBooks/Probability.lean) | 7 | 53 |
-| 1 | [General Topology](MathBooks/Topology.lean) | 8 | 50 |
-| 1 | [Loops, Surfaces and Coverings](MathBooks/Loops.lean) | 6 | 33 |
-| 1 | [Differential Equations and Boundary Data](MathBooks/Equations.lean) | 11 | 45 |
-| 2 | [Differential Geometry of Curves and Surfaces](MathBooks/Curves.lean) | 5 | 26 |
-| 2 | [Fourier Analysis](MathBooks/Fourier.lean) | 8 | 40 |
-| 2 | [Numerical Analysis](MathBooks/Numerical.lean) | 6 | 39 |
-| 2 | [Operations Research](MathBooks/Operations.lean) | 10 | 33 |
+| Semester | Read in Verso | Lean | Chapters | Named results |
+| --- | --- | --- | ---: | ---: |
+| 1 | [Probability and Measure](https://aitobit.github.io/math-books/MathBooks/Probability/) | [Source](MathBooks/Probability.lean) | 14 | 120 |
+| 1 | [General Topology](https://aitobit.github.io/math-books/MathBooks/Topology/) | [Source](MathBooks/Topology.lean) | 11 | 97 |
+| 1 | [Loops, Surfaces and Coverings](https://aitobit.github.io/math-books/MathBooks/Loops/) | [Source](MathBooks/Loops.lean) | 12 | 85 |
+| 1 | [Differential Equations and Boundary Data](https://aitobit.github.io/math-books/MathBooks/Equations/) | [Source](MathBooks/Equations.lean) | 16 | 97 |
+| 2 | [Differential Geometry of Curves and Surfaces](https://aitobit.github.io/math-books/MathBooks/Curves/) | [Source](MathBooks/Curves.lean) | 10 | 80 |
+| 2 | [Fourier Analysis](https://aitobit.github.io/math-books/MathBooks/Fourier/) | [Source](MathBooks/Fourier.lean) | 12 | 81 |
+| 2 | [Numerical Analysis](https://aitobit.github.io/math-books/MathBooks/Numerical/) | [Source](MathBooks/Numerical.lean) | 9 | 80 |
+| 2 | [Operations Research](https://aitobit.github.io/math-books/MathBooks/Operations/) | [Source](MathBooks/Operations.lean) | 14 | 86 |
+| 2 | [Statistical Inference](https://aitobit.github.io/math-books/MathBooks/Inference/) | [Source](MathBooks/Inference.lean) | 12 | 60 |
 
 ## Reading and checking the books
 
-[Open the index of all 319 formal results](Verification.md) for links to the statements, proofs and axiom dependencies.
+[Browse the proof index](Verification.md) · [Study with hints](https://aitobit.github.io/math-books/study/Year3/) · [Open the online verification page](https://aitobit.github.io/math-books/verification/)
 
 Open [the entry point](MathBooks.lean) or one of the files above in a Lean editor. Choose a reading route, try the exercises before reading the hints, then compare the proof with its formal version. The [companion library](https://github.com/AItoBit/math-books/tree/main/Year%203) contains the print edition and shared reader.
 

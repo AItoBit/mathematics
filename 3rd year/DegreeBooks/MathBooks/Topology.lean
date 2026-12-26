@@ -1,5 +1,9 @@
 -- Adapted and extended proofs from AItoBit/mathematics, third year, general topology.
 -- Source revision 18864285e68a6fa27bd9a294659cf79518f14324 (Apache-2.0).
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
 import Mathlib.Topology.Baire.CompleteMetrizable
 import Mathlib.Topology.Connected.Basic
 import Mathlib.Topology.ContinuousMap.Compact
@@ -1203,5 +1207,817 @@ theorem clopenBasis {X : Type*} [TopologicalSpace X] [T1Space X]
     by_cases h0 : i = 0
     · simpa [A, h0] using hi
     · exact False.elim (by simpa [A, h0] using hi hxj)
+
+/-!
+## 9. Calculus of images and inverse images
+
+What information survives a change of coordinates? Write g ∘ f for the
+map sending x to g(f(x)). A left inverse g of f undoes f on the domain.
+A right inverse h assigns each target point a preimage, so f undoes h
+on the target.
+
+Example. Let f(x) = 3x² + 2 and g(x) = 5x on the real line. The two
+orders of composition give different maps.
+
+Proof. Scaling after squaring gives 15x² + 10. Scaling first gives
+75x² + 2. At zero these yield ten and two respectively.
+-/
+
+theorem compositionOrder :
+    let f := fun x : ℝ ↦ 3 * x ^ 2 + 2
+    let g := fun x : ℝ ↦ 5 * x
+    (∀ x, (g ∘ f) x = 15 * x ^ 2 + 10) ∧
+    (∀ x, (f ∘ g) x = 75 * x ^ 2 + 2) ∧ g ∘ f ≠ f ∘ g := by
+  dsimp only [comp_apply]
+  refine ⟨fun x ↦ by ring, fun x ↦ by ring, ?_⟩
+  intro he
+  have h := congrFun he 0
+  norm_num [comp_apply] at h
+
+/-!
+Lemma. If a function has both a left inverse and a right inverse then
+it is bijective and the two inverses agree.
+
+Proof. Applying the left inverse to equal outputs gives equal inputs.
+The right inverse supplies a preimage of every target. For a target y
+apply the left inverse to the equality f(h(y)) = y. This gives
+h(y) = g(y). The common map now satisfies both inverse identities.
+-/
+
+section Images
+
+variable {X Y Z : Type*}
+
+theorem twoInverses {f : X → Y} {g h : Y → X}
+    (hg : LeftInverse g f) (hh : RightInverse h f) : Bijective f ∧ g = h := by
+  refine ⟨⟨hg.injective, hh.surjective⟩, funext fun y ↦ ?_⟩
+  exact (congrArg g (hh y)).symm.trans (hg (h y))
+
+/-!
+Example. For the quadratic f above, starting with the closed interval
+from zero to one and taking its image followed by the inverse image
+gives the interval from minus one to one. Starting instead with the
+interval from zero to five and applying inverse image then image
+gives only the interval from two to five.
+
+Proof. On the first interval the square lies between zero and one.
+Conversely for any y between two and five use the nonnegative square
+root of (y − 2)/3. Its square is at most one, so this root lies between
+zero and one. This proves that the first image is exactly the interval
+from two to five. Membership of f(x) there is equivalent to x² ≤ 1,
+or −1 ≤ x ≤ 1. For the last calculation every reachable value is at
+least two, and the very same square-root witnesses reach every value
+between two and five.
+-/
+
+theorem quadraticFibers :
+    let f := fun x : ℝ ↦ 3 * x ^ 2 + 2
+    f '' Icc 0 1 = Icc 2 5 ∧
+    f ⁻¹' (f '' Icc 0 1) = Icc (-1) 1 ∧ f '' (f ⁻¹' Icc 0 5) = Icc 2 5 := by
+  let f := fun x : ℝ ↦ 3 * x ^ 2 + 2
+  have hit : f '' Icc 0 1 = Icc 2 5 := by
+    ext y
+    constructor
+    · rintro ⟨x, ⟨hx, hx'⟩, rfl⟩
+      change 2 ≤ 3 * x ^ 2 + 2 ∧ 3 * x ^ 2 + 2 ≤ 5
+      constructor <;> nlinarith [sq_nonneg x]
+    · rintro ⟨hy, hy'⟩
+      have h := Real.sq_sqrt (show 0 ≤ (y - 2) / 3 by linarith)
+      refine ⟨Real.sqrt ((y - 2) / 3), ⟨Real.sqrt_nonneg _, ?_⟩, ?_⟩
+      · nlinarith [Real.sqrt_nonneg ((y - 2) / 3)]
+      · unfold f
+        rw [h]
+        ring
+  refine ⟨hit, ?_, ?_⟩
+  · change f ⁻¹' (f '' Icc 0 1) = _
+    rw [hit]
+    ext x
+    change (2 ≤ 3 * x ^ 2 + 2 ∧ 3 * x ^ 2 + 2 ≤ 5) ↔ -1 ≤ x ∧ x ≤ 1
+    constructor
+    · rintro ⟨_, hx⟩
+      constructor <;> nlinarith [sq_nonneg (x + 1), sq_nonneg (x - 1)]
+    · rintro ⟨hx, hx'⟩
+      constructor <;> nlinarith [sq_nonneg x, mul_nonneg (sub_nonneg.mpr hx') (show 0 ≤ x + 1 by linarith)]
+  · change f '' (f ⁻¹' Icc 0 5) = _
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨by unfold f; nlinarith [sq_nonneg x], hx.2⟩
+    · intro hy
+      have hh : y ∈ f '' Icc 0 1 := hit.symm ▸ hy
+      obtain ⟨x, _, rfl⟩ := hh
+      exact ⟨x, ⟨le_trans (by norm_num) hy.1, hy.2⟩, rfl⟩
+
+/-!
+Exercise. Determine which inclusion always holds for either round trip
+and give sufficient hypotheses for equality.
+
+Hint. For a domain point use that same point as witness. For a target
+point ask whether it can be reached.
+
+Solution. Every member of a domain set maps into its image. A point in
+the inverse image of that image agrees in value with some member, hence
+is that member under injectivity. In the other direction the image of
+an inverse image lies inside the original target set. Surjectivity
+makes every member reachable. Chapter 1 supplies both precise tests.
+-/
+
+theorem roundTrips (f : X → Y) (A : Set X) (B : Set Y) :
+    A ⊆ f ⁻¹' (f '' A) ∧ (Injective f → f ⁻¹' (f '' A) = A) ∧
+    f '' (f ⁻¹' B) ⊆ B ∧ (Surjective f → f '' (f ⁻¹' B) = B) :=
+  ⟨subset_preimage_image f A, fun h ↦ (recoverInputs f).mp h A,
+    image_preimage_subset f B, image_preimage_eq B⟩
+
+/-!
+Exercise. Compare inverse images and images on inclusions, binary
+unions, intersections and differences. Determine what improves when
+the function is injective.
+
+Hint. An image point may have two different witnesses, one for each
+of two sets. An inverse image tests a single output throughout.
+
+Solution. Evaluate target membership at f(x). This preserves an
+implication, a disjunction, a conjunction and a conjunction with a
+negation. These give the four inverse image rules. For images reuse
+a witness under inclusion, and for unions record which side it came
+from. A common domain witness gives membership in both images.
+In reverse, injectivity identifies the two witnesses. For a difference
+of images a witness on the first side cannot lie in the second set.
+Conversely a witness outside the second set can have its value there
+only through another witness, which injectivity excludes.
+-/
+
+theorem inverseBooleanRules (f : X → Y) (A B : Set Y) :
+    (A ⊆ B → f ⁻¹' A ⊆ f ⁻¹' B) ∧
+    f ⁻¹' (A ∪ B) = f ⁻¹' A ∪ f ⁻¹' B ∧
+    f ⁻¹' (A ∩ B) = f ⁻¹' A ∩ f ⁻¹' B ∧
+    f ⁻¹' (A \ B) = f ⁻¹' A \ f ⁻¹' B :=
+  ⟨fun h _ hx ↦ h hx, rfl, rfl, rfl⟩
+
+theorem directBooleanRules (f : X → Y) (A B : Set X) :
+    (A ⊆ B → f '' A ⊆ f '' B) ∧ f '' (A ∪ B) = f '' A ∪ f '' B ∧
+    f '' (A ∩ B) ⊆ f '' A ∩ f '' B ∧
+    (Injective f → f '' (A ∩ B) = f '' A ∩ f '' B) ∧
+    f '' A \ f '' B ⊆ f '' (A \ B) ∧
+    (Injective f → f '' (A \ B) = f '' A \ f '' B) :=
+  ⟨fun h ↦ image_mono h, image_union f A B, image_inter_subset f A B,
+    fun h ↦ image_inter h, subset_image_sdiff f A B, fun h ↦ image_sdiff h A B⟩
+
+/-!
+Example. Collapsing the two truth values to one point makes both
+exceptional inclusions strict.
+
+Proof. Take the two distinct singletons. Their intersection is empty
+but both images contain the unique point. Their difference in the
+first order contains false, whose value also occurs on the second
+side. Thus this value disappears from the difference of the images.
+-/
+
+theorem mergedWitnesses :
+    let f := fun _ : Bool ↦ ()
+    let A : Set Bool := {false}
+    let B : Set Bool := {true}
+    f '' (A ∩ B) ≠ f '' A ∩ f '' B ∧ f '' (A \ B) ≠ f '' A \ f '' B := by
+  dsimp only
+  constructor
+  · intro h
+    have hh := Set.ext_iff.mp h ()
+    simp at hh
+  · intro h
+    have hh := Set.ext_iff.mp h ()
+    simp at hh
+
+/-!
+Exercise. Extend the union and intersection rules to arbitrary indexed
+families. Take special care over the intersection with no indices.
+
+Hint. For a nonempty family choose one witness at a fixed index and
+use injectivity to compare it with all others.
+
+Solution. For inverse images, testing f(x) commutes with either an
+existential or a universal quantifier over the index. For a direct
+image of a union one can exchange the witness and the index. For an
+intersection, one common witness works at all indices. In reverse
+choose a witness from the first available index. Injectivity forces
+every other witness to coincide with it. With no index the two sides
+are the range and the whole target, so equality requires surjectivity.
+-/
+
+theorem indexedOperations {ι : Type*} (f : X → Y) (A : ι → Set X) (B : ι → Set Y) :
+    f ⁻¹' (⋃ i, B i) = ⋃ i, f ⁻¹' B i ∧ f ⁻¹' (⋂ i, B i) = ⋂ i, f ⁻¹' B i ∧
+    f '' (⋃ i, A i) = ⋃ i, f '' A i ∧ f '' (⋂ i, A i) ⊆ ⋂ i, f '' A i :=
+  ⟨preimage_iUnion, preimage_iInter, image_iUnion, image_iInter_subset A f⟩
+
+theorem indexedInjective {ι : Type*} [Nonempty ι] {f : X → Y} (hf : Injective f)
+    (A : ι → Set X) : f '' (⋂ i, A i) = ⋂ i, f '' A i :=
+  InjOn.image_iInter_eq (s := A) (fun _ _ _ _ h ↦ hf h)
+
+theorem emptyIntersectionTest {ι : Type*} [IsEmpty ι] (f : X → Y) (A : ι → Set X) :
+    f '' (⋂ i, A i) = (⋂ i, f '' A i) ↔ Surjective f := by
+  simp only [iInter_of_empty, image_univ, range_eq_univ]
+
+/-!
+Exercise. Pull back a set by a composite. Then classify what can be
+inferred about injectivity and surjectivity of either factor and the
+composite.
+
+Hint. Ask which factor first sees a repeated value, and which one has
+to hit the final target.
+
+Solution. A point is accepted by the composite exactly when its first
+image passes the second inverse-image test. If both maps are injective
+cancel the outer and then the inner equality. If both are surjective,
+lift the target through the second and then the first. Injectivity
+of the composite forces injectivity of the first factor, since the
+second preserves equalities. Surjectivity forces surjectivity of the
+last factor, since every composite value is one of its outputs.
+-/
+
+theorem compositeTests (f : X → Y) (g : Y → Z) (C : Set Z) :
+    (g ∘ f) ⁻¹' C = f ⁻¹' (g ⁻¹' C) ∧
+    (Injective f → Injective g → Injective (g ∘ f)) ∧
+    (Injective (g ∘ f) → Injective f) ∧
+    (Surjective f → Surjective g → Surjective (g ∘ f)) ∧
+    (Surjective (g ∘ f) → Surjective g) := by
+  refine ⟨rfl, fun hf hg ↦ hg.comp hf, ?_, fun hf hg ↦ hg.comp hf, ?_⟩
+  · intro h x y he
+    exact h (congrArg g he)
+  · intro h z
+    obtain ⟨x, hx⟩ := h z
+    exact ⟨f x, hx⟩
+
+/-!
+Example. Include a one-point set as false in the truth values and
+then forget the truth value.
+
+Proof. The composite is the identity on the one-point set. The first
+map misses true. The second identifies true with false. This disproves
+both remaining implications even for a bijective composite.
+-/
+
+theorem missingConverses :
+    let f := fun _ : Unit ↦ false
+    let g := fun _ : Bool ↦ ()
+    Bijective (g ∘ f) ∧ ¬Surjective f ∧ ¬Injective g := by
+  refine ⟨⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦ ⟨(), Subsingleton.elim _ _⟩⟩, ?_, ?_⟩
+  · intro h
+    obtain ⟨x, hx⟩ := h true
+    exact Bool.false_ne_true hx
+  · intro h
+    exact Bool.false_ne_true (h (show (fun _ : Bool ↦ ()) false = () from rfl) : false = true)
+
+/-!
+Workshop. Decide when a one-sided inverse forces cancellation. Find
+examples with just one kind of inverse, test uniqueness for each kind,
+and settle the case where both exist.
+
+Hint. Make a choice on a missing target value for a left inverse. For
+a right inverse make a choice among several preimages.
+
+Solution. A left inverse cancels equal outputs. A right inverse supplies
+a preimage of every target. Including false as a single point has a
+left inverse by forgetting the truth value but no right inverse because
+true is missed. Forgetting the truth value has a right inverse but no
+left inverse since the two inputs agree in value. There are two sections
+choosing false or true. For two left inverses insert a truth value as
+a pair of equal truth values and use either projection. They disagree
+on the pair (false,true). When both kinds exist the lemma at the start
+of the chapter proves bijectivity and identifies the inverses.
+
+Scope. In the examples Unit denotes a one-point type. All positive
+composition and inverse statements hold on arbitrary types.
+-/
+
+theorem inverseConsequences (f : X → Y) :
+    ((∃ g, LeftInverse g f) → Injective f) ∧ ((∃ h, RightInverse h f) → Surjective f) :=
+  ⟨fun ⟨_, hg⟩ ↦ hg.injective, fun ⟨_, hh⟩ ↦ hh.surjective⟩
+
+theorem oneSidedExamples :
+    let f := fun _ : Unit ↦ false
+    let g := fun _ : Bool ↦ ()
+    LeftInverse g f ∧ (¬ ∃ k, RightInverse k f) ∧
+    RightInverse f g ∧ (¬ ∃ k, LeftInverse k g) := by
+  obtain ⟨_, hns, hni⟩ := missingConverses
+  exact ⟨fun _ ↦ Subsingleton.elim _ _, fun ⟨_, h⟩ ↦ hns h.surjective,
+    fun _ ↦ Subsingleton.elim _ _, fun ⟨_, h⟩ ↦ hni h.injective⟩
+
+theorem nonuniqueSections :
+    ∃ f : Bool → Unit, ∃ g h : Unit → Bool, RightInverse g f ∧ RightInverse h f ∧ g ≠ h :=
+  ⟨fun _ ↦ (), fun _ ↦ false, fun _ ↦ true, fun _ ↦ Subsingleton.elim _ _,
+    fun _ ↦ Subsingleton.elim _ _, fun h ↦ Bool.false_ne_true (congrFun h ())⟩
+
+theorem nonuniqueRetractions :
+    ∃ f : Bool → Bool × Bool, ∃ g h : Bool × Bool → Bool,
+      LeftInverse g f ∧ LeftInverse h f ∧ g ≠ h :=
+  ⟨fun b ↦ (b, b), Prod.fst, Prod.snd, fun _ ↦ rfl, fun _ ↦ rfl,
+    fun h ↦ Bool.false_ne_true (congrFun h (false, true))⟩
+
+end Images
+
+/-!
+## 10. Detecting boundaries and separating points
+
+A subspace keeps the ambient opens by intersecting them with the
+subspace. A closed subspace can therefore transfer closedness to the
+ambient space.
+
+Exercise. Prove that a closed subset of a closed subspace is closed
+in the ambient space.
+
+Hint. Write the relative complement as the trace of an open set.
+
+Solution. The subset is the intersection of the subspace with the
+complement of that open set. Both factors are closed. The image under
+the subtype inclusion expresses the same set in ambient coordinates.
+-/
+
+section Boundaries
+
+variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+
+theorem closedTransitivity {S : Set X} (hs : IsClosed S)
+    {A : Set S} (ha : IsClosed A) : IsClosed ((Subtype.val : S → X) '' A) :=
+  hs.isClosedEmbedding_subtypeVal.isClosedMap A ha
+
+/-!
+Exercise. Prove closedness of the product of two closed subsets.
+
+Hint. Exclude one coordinate at a time.
+
+Solution. A point outside the rectangle either misses the first factor
+or misses the second. In the first case take the open complement of
+the first factor times the entire second space. In the second case
+reverse the roles. These open cylinders cover the complement exactly.
+-/
+
+theorem closedRectangle {A : Set X} {B : Set Y} (ha : IsClosed A)
+    (hb : IsClosed B) : IsClosed (A ×ˢ B) :=
+  ha.prod hb
+
+/-!
+Exercise. Remove a closed set from an open one, then an open set from
+a closed one. Determine the type of set left in each case.
+
+Hint. Removing a set intersects with its complement.
+
+Solution. The first intersection has two open factors and is open.
+The second intersection has two closed factors and is closed.
+-/
+
+theorem oppositeDifferences {U A : Set X} (hu : IsOpen U) (ha : IsClosed A) :
+    IsOpen (U \ A) ∧ IsClosed (A \ U) :=
+  ⟨hu.sdiff ha, ha.sdiff hu⟩
+
+/-!
+Theorem. Closure preserves inclusion and binary unions. For an arbitrary
+union it contains the union of the closures.
+
+Proof. The closure of a larger set is a closed superset of every smaller
+one. This gives monotonicity and hence containment of the closure of
+each individual member in the closure of the union. For two sets the
+union of their closures is itself closed and contains both sets,
+giving the reverse inclusion.
+-/
+
+theorem closureLaws {ι : Type*} (A B : Set X) (C : ι → Set X) :
+    (A ⊆ B → closure A ⊆ closure B) ∧
+    closure (A ∪ B) = closure A ∪ closure B ∧
+    (⋃ i, closure (C i)) ⊆ closure (⋃ i, C i) :=
+  ⟨fun h ↦ closure_mono h, closure_union,
+    iUnion_subset fun i ↦ closure_mono (subset_iUnion C i)⟩
+
+/-!
+Example. On the real line take the family of singletons at all nonzero
+reals. Zero lies in the closure of the union but in none of the separate
+closures.
+
+Proof. Their union is the complement of zero. Every neighborhood of
+zero contains a small positive real, so zero lies in its closure.
+Each individual singleton is closed and omits zero. This also diagnoses
+a tempting quantifier error. A neighborhood may meet some member of
+the family while the choice of member depends on the neighborhood.
+-/
+
+theorem missingLimit :
+    let A := fun x : {x : ℝ // x ≠ 0} ↦ ({x.val} : Set ℝ)
+    (0 : ℝ) ∈ closure (⋃ i, A i) ∧ (0 : ℝ) ∉ ⋃ i, closure (A i) := by
+  let A := fun x : {x : ℝ // x ≠ 0} ↦ ({x.val} : Set ℝ)
+  have he : (⋃ i, A i) = ({0} : Set ℝ)ᶜ := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨i, hi⟩ := mem_iUnion.mp hx
+      exact (mem_singleton_iff.mp hi : x = i.val) ▸ i.property
+    · intro hx
+      exact mem_iUnion.mpr ⟨⟨x, hx⟩, rfl⟩
+  change (0 : ℝ) ∈ closure (⋃ i, A i) ∧ (0 : ℝ) ∉ ⋃ i, closure (A i)
+  constructor
+  · rw [he, closure_compl_singleton]
+    exact mem_univ _
+  · intro h
+    obtain ⟨i, hi⟩ := mem_iUnion.mp h
+    change (0 : ℝ) ∈ closure ({i.val} : Set ℝ) at hi
+    rw [isClosed_singleton.closure_eq] at hi
+    exact i.property (mem_singleton_iff.mp hi).symm
+
+/-!
+Exercise. Show that the closure of a rectangle is the rectangle made
+from the two closures.
+
+Hint. Work with a basic neighborhood about a proposed pair.
+
+Solution. Each coordinate neighborhood lifts to a cylinder. If every
+neighborhood of the pair meets the original rectangle, these cylinders
+give the respective closure tests. Conversely shrink an arbitrary open
+neighborhood of the pair to a basic rectangle. The two closure conditions
+supply points in the respective factors. Together they give a point of
+the desired intersection.
+-/
+
+theorem rectangleClosure (A : Set X) (B : Set Y) :
+    closure (A ×ˢ B) = closure A ×ˢ closure B :=
+  closure_prod_eq
+
+/-!
+Theorem. A linearly ordered space with its order topology is Hausdorff.
+A product of two Hausdorff spaces and any subspace of a Hausdorff space
+are Hausdorff as well. The order topology is generated by the strict
+upper and lower rays.
+
+Proof. Take x smaller than y. If a third point lies strictly between
+them, use the rays strictly below and above that point. Otherwise the
+rays strictly below y and strictly above x are already disjoint.
+For two different pairs use disjoint neighborhoods in a coordinate
+where they differ, lifted to cylinders in the product. For a subspace,
+intersect the ambient neighborhoods with the subspace.
+-/
+
+theorem orderSeparation (L : Type*) [TopologicalSpace L] [LinearOrder L]
+    [OrderTopology L] : T2Space L := inferInstance
+
+theorem productSeparation [T2Space X] [T2Space Y] : T2Space (X × Y) := inferInstance
+
+theorem subspaceSeparation [T2Space X] (S : Set X) : T2Space S := inferInstance
+
+/-!
+Exercise. The diagonal is the set of pairs with equal coordinates.
+Prove it is closed precisely for Hausdorff spaces.
+
+Hint. A rectangle misses the diagonal exactly when its factors are
+disjoint.
+
+Solution. In a Hausdorff space, surround each pair of distinct points
+by the product of disjoint neighborhoods. These rectangles cover the
+complement of the diagonal. Conversely, if that complement is open,
+fit a basic rectangle around any pair in it. The two factors separate
+the two points.
+-/
+
+theorem diagonalTest : T2Space X ↔ IsClosed (diagonal X) :=
+  t2_iff_isClosed_diagonal
+
+/-!
+Exercise. Characterize T₁ by demanding that for any ordered pair of
+distinct points there be an open set containing the first and missing
+the second.
+
+Hint. Fix the point to be omitted and take a union.
+
+Solution. In a T₁ space the complement of the second singleton works.
+Conversely the union of the proposed open sets, as the first point
+varies, equals that complement. Thus every singleton is closed.
+-/
+
+theorem singlePointTest :
+    T1Space X ↔ Pairwise fun x y ↦ ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ y ∉ U :=
+  t1Space_iff_exists_open
+
+/-!
+Workshop. The boundary of A consists of points in both its closure and
+the closure of its complement. Split the closure into interior and
+boundary, characterize clopen sets by the boundary and compute it for
+open sets. Does every open set equal the interior of its closure?
+
+Hint. A point fails to be interior exactly when every neighborhood meets
+the complement. Try deleting one point of the real line.
+
+Solution. The hint says the boundary consists of closure points left
+over after removing the interior. This gives a disjoint decomposition.
+If the boundary is empty, the closure equals the interior. Since A lies
+between these sets it is both open and closed. Conversely a clopen set
+already equals both, so its boundary is empty. For open A the interior
+is A itself, leaving the closure minus A. Finally the punctured real
+line is open and dense. Taking closure then interior restores zero.
+
+Scope. The last counterexample depends on the absence of isolated points
+on the real line. The preceding boundary formulas hold in every topology.
+-/
+
+theorem boundaryRules (A : Set X) :
+    Disjoint (interior A) (frontier A) ∧
+    closure A = interior A ∪ frontier A ∧
+    (frontier A = ∅ ↔ IsClopen A) ∧
+    (IsOpen A ↔ frontier A = closure A \ A) := by
+  have hi : interior A ⊆ closure A := interior_subset.trans subset_closure
+  refine ⟨Set.disjoint_left.mpr (fun _ hx h ↦ h.2 hx), ?_,
+    isClopen_iff_frontier_eq_empty.symm, fun h ↦ h.frontier_eq, ?_⟩
+  · ext x
+    change x ∈ closure A ↔ x ∈ interior A ∨ x ∈ closure A ∧ x ∉ interior A
+    exact ⟨fun h ↦ or_iff_not_imp_left.mpr (fun hn ↦ ⟨h, hn⟩),
+      fun h ↦ h.elim (fun hx ↦ hi hx) And.left⟩
+  · intro h
+    apply interior_eq_iff_isOpen.mp
+    apply Subset.antisymm interior_subset
+    intro x hx
+    by_contra hn
+    have hh : x ∈ frontier A := ⟨subset_closure hx, hn⟩
+    rw [h] at hh
+    exact hh.2 hx
+
+theorem punctureRestored :
+    IsOpen ({0} : Set ℝ)ᶜ ∧ ({0} : Set ℝ)ᶜ ≠ interior (closure ({0} : Set ℝ)ᶜ) := by
+  refine ⟨isClosed_singleton.isOpen_compl, ?_⟩
+  rw [closure_compl_singleton, interior_univ]
+  intro h
+  have hz : (0 : ℝ) ∈ ({0} : Set ℝ)ᶜ := h.symm ▸ mem_univ _
+  exact hz rfl
+
+end Boundaries
+
+/-!
+## 11. Assembling continuous maps
+
+Lemma. On the real line the open-set definition of continuity is
+equivalent to the following requirement. At each x and for every
+positive ε some positive δ forces the output distance below ε whenever
+the input distance from x is below δ.
+
+Proof. If inverse images of opens are open, pull back the ε-ball about
+the output at x. It contains an open δ-ball about x. Conversely, for a
+point of the inverse image of an open set choose an ε-ball at its image
+inside the given open. The δ supplied by the test gives an open ball
+inside the inverse image. This works at every point, proving openness.
+-/
+
+theorem realContinuity (f : ℝ → ℝ) :
+    Continuous f ↔ ∀ x, ∀ ε > 0, ∃ δ > 0, ∀ y, |y - x| < δ → |f y - f x| < ε := by
+  simp only [continuous_iff_continuousAt, Metric.continuousAt_iff, Real.dist_eq]
+
+/-!
+Theorem. Besides the closure criterion of Chapter 2, two further
+conditions are equivalent to continuity. Every closed set has closed
+inverse image. At each point any neighborhood of the value contains
+the image of some neighborhood of the point.
+
+Proof. The first equivalence follows by complementing before and
+after inverse image. For the second, take the inverse image of a
+neighborhood under a continuous map. It contains the inverse image
+of an open neighborhood, hence is a neighborhood. Conversely the
+proposed neighborhood lies inside the inverse image. Applying this
+at every point of the inverse image of an open set proves it open.
+-/
+
+section Assembly
+
+variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
+
+theorem closedPreimages (f : X → Y) :
+    Continuous f ↔ ∀ B, IsClosed B → IsClosed (f ⁻¹' B) :=
+  continuous_iff_isClosed
+
+theorem neighborhoodImages (f : X → Y) :
+    Continuous f ↔ ∀ x, ∀ V ∈ 𝓝 (f x), ∃ U ∈ 𝓝 x, f '' U ⊆ V := by
+  rw [continuous_iff_continuousAt]
+  constructor
+  · intro h x V hV
+    exact ⟨f ⁻¹' V, (h x).preimage_mem_nhds hV, image_preimage_subset f V⟩
+  · intro h x
+    apply tendsto_def.mpr
+    intro V hV
+    obtain ⟨U, hU, hUV⟩ := h x V hV
+    exact mem_of_superset hU (fun y hy ↦ hUV ⟨y, hy, rfl⟩)
+
+/-!
+Example. A homeomorphism is a continuous map with a continuous two-sided
+inverse. On the real line the affine map x ↦ 3x + 1 is a homeomorphism.
+
+Proof. Subtract one and divide by three. Substitution in either order
+returns the input. Both formulas use continuous arithmetic operations
+and a fixed nonzero denominator.
+-/
+
+theorem affineHomeomorphism :
+    let f := fun x : ℝ ↦ 3 * x + 1
+    let g := fun y : ℝ ↦ (y - 1) / 3
+    Continuous f ∧ Continuous g ∧ LeftInverse g f ∧ RightInverse g f := by
+  refine ⟨(continuous_const.mul continuous_id).add continuous_const,
+    (continuous_id.sub continuous_const).div_const _, ?_, ?_⟩
+  · intro x
+    change (3 * x + 1 - 1) / 3 = x
+    ring
+  · intro y
+    change 3 * ((y - 1) / 3) + 1 = y
+    ring
+
+/-!
+Theorem. Constant maps, inclusions of subspaces and composites of
+continuous maps are continuous. One may restrict the domain or view
+the same output as an element of a subspace containing all values.
+Conversely one may enlarge that target back to the ambient space.
+
+Proof. A constant pulls back opens to the empty or whole space. An
+inclusion pulls them back to their traces, open by definition. For
+composition pull back first through the outer and then through the
+inner map. Domain restriction and target enlargement are compositions
+with inclusions. For target restriction, lift an open set of the smaller
+target to an ambient open set. Its inverse image is unchanged because
+all values already belong to the smaller target.
+-/
+
+theorem constantMap (y : Y) : Continuous (fun _ : X ↦ y) :=
+  continuous_const
+
+theorem includeSubspace (A : Set X) : Continuous (Subtype.val : A → X) :=
+  continuous_subtype_val
+
+theorem composeMaps {f : X → Y} {g : Y → Z} (hf : Continuous f) (hg : Continuous g) :
+    Continuous (g ∘ f) :=
+  hg.comp hf
+
+theorem restrictInput {f : X → Y} (hf : Continuous f) (A : Set X) :
+    Continuous (fun x : A ↦ f x) :=
+  composeMaps (includeSubspace A) hf
+
+theorem changeTarget {S : Set Y} (f : X → S) :
+    Continuous f ↔ Continuous (fun x ↦ (f x : Y)) :=
+  IsInducing.subtypeVal.continuous_iff
+
+/-!
+Lemma. Continuity on every member of an open cover gives continuity
+on the entire space.
+
+Proof. Intersect the inverse image of an open set with each cover
+member. Each intersection is relatively open there. Since the member
+itself is open the intersection is open in the entire domain. Their
+union is the desired inverse image.
+-/
+
+theorem openPasting {ι : Type*} {f : X → Y} (U : ι → Set X)
+    (ho : ∀ i, IsOpen (U i)) (hc : ⋃ i, U i = univ)
+    (hf : ∀ i, ContinuousOn f (U i)) : Continuous f := by
+  refine continuous_of_cover_nhds ?_ hf
+  intro x
+  obtain ⟨i, hi⟩ := iUnion_eq_univ_iff.mp hc x
+  exact ⟨i, (ho i).mem_nhds hi⟩
+
+/-!
+Theorem. A map into a binary product is continuous exactly when its
+two components are continuous.
+
+Proof. Projecting the map onto either coordinate preserves continuity.
+In reverse the inverse image of a basic rectangle is the intersection
+of the two corresponding inverse images, which is open. Unions handle
+all other opens.
+-/
+
+theorem twoCoordinates (f : X → Y) (g : X → Z) :
+    Continuous (fun x ↦ (f x, g x)) ↔ Continuous f ∧ Continuous g :=
+  ⟨fun h ↦ ⟨continuous_fst.comp h, continuous_snd.comp h⟩,
+    fun ⟨hf, hg⟩ ↦ hf.prodMk hg⟩
+
+/-!
+Exercise. An embedding is a map giving a homeomorphism onto its image
+with the subspace topology. Prove that inserting a fixed coordinate
+on either side gives an embedding.
+
+Hint. Project away the inserted coordinate.
+
+Solution. Both insertions are continuous by the coordinate criterion,
+using an identity and a constant. Projection is continuous and gives
+a left inverse. Hence insertion is injective and restricting the
+projection to the image supplies its continuous inverse.
+-/
+
+theorem coordinateSlices (x : X) (y : Y) :
+    IsEmbedding (fun a : X ↦ (a, y)) ∧ IsEmbedding (fun b : Y ↦ (x, b)) :=
+  ⟨isEmbedding_prodMkLeft y, isEmbedding_prodMkRight x⟩
+
+/-!
+Exercise. Given two continuous maps into a linearly ordered space
+with the order topology, prove that the set where the first value
+is at most the second is closed and the pointwise minimum is continuous.
+
+Hint. First separate any two values in strictly decreasing order.
+Then paste along the equality set.
+
+Solution. For a strict inequality take disjoint ordered rays around
+the values as in Chapter 10. Throughout the intersection of their
+inverse images the same strict inequality persists. This proves that
+the complement of the weak comparison is open. The two weak comparison
+sets, in opposite orders, are therefore closed and cover the space.
+On each the minimum is the corresponding smaller function. The two
+choices agree on the overlap, so closed pasting applies.
+-/
+
+theorem orderedMinimum {L : Type*} [LinearOrder L] [TopologicalSpace L] [OrderTopology L]
+    {f g : X → L} (hf : Continuous f) (hg : Continuous g) :
+    IsClosed {x | f x ≤ g x} ∧ Continuous (fun x ↦ min (f x) (g x)) :=
+  ⟨isClosed_le hf hg, hf.min hg⟩
+
+/-!
+Exercise. Show that applying a continuous map to each factor of a
+product gives a continuous map of products.
+
+Hint. Compose each map with its input projection.
+
+Solution. Each resulting component is a composite of two continuous
+maps. Pairing these composites gives exactly the desired map, so the
+two-coordinate criterion applies.
+-/
+
+theorem mapBothFactors {W : Type*} [TopologicalSpace W] {f : X → Y} {g : Z → W}
+    (hf : Continuous f) (hg : Continuous g) : Continuous (Prod.map f g) :=
+  hf.prodMap hg
+
+/-!
+Exercise. Prove that a continuous function of two variables is
+continuous in either variable when the other is held fixed.
+
+Hint. Insert a fixed coordinate before applying the function.
+
+Solution. The two insertions are continuous as shown above. Composing
+the joint function with each one gives the respective partial function.
+-/
+
+theorem separateVariables {F : X × Y → Z} (hf : Continuous F) :
+    (∀ y, Continuous (fun x ↦ F (x, y))) ∧ (∀ x, Continuous (fun y ↦ F (x, y))) :=
+  ⟨fun y ↦ hf.comp (.prodMk_left y), fun x ↦ hf.comp (.prodMk_right x)⟩
+
+end Assembly
+
+/-!
+Workshop. On the plane divide xy by x² + y² off the origin and use
+zero at the origin. Prove continuity on every horizontal and vertical
+line, compute the diagonal restriction and decide joint continuity.
+
+Hint. At a nonzero fixed coordinate the denominator stays positive.
+At a zero fixed coordinate the numerator vanishes.
+
+Solution. Each slice with a nonzero fixed coordinate is a quotient of
+continuous polynomials with positive denominator. All remaining slices
+are constant zero. Along the diagonal the value is one half away from
+zero and zero at zero. Were the function continuous, the diagonal
+restriction would also be continuous. The inverse image of the closed
+singleton containing one half would be closed. This is the punctured
+real line, whose closure also contains zero. The contradiction proves
+failure of joint continuity.
+
+Scope. In Lean division of zero by zero gives zero. This convention
+implements exactly the assigned value at the origin in this formula.
+-/
+
+noncomputable def crossRatioField (p : ℝ × ℝ) : ℝ :=
+  p.1 * p.2 / (p.1 ^ 2 + p.2 ^ 2)
+
+theorem sliceContinuity :
+    (∀ y, Continuous (fun x ↦ crossRatioField (x, y))) ∧
+    (∀ x, Continuous (fun y ↦ crossRatioField (x, y))) := by
+  constructor
+  · intro y
+    by_cases h : y = 0
+    · simp [crossRatioField, h, continuous_const]
+    · exact (continuous_id.mul continuous_const).div
+        ((continuous_id.pow 2).add continuous_const) (fun x ↦
+          (add_pos_of_nonneg_of_pos (sq_nonneg x) (sq_pos_of_ne_zero h)).ne')
+  · intro x
+    by_cases h : x = 0
+    · simp [crossRatioField, h, continuous_const]
+    · exact (continuous_const.mul continuous_id).div
+        (continuous_const.add (continuous_id.pow 2)) (fun y ↦
+          (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero h) (sq_nonneg y)).ne')
+
+theorem diagonalValues (x : ℝ) :
+    crossRatioField (x, x) = if x = 0 then 0 else 1 / 2 := by
+  by_cases hx : x = 0
+  · simp [hx, crossRatioField]
+  · rw [ite_eq_right hx]
+    change x * x / (x ^ 2 + x ^ 2) = 1 / 2
+    rw [div_eq_iff (add_pos (sq_pos_of_ne_zero hx) (sq_pos_of_ne_zero hx)).ne']
+    ring
+
+theorem jointFailure : ¬ Continuous crossRatioField := by
+  intro h
+  have hc : Continuous (fun x : ℝ ↦ crossRatioField (x, x)) :=
+    h.comp (continuous_id.prodMk continuous_id)
+  have he : (fun x : ℝ ↦ crossRatioField (x, x)) ⁻¹' {1 / 2} = ({0} : Set ℝ)ᶜ := by
+    ext x
+    by_cases hx : x = 0 <;> norm_num [diagonalValues, hx]
+  have hclosed := (show IsClosed ({1 / 2} : Set ℝ) from isClosed_singleton).preimage hc
+  rw [he] at hclosed
+  have hz : (0 : ℝ) ∈ closure ({0} : Set ℝ)ᶜ := by
+    rw [closure_compl_singleton]
+    exact mem_univ _
+  rw [hclosed.closure_eq] at hz
+  exact hz rfl
 
 end MathBooks.Topology

@@ -13,6 +13,12 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
+import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FieldSimp
+
 namespace MathBooks.Fourier
 
 open Filter MeasureTheory
@@ -29,7 +35,7 @@ whether error is measured pointwise, uniformly or in mean square.
 Reading routes. For vibrations and periodic signals, follow Chapters 1 to 4.
 For continuous spectra, read Chapters 2, 3, 5 and 6. For finite observations
 and arithmetic, read Chapters 2, 4, 7 and 8. Try each workshop before revealing
-the hint and solution.
+the hint and solution. Chapter 9 develops the complex arithmetic used in\nthe opening examples. Chapters 10, 11 and 12 extend the periodic, continuous\nand finite routes respectively.
 
 Prerequisites. We assume differential and integral calculus, complex arithmetic,
 linear algebra and the basic convergence theorems for integrals. We write i
@@ -813,9 +819,10 @@ The number of units is Euler's totient φ(q).
 
 Scope. We use finite character duality, including that the characters
 separate distinct units and number φ(q). For the prime application we use
-Mathlib's analytic divergence theorem. It states that for a unit class a
-the series of log(p)/p over primes in that class diverges. Our task is to
-isolate a residue by averaging and deduce unbounded prime occurrence.
+Mathlib's theorem on infinitely many primes in a unit class. Its analytic
+input is the divergence of the sum of log(p)/p over primes in that class.
+We explain the implication below. Lean uses the infinitude result directly,
+translates it to congruences and deduces the existence of arbitrarily large primes.
 -/
 
 section Arithmetic
@@ -900,5 +907,719 @@ theorem successive_classes (B : ℕ) :
   exact ⟨p, r, hB, hr, hp, hq, h₁, h₃⟩
 
 end Arithmetic
+
+/-!
+## 9. Complex amplitudes and phase
+
+Two coordinates suffice to store the strengths of a cosine and a sine.
+Draw the first along a horizontal axis and the second along a vertical
+axis. The length of the resulting arrow gives the new amplitude. Its
+direction specifies how far to shift the cosine.
+
+Scope. We work with complex scalars, then complex sequences indexed
+from zero. We treat zero amplitude separately when taking ratios.
+
+Exercise. Interpret the modulus geometrically, identify its zeros and
+compute how real scaling affects it. Establish the product and triangle
+laws for two complex numbers and find the modulus of a reciprocal.
+
+Hint. Write each squared length as the sum of two coordinate squares.
+
+Solution. The Pythagorean formula gives the distance to the origin and
+both squares must vanish for this distance to be zero. A real dilation
+multiplies each square by the square of its factor, giving the absolute
+value after taking the square root. In a product the coordinates are
+xu − yv and xv + yu. Squaring and adding cancels the mixed terms, leaving
+the product of squared lengths. For a sum the mixed contribution is
+twice the dot product, bounded above by twice the product of lengths
+by Cauchy–Schwarz. This gives the square of the desired upper bound.
+Finally a nonzero number times its reciprocal has modulus one, so the
+reciprocal length is one divided by the original length.
+-/
+
+open scoped ComplexConjugate
+
+theorem modulus_distance (z : ℂ) :
+    ‖z‖ = Real.sqrt (z.re ^ 2 + z.im ^ 2) ∧ ‖z‖ = dist z 0 :=
+  ⟨Complex.norm_eq_sqrt_sq_add_sq z, (dist_zero_right z).symm⟩
+
+theorem modulus_zero (z : ℂ) : ‖z‖ = 0 ↔ z = 0 := norm_eq_zero
+
+theorem modulus_dilation (a : ℝ) (z : ℂ) : ‖(a : ℂ) * z‖ = |a| * ‖z‖ := by
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+
+theorem modulus_product_sum (z w : ℂ) :
+    ‖z * w‖ = ‖z‖ * ‖w‖ ∧ ‖z + w‖ ≤ ‖z‖ + ‖w‖ :=
+  ⟨norm_mul _ _, norm_add_le _ _⟩
+
+theorem modulus_reciprocal (z : ℂ) : ‖1 / z‖ = 1 / ‖z‖ := by
+  rw [norm_div, norm_one]
+
+/-!
+Exercise. Describe conjugation as a motion of the plane. Find the
+product of a number with its conjugate and invert a point on the unit
+circle.
+
+Hint. Use the difference of two squares and the square of the imaginary
+unit.
+
+Solution. Conjugation keeps the horizontal coordinate and negates the
+vertical one. It is reflection in the horizontal axis. Multiplication by
+the reflected point gives x² − (iy)² = x² + y², the squared modulus. On
+the unit circle the product is one, which identifies the inverse.
+-/
+
+theorem conjugate_reflects (z : ℂ) :
+    (conj z).re = z.re ∧ (conj z).im = -z.im := by simp
+
+theorem conjugate_product (z : ℂ) : z * conj z = (‖z‖ : ℂ) ^ 2 :=
+  Complex.mul_conj' z
+
+theorem unit_circle_inverse (z : ℂ) (h : ‖z‖ = 1) : 1 / z = conj z := by
+  rw [one_div]
+  apply inv_eq_of_mul_eq_one_right
+  rw [conjugate_product, h]
+  simp
+
+/-!
+Workshop. A complex sequence converges to w when its distances from
+w tend to zero. A Cauchy sequence has all pairs of sufficiently late
+terms arbitrarily close. Prove uniqueness of a limit and equivalence
+of convergence with the Cauchy property. Then prove convergence of a
+series whose term lengths have a summable real majorant.
+
+Hint. Bound both coordinate differences by the length of the difference.
+For a series compare tails.
+
+Solution. Two proposed limits lie within twice any positive tolerance
+of one another by comparing both to the same late term. Hence they
+coincide. Comparing two late terms to a common limit proves the Cauchy
+condition in the same way. Conversely each coordinate of a Cauchy
+sequence is real Cauchy and therefore converges. The Euclidean length
+formula combines their limits. For the series, any finite tail has
+length at most the sum of the corresponding majorant terms by the
+triangle inequality. These bounds become arbitrarily small. Completeness
+gives the limit, even when finite sums are taken in arbitrary order.
+-/
+
+theorem complex_limit_unique {u : ℕ → ℂ} {a b : ℂ}
+    (ha : Tendsto u atTop (𝓝 a)) (hb : Tendsto u atTop (𝓝 b)) : a = b :=
+  tendsto_nhds_unique ha hb
+
+theorem complex_cauchy (u : ℕ → ℂ) :
+    (∃ z, Tendsto u atTop (𝓝 z)) ↔ CauchySeq u := by
+  constructor
+  · rintro ⟨z, hz⟩
+    exact hz.cauchySeq
+  · exact cauchySeq_tendsto_of_complete
+
+theorem complex_series_comparison {z : ℕ → ℂ} {a : ℕ → ℝ}
+    (ha : Summable a) (hz : ∀ n, ‖z n‖ ≤ a n) : Summable z :=
+  Summable.of_norm_bounded ha hz
+
+/-!
+Exercise. Combine a cosine of angular frequency c weighted by a and
+a sine of the same frequency weighted by b into one shifted cosine.
+Determine both trigonometric coordinates of its phase.
+
+Hint. Regard a and b as the Cartesian coordinates of one complex point.
+
+Solution. Take the phase φ to be its argument and A to be its length.
+The horizontal and vertical projections are A cos φ = a and A sin φ = b.
+Divide by A to obtain the phase coordinates whenever A is nonzero.
+Expanding the cosine of ct − φ and multiplying through by A produces
+the required sum. If A is zero both coefficients vanish and the identity
+survives with any choice of phase.
+-/
+
+theorem amplitude_phase (a b c : ℝ) :
+    let A := Real.sqrt (a ^ 2 + b ^ 2)
+    ∃ φ : ℝ, (A ≠ 0 → Real.cos φ = a / A ∧ Real.sin φ = b / A) ∧
+      ∀ t : ℝ, a * Real.cos (c * t) + b * Real.sin (c * t) =
+        A * Real.cos (c * t - φ) := by
+  let z : ℂ := a + b * Complex.I
+  let A := Real.sqrt (a ^ 2 + b ^ 2)
+  have hc : A * Real.cos z.arg = a := by
+    simpa [z, A, Complex.norm_add_mul_I] using Complex.norm_mul_cos_arg z
+  have hs : A * Real.sin z.arg = b := by
+    simpa [z, A, Complex.norm_add_mul_I] using Complex.norm_mul_sin_arg z
+  refine ⟨z.arg, fun h => ⟨(eq_div_iff h).mpr ((mul_comm _ _).trans hc),
+    (eq_div_iff h).mpr ((mul_comm _ _).trans hs)⟩, ?_⟩
+  intro t
+  change _ = A * Real.cos (c * t - z.arg)
+  rw [Real.cos_sub]
+  calc
+    _ = (A * Real.cos z.arg) * Real.cos (c * t) +
+        (A * Real.sin z.arg) * Real.sin (c * t) := by rw [hc, hs]
+    _ = _ := by ring
+
+/-!
+## 10. The price of changing a coefficient
+
+Scope. Use the circle of period T with total measure one. We return to
+the notation of Chapter 3. Elements of L² are classes of functions equal
+almost everywhere. Only the continuous statements make pointwise claims.
+
+Theorem. A continuous function with absolutely summable coefficients is
+the uniform sum of its Fourier series.
+
+Proof. Each character has length one, so the supremum norm of any finite
+tail is bounded by the sum of the coefficient lengths in that tail.
+Completeness gives a continuous uniform limit. Uniform convergence implies
+convergence in L² since the total measure is one. The L² expansion from
+Chapter 3 identifies the limit almost everywhere. If two continuous
+representatives differed at a point, continuity would keep the difference
+away from zero on an open arc of positive measure, a contradiction.
+-/
+
+theorem uniform_fourier_of_summable {T : ℝ} [Fact (0 < T)]
+    (f : C(AddCircle T, ℂ)) (hf : Summable (fourierCoeff f)) :
+    HasSum (fun n : ℤ => fourierCoeff f n • fourier n) f :=
+  hasSum_fourier_series_of_summable hf
+
+/-!
+Example. Suppose a continuous recording has zero response at every
+integer frequency. Does it vanish at every point?
+
+Proof. Its coefficient sequence is identically zero, hence summable.
+The series of zero functions has sum zero in the uniform norm. Uniqueness
+of this limit forces the recording itself to vanish.
+-/
+
+theorem continuous_zero_of_coefficients_zero {T : ℝ} [Fact (0 < T)]
+    (f : C(AddCircle T, ℂ)) (h : ∀ n : ℤ, fourierCoeff f n = 0) :
+    f = 0 := by
+  have hz : Summable (fourierCoeff f) := by
+    simp only [show fourierCoeff f = fun _ => 0 from funext h, summable_zero]
+  have hs := hasSum_fourier_series_of_summable hz
+  simp only [h, zero_smul] at hs
+  exact hs.unique (hasSum_zero : HasSum (fun _ : ℤ => (0 : C(AddCircle T, ℂ))) 0)
+
+/-!
+Lemma. Write S for the partial sum through frequency N. For any
+polynomial p supported on the same frequency band, the squared error
+of p is the squared error of S plus the squared distance between S and p.
+
+Proof. The inner product of each retained mode with f − S vanishes.
+Indeed the coefficient contribution from f is canceled by that from S
+because distinct modes are orthogonal. By linearity every polynomial
+in the band is orthogonal to the residual. In particular S − p is.
+Now expand f − p as the sum of f − S and S − p. The two cross terms
+vanish in the squared norm.
+-/
+
+section Approximation
+
+variable {T : ℝ} [Fact (0 < T)]
+
+theorem best_approximation_identity (f : CircleL2 T) (N : ℕ) (c : ℤ → ℂ) :
+    let p : CircleL2 T := ∑ n ∈ frequencies N, c n • fourierLp 2 n
+    ‖f - p‖ ^ 2 = ‖f - partialSum f N‖ ^ 2 + ‖partialSum f N - p‖ ^ 2 := by
+  let p : CircleL2 T := ∑ n ∈ frequencies N, c n • fourierLp 2 n
+  change ‖f - p‖ ^ 2 = _
+  have hz (n : ℤ) (hn : n ∈ frequencies N) :
+      @inner ℂ _ _ (fourierLp 2 n) (f - partialSum f N) = 0 := by
+    rw [inner_sub_right, inner_fourier, partialSum,
+      (orthonormal_fourier (T := T)).inner_right_sum _ hn, sub_self]
+  have ha (a : ℤ → ℂ) :
+      @inner ℂ _ _ (∑ n ∈ frequencies N, a n • fourierLp 2 n) (f - partialSum f N) = 0 := by
+    rw [sum_inner]
+    exact Finset.sum_eq_zero fun n hn => by rw [inner_smul_left, hz n hn, mul_zero]
+  have ho : @inner ℂ _ _ (partialSum f N - p) (f - partialSum f N) = 0 := by
+    rw [inner_sub_left]
+    exact sub_eq_zero.mpr ((ha (fourierCoeff f)).trans (ha c).symm)
+  have hp := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero
+    (partialSum f N - p) (f - partialSum f N) ho
+  rw [show partialSum f N - p + (f - partialSum f N) = f - p by abel, add_comm] at hp
+  simpa only [pow_two] using hp
+
+/-!
+Workshop. Among all polynomials on that band find the minimum error
+and characterize every list of coefficients that realizes it.
+
+Hint. After comparing squared errors, test equality against one retained
+mode at a time.
+
+Solution. The second squared norm in the identity is nonnegative, so
+taking square roots shows S minimizes the error. Equality forces the
+second norm to vanish and hence p = S in L². Taking inner products with
+each retained mode recovers the corresponding coefficient. Conversely
+agreement on these indices gives identical finite sums. Values assigned
+to coefficients outside the band have no effect.
+-/
+
+theorem best_approximation (f : CircleL2 T) (N : ℕ) (c : ℤ → ℂ) :
+    ‖f - partialSum f N‖ ≤
+      ‖f - ∑ n ∈ frequencies N, c n • fourierLp 2 n‖ := by
+  have h := best_approximation_identity f N c
+  dsimp only at h
+  nlinarith [sq_nonneg ‖partialSum f N - ∑ n ∈ frequencies N, c n • fourierLp 2 n‖,
+    norm_nonneg (f - ∑ n ∈ frequencies N, c n • fourierLp 2 n)]
+
+theorem best_approximation_eq_iff (f : CircleL2 T) (N : ℕ) (c : ℤ → ℂ) :
+    ‖f - partialSum f N‖ =
+      ‖f - ∑ n ∈ frequencies N, c n • fourierLp 2 n‖ ↔
+    ∀ n ∈ frequencies N, c n = fourierCoeff f n := by
+  constructor
+  · intro he
+    have h := best_approximation_identity f N c
+    dsimp only at h
+    rw [← he, left_eq_add, sq_eq_zero_iff, norm_eq_zero, sub_eq_zero] at h
+    intro n hn
+    have hi := congrArg (fun g : CircleL2 T => @inner ℂ _ _ (fourierLp 2 n) g) h
+    change @inner ℂ _ _ (fourierLp 2 n) (∑ j ∈ frequencies N, fourierCoeff f j • fourierLp 2 j) =
+      @inner ℂ _ _ (fourierLp 2 n) (∑ j ∈ frequencies N, c j • fourierLp 2 j) at hi
+    rw [(orthonormal_fourier (T := T)).inner_right_sum _ hn,
+      (orthonormal_fourier (T := T)).inner_right_sum _ hn] at hi
+    exact hi.symm
+  · intro hc
+    congr 2
+    exact Finset.sum_congr rfl fun n hn => by rw [hc n hn]
+
+/-!
+Theorem. The coefficients of a square integrable function tend to
+zero as the absolute frequency tends to infinity.
+
+Proof. Bessel bounds all finite sums of squared coefficient lengths by
+the same number. For any positive ε there can be only finitely many
+coefficients of length at least ε. Otherwise the partial sum over k
+such indices would exceed the bound once k times ε² is large enough.
+Excluding these finitely many indices works in both directions.
+-/
+
+theorem fourierCoeff_tendsto_zero (f : CircleL2 T) :
+    Tendsto (fourierCoeff f) cofinite (𝓝 0) := by
+  have hs : Summable (fun n : ℤ => ‖fourierCoeff f n‖ ^ 2) := by
+    simpa only [inner_fourier] using (orthonormal_fourier (T := T)).inner_products_summable f
+  have h := hs.tendsto_cofinite_zero
+  rw [Metric.tendsto_nhds] at h ⊢
+  intro ε hε
+  filter_upwards [h (ε ^ 2) (sq_pos_of_pos hε)] with n hn
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (sq_nonneg (‖fourierCoeff f n‖))] at hn
+  rw [dist_zero_right]
+  nlinarith [norm_nonneg (fourierCoeff f n)]
+
+/-!
+Theorem. The inner product of two signals is the sum of the products
+of their matching coefficients, conjugating the first coefficient.
+
+Proof. Expand the first input in a complete orthonormal basis. Pairing
+with the second input is continuous, so one can pass to the limit of the
+finite sums. Conjugate linearity in the first variable puts a conjugation
+on its coefficients. Cauchy–Schwarz bounds the sum of absolute products
+by the product of the two L² norms, using Parseval for each input.
+-/
+
+theorem mixed_parseval (f g : CircleL2 T) :
+    HasSum (fun n : ℤ => conj (fourierCoeff f n) * fourierCoeff g n)
+      (@inner ℂ _ _ f g) := by
+  have h := (fourierBasis (T := T)).hasSum_inner_mul_inner f g
+  simp only [coe_fourierBasis] at h
+  convert h using 1
+  funext n
+  rw [← inner_conj_symm, inner_fourier, inner_fourier]
+
+end Approximation
+
+/-!
+Exercise. Show that every Cauchy sequence of square summable complex
+records indexed by the integers has a limit in that space.
+
+Hint. First pass to a limit on each fixed finite set of indices.
+
+Solution. Each coordinate difference is bounded by the norm of the
+difference. Thus every coordinate is Cauchy and converges by Chapter 9.
+Call the resulting record b. Choose a tail on which pairwise distances
+are below ε. Fix one record in the tail and any finite set of indices.
+Pass the other record to the coordinatewise limit in the finite sum of
+squared differences. The resulting sum is at most ε². Taking the supremum
+over finite sets shows the difference from b is square summable with
+norm at most ε. Adding back the fixed record puts b in the space.
+Arbitrarily small choices of ε now give convergence in norm.
+-/
+
+theorem square_complete (u : ℕ → lp (fun _ : ℤ ↦ ℂ) 2) (hu : CauchySeq u) :
+    ∃ b, Tendsto u atTop (𝓝 b) :=
+  cauchySeq_tendsto_of_complete hu
+
+/-!
+## 11. Rapid decay and the inverse transform
+
+Scope. A Schwartz function on the real line is infinitely differentiable.
+Every derivative, including the function itself, remains bounded after
+multiplication by any nonnegative integer power of the variable. In
+particular each such weighted derivative is integrable, by using two
+additional powers to bound the tails. The forward transform has phase
+−2πxξ and the inverse has the opposite phase.
+
+Theorem. Transforming a Schwartz function gives another Schwartz function.
+
+Proof. Differentiate under the integral k times. The resulting integrand
+has acquired a constant times x to the power k and is still integrable.
+To multiply this derivative by ξ to the power m, integrate by parts m
+times. Boundary terms vanish by rapid decay. What remains is the transform
+of an integrable derivative of a polynomial times the original function,
+up to a fixed factor. Its absolute value is bounded by a constant times
+the integral of that derivative's absolute value, uniformly in ξ.
+-/
+
+theorem schwartz_image (f : SchwartzMap ℝ ℂ) :
+    ∃ g : SchwartzMap ℝ ℂ, (g : ℝ → ℂ) = 𝓕 (f : ℝ → ℂ) :=
+  ⟨𝓕 f, rfl⟩
+
+/-!
+Exercise. Transfer the Fourier transform from one factor of an
+integrated product to the other without conjugating either input.
+
+Hint. The kernel is symmetric in position and frequency.
+
+Solution. Insert the integral defining the first transform. The absolute
+value of the double integrand is the product of the two input lengths,
+whose double integral is finite by integrability of each factor. Fubini
+allows the integrals to be exchanged. The inner integral is now the
+second transform because xξ = ξx.
+-/
+
+theorem transform_transfer (f g : SchwartzMap ℝ ℂ) :
+    (∫ ξ, 𝓕 f ξ * g ξ) = ∫ x, f x * 𝓕 g x :=
+  SchwartzMap.integral_fourier_mul_eq f g
+
+/-!
+Theorem. Applying the inverse transform to the transformed signal
+recovers it everywhere.
+
+Proof. Multiply the inverse integrand by a Gaussian exp(−πδξ²) with
+δ positive. By Fubini and the Gaussian identity of Chapter 5 the result
+is the average of f at x − √δ times t, with t integrated against the
+density exp(−πt²). More precisely the sampled point is x − (√δ)t.
+This density integrates to one. The integrand tends pointwise to the
+constant value f(x) times the density and is bounded by the supremum
+norm of f times the density. Dominated convergence therefore gives f(x).
+On the frequency side the integrable magnitude of the transformed
+signal dominates the regularized integrands. Their limit is the desired
+inverse integral.
+-/
+
+theorem schwartz_inversion (f : SchwartzMap ℝ ℂ) :
+    𝓕⁻ (𝓕 (f : ℝ → ℂ)) = (f : ℝ → ℂ) :=
+  f.continuous.fourierInv_fourier_eq f.integrable (𝓕 f).integrable
+
+/-!
+Workshop. Prove that the transform gives a bijection on Schwartz
+functions and preserves the integral of the squared modulus.
+
+Hint. Reflecting the argument reverses the sign of the kernel. Apply
+the transfer identity with a conjugated transform as the second input.
+
+Solution. Reflection preserves the Schwartz bounds and commutes with
+the transform by changing variables. The inverse is the forward transform
+followed by reflection, so the two operations commute. The preceding
+left inverse is consequently a right inverse too. Next the transform of
+the conjugated transform equals the conjugate of the original function
+by conjugation under the integral and inversion. The transfer identity
+therefore equates the integrated products of each signal with its own
+conjugate. These products are exactly the squared magnitudes.
+-/
+
+theorem schwartz_bijection :
+    Function.Bijective (fun f : SchwartzMap ℝ ℂ ↦ 𝓕 f) :=
+  (FourierTransform.fourierEquiv ℂ (SchwartzMap ℝ ℂ)).bijective
+
+theorem schwartz_energy (f : SchwartzMap ℝ ℂ) :
+    (∫ ξ, ‖𝓕 f ξ‖ ^ 2) = ∫ x, ‖f x‖ ^ 2 :=
+  SchwartzMap.integral_norm_sq_fourier f
+
+/-!
+## 12. Frequencies on a finite abelian group
+
+Scope. Write the group operation as addition and the identity as zero.
+A character is a complex function sending zero to one and sums to
+products. Its values are roots of unity because repeated addition of
+any element eventually gives zero. Consequently evaluating at the
+negative element gives the complex conjugate. We average over the
+group and sum over its characters without a normalizing factor.
+
+Definition. The coefficient at a character χ is the average of the
+signal times the conjugate of χ. The inner product in this chapter
+conjugates the second input.
+-/
+
+section FiniteSignals
+
+open Finset Module
+open scoped Classical
+
+variable {G : Type*} [AddCommGroup G] [Fintype G]
+
+noncomputable def coefficient (f : G → ℂ) (χ : AddChar G ℂ) : ℂ :=
+  (Fintype.card G : ℂ)⁻¹ * ∑ x, f x * χ (-x)
+
+/-!
+Lemma. A nonconstant character sums to zero over the group.
+
+Proof. Choose an element where its value differs from one. Translating
+the sum by this element preserves the sum because translation is a
+permutation. It also multiplies the sum by the chosen value. Subtraction
+therefore forces the sum to vanish.
+-/
+
+theorem additive_character_sum {χ : AddChar G ℂ} (h : χ ≠ 0) :
+    ∑ x, χ x = 0 :=
+  AddChar.sum_eq_zero_iff_ne_zero.mpr h
+
+/-!
+Theorem. The characters form an orthonormal basis for all complex
+signals on G.
+
+Proof. The inner product of two characters averages their quotient.
+For distinct characters the quotient is nonconstant, so its sum is
+zero. For equal characters every summand is one. This proves orthonormality
+and hence linear independence. To see spanning, translate signals by
+each group element. These operators commute and are unitary because
+they permute the samples. They have a joint eigenbasis by diagonalizing
+one operator at a time on the invariant eigenspaces of the earlier ones.
+For a joint eigenvector v, evaluation at zero gives v(x) = λ(x)v(0),
+where λ(x) is its eigenvalue for translation by x. Thus v(0) is nonzero.
+Composition of translations shows λ is a character. This puts every
+joint eigenvector in the span of the characters.
+-/
+
+theorem additive_orthogonality (χ ψ : AddChar G ℂ) :
+    (Fintype.card G : ℂ)⁻¹ * ∑ x, χ x * ψ (-x) = if χ = ψ then 1 else 0 := by
+  classical
+  have h := AddChar.expect_eq_ite (χ - ψ)
+  simpa [Fintype.expect_eq_sum_div_card, div_eq_mul_inv, mul_comm ((Fintype.card G : ℂ)⁻¹), smul_eq_mul, AddChar.sub_apply, sub_eq_zero] using h
+
+theorem characters_basis :
+    ∃ B : Basis (AddChar G ℂ) ℂ (G → ℂ), ∀ χ x, B χ x = χ x :=
+  ⟨AddChar.complexBasis G, fun χ x => congrFun (AddChar.complexBasis_apply χ) x⟩
+
+/-!
+Lemma. The sum D of all characters is the group size at zero and
+is zero elsewhere.
+
+Proof. A basis has as many members as the dimension of the signal
+space, which equals the group size. Each character contributes one at zero.
+At any other point x some character differs from one, since otherwise
+every linear combination would take the same value at x and at zero,
+contrary to spanning. Multiplication by this character permutes the
+characters and multiplies their sum at x by a factor different from one.
+The sum must vanish there.
+-/
+
+theorem character_kernel [DecidableEq G] (x : G) :
+    (∑ χ : AddChar G ℂ, χ x) = if x = 0 then (Fintype.card G : ℂ) else 0 := by
+  classical exact AddChar.sum_apply_eq_ite x
+
+/-!
+Theorem. Summing all the characters weighted by the signal's
+coefficients reconstructs the signal at every point.
+
+Proof. Expand the coefficients and interchange the two finite sums.
+For each observation y the multiplier at x is D(x − y) divided by
+the size of the group. It is zero unless y = x, when it is one.
+-/
+
+theorem abelian_inversion (f : G → ℂ) (x : G) :
+    (∑ χ : AddChar G ℂ, coefficient f χ * χ x) = f x := by
+  classical
+  have hc : (Fintype.card G : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  calc
+    _ = (Fintype.card G : ℂ)⁻¹ * ∑ χ : AddChar G ℂ, ∑ y, f y * χ (-y + x) := by
+      simp only [coefficient, mul_assoc, sum_mul, ← AddChar.map_add_eq_mul, mul_sum]
+    _ = (Fintype.card G : ℂ)⁻¹ * (f x * (Fintype.card G : ℂ)) := by
+      congr 1
+      rw [sum_comm]
+      simp only [← mul_sum, character_kernel, neg_add_eq_zero, mul_ite, mul_zero]
+      rw [Finset.sum_eq_single x]
+      · simp
+      · intro y _ hy
+        simp [hy, Ne.symm hy]
+      · simp
+    _ = _ := by field_simp
+
+/-!
+Theorem. The average product of one signal with the conjugate of
+a second is the sum of the analogous coefficient products. Thus the
+sum of squared coefficient lengths is the mean squared signal length.
+
+Proof. Expand only the first coefficient in each product. Interchange
+the character and sample sums. At a fixed sample the character sum left
+beside the first signal is the conjugate of the reconstruction of the
+second. Inversion identifies it with the conjugated second signal.
+Setting the two inputs equal gives the energy identity.
+-/
+
+theorem abelian_parseval (f g : G → ℂ) :
+    (∑ χ : AddChar G ℂ, coefficient f χ * conj (coefficient g χ)) =
+      (Fintype.card G : ℂ)⁻¹ * ∑ x, f x * conj (g x) := by
+  classical
+  have h (x : G) :
+      (∑ χ : AddChar G ℂ, χ (-x) * conj (coefficient g χ)) = conj (g x) := by
+    rw [← abelian_inversion g x, map_sum]
+    apply Finset.sum_congr rfl
+    intro χ _
+    rw [map_mul, AddChar.map_neg_eq_inv, AddChar.inv_apply_eq_conj, mul_comm]
+  have hf (χ : AddChar G ℂ) :
+      coefficient f χ * conj (coefficient g χ) =
+        (Fintype.card G : ℂ)⁻¹ * ∑ x, f x * (χ (-x) * conj (coefficient g χ)) := by
+    simp only [coefficient, mul_assoc, sum_mul]
+  -- Expand only the first coefficient.
+  simp_rw [hf]
+  rw [← mul_sum, sum_comm]
+  simp_rw [← mul_sum, h]
+
+theorem abelian_plancherel (f : G → ℂ) :
+    (∑ χ : AddChar G ℂ, ‖coefficient f χ‖ ^ 2) =
+      (Fintype.card G : ℝ)⁻¹ * ∑ x, ‖f x‖ ^ 2 := by
+  apply Complex.ofReal_injective
+  simpa only [Complex.mul_conj', Complex.ofReal_mul, Complex.ofReal_inv,
+    Complex.ofReal_natCast, Complex.ofReal_sum, Complex.ofReal_pow] using abelian_parseval f f
+
+/-!
+Workshop. Define the convolution at x by averaging f(y)g(x − y)
+over y. Compute its coefficients, locate the support of the sum D of
+the characters, and express synthesis as convolution with D. Determine
+its normalized mass and verify recovery of every input.
+
+Hint. For fixed y the change of variable x = t + y permutes G. Then
+apply the character rule for sums and the formula for D.
+
+Solution. In the coefficient of a convolution, exchange the averages
+over x and y. After substitution the conjugated character splits into
+factors at t and y. This separates the averages into the product of
+the two coefficients. The preceding character sum lemma gives D zero
+away from the identity and the group size there, so its average is
+one. Convolution with D retains only the term y = x with weight one.
+Expanding D inside that convolution and collecting each character at x
+gives exactly the synthesis sum of the inversion formula.
+-/
+
+noncomputable def convolution (f g : G → ℂ) (x : G) : ℂ :=
+  (Fintype.card G : ℂ)⁻¹ * ∑ y, f y * g (x - y)
+
+theorem coefficient_convolution (f g : G → ℂ) (χ : AddChar G ℂ) :
+    coefficient (convolution f g) χ = coefficient f χ * coefficient g χ := by
+  classical
+  unfold coefficient convolution
+  simp only [mul_assoc, sum_mul, ← mul_sum]
+  congr 1
+  rw [sum_comm]
+  simp only [mul_sum, mul_assoc]
+  apply sum_congr rfl
+  intro y _
+  have h := Fintype.sum_equiv (Equiv.addRight y)
+    (fun x : G => g ((x + y) - y) * χ (-(x + y)))
+    (fun x : G => g (x - y) * χ (-x)) (fun _ => rfl)
+  simp only [add_sub_cancel_right, neg_add, AddChar.map_add_eq_mul, ← mul_assoc, ← sum_mul] at h
+  calc
+    _ = ((Fintype.card G : ℂ)⁻¹ * f y) * ∑ x : G, g (x - y) * χ (-x) := by
+      simp only [mul_sum, mul_assoc]
+    _ = (f y * χ (-y) * (Fintype.card G : ℂ)⁻¹) * ∑ x : G, g x * χ (-x) := by
+      rw [← h]
+      ring
+    _ = _ := by simp only [mul_sum, mul_assoc]
+
+theorem character_kernel_mass :
+    ((Fintype.card G : ℂ)⁻¹ * ∑ x : G, ∑ χ : AddChar G ℂ, χ x) = 1 := by
+  classical
+  have hc : (Fintype.card G : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  simp [character_kernel, hc]
+
+theorem delta_convolution (f : G → ℂ) (x : G) :
+    (Fintype.card G : ℂ)⁻¹ * ∑ y : G, f y * (∑ χ : AddChar G ℂ, χ (x - y)) = f x := by
+  classical
+  have hc : (Fintype.card G : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  simp only [character_kernel, sub_eq_zero, mul_ite, mul_zero]
+  rw [Finset.sum_eq_single x]
+  · simp
+    field_simp
+  · intro y _ hy
+    simp [Ne.symm hy]
+  · simp
+
+theorem synthesis_as_convolution (f : G → ℂ) (x : G) :
+    (∑ χ : AddChar G ℂ, coefficient f χ * χ x) =
+      convolution f (fun y ↦ ∑ χ : AddChar G ℂ, χ y) x :=
+  (abelian_inversion f x).trans (delta_convolution f x).symm
+
+/-!
+Exercise. For N positive, classify all characters on the residues
+modulo N and identify the character group with the same residue group.
+
+Hint. Start with the value at the residue of one.
+
+Solution. That value raised to the power N equals one. It is uniquely
+exp(2πik/N) with k a residue modulo N. Repeated addition forces the
+value at x to be exp(2πikx/N). Conversely this expression is well defined
+on residues, takes zero to one and turns sums into products. Multiplying
+two such characters adds the parameters. The resulting additive equivalence
+in Lean supplies a character for each parameter and its inverse recovers
+the parameter.
+-/
+
+variable {N : ℕ} [NeZero N]
+
+noncomputable def cyclicDual : ZMod N ≃+ AddChar (ZMod N) ℂ := AddChar.zmodAddEquiv
+
+theorem cyclicDual_apply (k x : ZMod N) :
+    cyclicDual k x = ZMod.stdAddChar (k * x) := rfl
+
+theorem cyclic_character_unique (χ : AddChar (ZMod N) ℂ) :
+    ∃! k : ZMod N, (cyclicDual (N := N)) k = χ :=
+  ⟨cyclicDual.symm χ, cyclicDual.apply_symm_apply χ,
+    fun _ hk => cyclicDual.injective (hk.trans (cyclicDual.apply_symm_apply χ).symm)⟩
+
+/-!
+Example. For a record of length N, Chapter 7 gives the reconstruction.
+The sum of squared coefficient lengths equals the mean sample energy.
+
+Proof. The negative phase in the discrete transform is the value of the
+character at the negative residue. The normalization is the reciprocal
+of the number of samples. Thus both definitions of a coefficient agree.
+Reindex the general energy identity by the additive equivalence above.
+-/
+
+theorem cyclicCoeff_eq_coefficient (f : ZMod N → ℂ) (k : ZMod N) :
+    cyclicCoeff f k = coefficient f (cyclicDual k) := by
+  simp only [cyclicCoeff, coefficient, ZMod.card, ZMod.dft_apply, cyclicDual_apply, smul_eq_mul]
+  congr 1
+  apply sum_congr rfl
+  intro x _
+  rw [mul_comm (f x), mul_neg, mul_comm k x]
+
+theorem cyclic_plancherel (f : ZMod N → ℂ) :
+    (∑ k : ZMod N, ‖cyclicCoeff f k‖ ^ 2) = (N : ℝ)⁻¹ * ∑ x, ‖f x‖ ^ 2 := by
+  classical
+  simp_rw [cyclicCoeff_eq_coefficient]
+  rw [Fintype.sum_equiv cyclicDual.toEquiv
+    (fun k => ‖coefficient f (cyclicDual k)‖ ^ 2)
+    (fun χ => ‖coefficient f χ‖ ^ 2) (fun _ => rfl), abelian_plancherel, ZMod.card]
+
+/-!
+Exercise. Decide exactly when a finite abelian group is isomorphic
+to a residue group.
+
+Hint. Track the image of the residue of one under an isomorphism.
+
+Solution. Any such image generates the entire group because every
+residue is an integer multiple of one. Conversely, for a generator g
+send an integer k to kg. This surjection has kernel the multiples of
+the order of g, which equals the size of the group. Passing to residues
+therefore gives an additive bijection.
+-/
+
+end FiniteSignals
+
+noncomputable def cyclicClassification (G : Type*) [AddGroup G] (h : IsAddCyclic G) :
+    ZMod (Nat.card G) ≃+ G := zmodAddCyclicAddEquiv h
+
+theorem cyclic_iff_zmod (G : Type*) [AddGroup G] [Finite G] :
+    IsAddCyclic G ↔ ∃ n : ℕ, Nonempty (ZMod n ≃+ G) := by
+  constructor
+  · intro h
+    exact ⟨Nat.card G, ⟨cyclicClassification G h⟩⟩
+  · rintro ⟨n, ⟨e⟩⟩
+    exact isAddCyclic_of_surjective e.toAddMonoidHom e.surjective
 
 end MathBooks.Fourier
